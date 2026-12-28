@@ -23,14 +23,27 @@ func _ready() -> void:
 			health = 35.0; move_speed = 4.5; damage = 18.0
 		EnemyType.CHAMPION:
 			health = 120.0; move_speed = 2.5; damage = 25.0
+	# optional CC0 model (fallback to primitive if missing)
+	var glb = null
+	if FileAccess.file_exists("res://assets/models/character-orc.glb"):
+		glb = load("res://assets/models/character-orc.glb")
+	if glb:
+		var model = glb.instantiate()
+		add_child(model)
+		var mi = get_node_or_null("MeshInstance3D")
+		if mi:
+			mi.visible = false
 
 func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
 	if not is_on_floor():
 		velocity.y -= gravity * delta
+
 	if attack_timer > 0:
 		attack_timer -= delta
+
+	# find player
 	if player == null:
 		var players = get_tree().get_nodes_in_group("player")
 		if players.size() > 0:
@@ -38,10 +51,13 @@ func _physics_process(delta: float) -> void:
 	if player == null:
 		move_and_slide()
 		return
+
 	var to_player = player.global_position - global_position
 	var dist = to_player.length()
 	to_player = to_player.normalized()
+
 	if dist < 12.0:
+		# face player
 		look_at(player.global_position, Vector3.UP)
 		rotation.x = 0
 		rotation.z = 0
@@ -56,6 +72,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.x = 0
 		velocity.z = 0
+
 	move_and_slide()
 
 func _attack_player() -> void:
@@ -73,6 +90,7 @@ func take_damage(amount: float, attacker: Node) -> void:
 func die() -> void:
 	is_dead = true
 	GameManager.add_coin(10 if enemy_type == EnemyType.GUARD else (15 if enemy_type == EnemyType.CUTTHROAT else 40))
+	# reputation effect: killing guards lowers Vane reputation
 	if enemy_type == EnemyType.GUARD:
 		GameManager.add_reputation("Vane", -2)
 		GameManager.add_wanted(1)

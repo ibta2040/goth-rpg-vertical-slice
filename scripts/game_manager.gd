@@ -19,6 +19,7 @@ var inventory: Dictionary = {"sword": 1, "potion": 2, "food": 1}
 # Quest log
 var active_quests: Array = []
 var completed_quests: Array = []
+var fast_travel_unlocked: Array = []
 
 # Houses reputation: Vane, Krell, Morren
 var reputation: Dictionary = {"Vane": 0, "Krell": 0, "Morren": 0}
@@ -97,6 +98,7 @@ func save_game() -> void:
 		"inventory": inventory,
 		"active_quests": active_quests,
 		"completed_quests": completed_quests,
+		"fast_travel_unlocked": fast_travel_unlocked,
 		"reputation": reputation,
 		"wanted_level": wanted_level,
 		"main_quest_step": main_quest_step,
@@ -137,6 +139,7 @@ func reset_game() -> void:
 	inventory = {"sword": 1, "potion": 2, "food": 1}
 	active_quests = []
 	completed_quests = []
+	fast_travel_unlocked = []
 	reputation = {"Vane": 0, "Krell": 0, "Morren": 0}
 	wanted_level = 0
 	wanted_timer = 0.0
