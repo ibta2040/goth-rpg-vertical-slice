@@ -4,6 +4,7 @@ extends Node3D
 var time_of_day: float = 0.25 # 0..1
 var music_player: AudioStreamPlayer
 var sfx_player: AudioStreamPlayer
+var night_spawned: bool = false
 
 func _ready() -> void:
 	music_player = AudioStreamPlayer.new()
@@ -20,6 +21,17 @@ func _ready() -> void:
 	# ground disabled; use y-clamp in player instead
 	# interiors
 	call_deferred("_spawn_interiors")
+	# map panel
+	var mp = Control.new()
+	mp.name = "MapPanel"
+	mp.visible = false
+	add_child(mp)
+	var ml = Label.new()
+	ml.name = "MapLabel"
+	ml.text = "Map: (no unlocks)"
+	mp.add_child(ml)
+	# market + tavern
+	_spawn_market_tavern()
 	# visual floor
 	var fmi = MeshInstance3D.new()
 	var fbm = BoxMesh.new()
@@ -29,6 +41,8 @@ func _ready() -> void:
 	fmi.global_position = Vector3(0, -0.1, 0)
 	# spawn shop NPC
 	_spawn_shop()
+	# stable
+	_spawn_stable()
 	# connect quest trigger
 	_start_main_quest_if_needed()
 	_spawn_fast_travel()
@@ -36,9 +50,34 @@ func _ready() -> void:
 	_spawn_side_quests()
 	_spawn_quest_triggers()
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and event.keycode == KEY_M:
+		var mp = get_node_or_null("MapPanel")
+		if mp:
+			mp.visible = not mp.visible
+			var ml = mp.get_node_or_null("MapLabel")
+			if ml:
+				var txt = "Fast travel unlocks:\n"
+				for u in GameManager.fast_travel_unlocked:
+					txt += "- " + str(u) + "\n"
+				if GameManager.fast_travel_unlocked.size() == 0:
+					txt += "(none yet)"
+				ml.text = txt
+
 func _process(delta: float) -> void:
 	time_of_day = fmod(time_of_day + delta / day_length, 1.0)
 	_update_lighting()
+	# night-only event
+	var is_night = time_of_day > 0.7 or time_of_day < 0.2
+	if is_night and not night_spawned:
+		night_spawned = true
+		var enemy_scene = load("res://scenes/enemy.tscn")
+		var ne = enemy_scene.instantiate()
+		ne.enemy_type = 3 # SKIRMISHER
+		add_child(ne)
+		ne.global_position = Vector3(-10, 0, -5)
+	if not is_night:
+		night_spawned = false
 
 func _update_lighting() -> void:
 	var sun = $Sun
@@ -70,6 +109,59 @@ func _spawn_enemies() -> void:
 	ch.enemy_type = 2 # CHAMPION
 	add_child(ch)
 	ch.global_position = Vector3(12, 0, 8)
+
+func _spawn_market_tavern() -> void:
+	# market stalls
+	for i in range(5):
+		var stall = MeshInstance3D.new()
+		var sm = BoxMesh.new()
+		sm.size = Vector3(2, 1.5, 2)
+		stall.mesh = sm
+		add_child(stall)
+		stall.global_position = Vector3(-12 + i*3, 0.75, 10)
+	# tavern building + interior
+	var tavern = MeshInstance3D.new()
+	var tm = BoxMesh.new()
+	tm.size = Vector3(6, 3, 6)
+	tavern.mesh = tm
+	add_child(tavern)
+	tavern.global_position = Vector3(-18, 1.5, 10)
+	_make_room(Vector3(-18, 1.5, 10), Vector3(6, 3, 6), Vector3(0, -0.5, -3.2))
+	# side quest start area inside tavern
+	var tq = Area3D.new()
+	tq.name = "TavernQuest"
+	add_child(tq)
+	tq.global_position = Vector3(-18, 0, 10)
+	var tc = CollisionShape3D.new()
+	var ts = BoxShape3D.new()
+	ts.size = Vector3(2,2,2)
+	tc.shape = ts
+	tq.add_child(tc)
+	tq.body_entered.connect(func(b):
+		if b.is_in_group("player") and not GameManager.active_quests.has("Side: Tavern rumor"):
+			GameManager.active_quests.append("Side: Tavern rumor")
+			var db = get_node("DialogueBox")
+			db.show_dialogue("Bartender: A stranger asks for you. Meet him at midnight.", ["Accept", "Decline"])
+	)
+
+func _spawn_stable() -> void:
+	var area = Area3D.new()
+	area.name = "Stable"
+	area.add_to_group("stable")
+	add_child(area)
+	area.global_position = Vector3(-5, 0, -10)
+	var col = CollisionShape3D.new()
+	var shape = BoxShape3D.new()
+	shape.size = Vector3(3, 2, 3)
+	col.shape = shape
+	area.add_child(col)
+	# visual stable
+	var mi = MeshInstance3D.new()
+	var bm = BoxMesh.new()
+	bm.size = Vector3(4, 2, 4)
+	mi.mesh = bm
+	add_child(mi)
+	mi.global_position = Vector3(-5, 1, -10)
 
 func _spawn_shop() -> void:
 	# create a simple shop area with label
@@ -138,7 +230,10 @@ func _spawn_fast_travel() -> void:
 	s1.size = Vector3(3, 3, 3)
 	c1.shape = s1
 	p1.add_child(c1)
-	p1.body_entered.connect(func(b): if b.is_in_group("player"): _fast_travel_prompt("Docks", Vector3(15, 1, 15)))
+	p1.body_entered.connect(func(b): if b.is_in_group("player"): 
+		if not GameManager.fast_travel_unlocked.has("Castle Gate"):
+			GameManager.fast_travel_unlocked.append("Castle Gate")
+		_fast_travel_prompt("Docks", Vector3(15, 1, 15)))
 	# Docks point
 	var p2 = Area3D.new()
 	p2.name = "FT_Docks"
@@ -149,7 +244,10 @@ func _spawn_fast_travel() -> void:
 	s2.size = Vector3(3, 3, 3)
 	c2.shape = s2
 	p2.add_child(c2)
-	p2.body_entered.connect(func(b): if b.is_in_group("player"): _fast_travel_prompt("Castle Gate", Vector3(0, 1, -20)))
+	p2.body_entered.connect(func(b): if b.is_in_group("player"): 
+		if not GameManager.fast_travel_unlocked.has("Docks"):
+			GameManager.fast_travel_unlocked.append("Docks")
+		_fast_travel_prompt("Castle Gate", Vector3(0, 1, -20)))
 
 func _fast_travel_prompt(dest_name: String, dest_pos: Vector3) -> void:
 	var db = get_node("DialogueBox")
@@ -352,7 +450,7 @@ func _spawn_side_quests() -> void:
 
 func _trigger_ending(choice: String) -> void:
 	GameManager.ending_choice = choice
-	GameManager.main_quest_step = 8
+	GameManager.main_quest_step = 10
 	var db = get_node("DialogueBox")
 	match choice:
 		"vane":
@@ -457,12 +555,46 @@ func _spawn_quest_triggers() -> void:
 			GameManager.main_quest_step = 7
 			GameManager.active_quests[0] = "Confront the usurper"
 			var db = get_node("DialogueBox")
-			db.show_dialogue("Usurper: You come too late. The seat is mine.", ["Fight", "Negotiate"])
+			db.show_dialogue("Usurper: You come too late. The seat is mine.", ["Continue"])
+	)
+	# Quest 8 trigger: breach inner keep (opens south side)
+	var q8 = Area3D.new()
+	q8.name = "Q8"
+	add_child(q8)
+	q8.global_position = Vector3(40, 0, 0)
+	var c8 = CollisionShape3D.new()
+	var sh8 = BoxShape3D.new()
+	sh8.size = Vector3(3,3,3)
+	c8.shape = sh8
+	q8.add_child(c8)
+	q8.body_entered.connect(func(b):
+		if b.is_in_group("player") and GameManager.main_quest_step == 7:
+			GameManager.main_quest_step = 8
+			GameManager.active_quests[0] = "Breach the inner keep"
+			var db = get_node("DialogueBox")
+			db.show_dialogue("The south gate opens. The inner keep is yours to take.", ["Continue"])
+	)
+	# Quest 9 trigger: final fight
+	var q9 = Area3D.new()
+	q9.name = "Q9"
+	add_child(q9)
+	q9.global_position = Vector3(0, 0, -20)
+	var c9 = CollisionShape3D.new()
+	var sh9 = BoxShape3D.new()
+	sh9.size = Vector3(3,3,3)
+	c9.shape = sh9
+	q9.add_child(c9)
+	q9.body_entered.connect(func(b):
+		if b.is_in_group("player") and GameManager.main_quest_step == 8:
+			GameManager.main_quest_step = 9
+			GameManager.active_quests[0] = "Final fight for the Iron Seat"
+			var db = get_node("DialogueBox")
+			db.show_dialogue("Usurper: So, you survived. Draw your blade.", ["Fight", "Negotiate", "Surrender"])
 			db.choice_made.connect(func(idx, _t):
-				if idx == 0:
-					_trigger_ending("kael")
-				else:
-					_trigger_ending("vane")
+				match idx:
+					0: _trigger_ending("kael")
+					1: _trigger_ending("vane")
+					2: _trigger_ending("krell")
 			, CONNECT_ONE_SHOT)
 	)
 
