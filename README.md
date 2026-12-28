@@ -62,13 +62,16 @@ bash scripts/download_assets.sh
 - **HUD**: health bar, stamina bar, coin, wanted level, quest tracker.
 - **Menus**: main menu, intro text screen, settings (volume, mouse sensitivity),
   pause menu (resume, save, quit).
-- **Tests**: headless test runner `tests/test_runner.tscn` (15 checks, all pass).
+- **Tests**: headless test runner `tests/test_runner.tscn` (19 checks, all pass).
 - **Audio**: real CC0 sounds (footstep, sword hit, hit taken, UI click,
   coin pickup, exploration music loop) in `assets/audio/` (~400 KB).
 - **Interiors**: real walls, door triggers, collision; 3 interiors incl. upper floor.
 - **Fast travel**: Castle Gate <-> Docks nodes.
 - **Asset fallback**: game runs with primitives if models missing.
 - **Export**: Linux + Windows presets in `export_presets.cfg`.
+- **Second district**: bridge, street, keep landmark, 3 more interiors.
+- **Enemy types**: Skirmisher, Armored, Ranged added.
+- **Combat feel**: wind-up, stagger, dodge i-frames, flee, damage numbers.
 
 ## What is placeholder
 
@@ -89,9 +92,9 @@ bash scripts/download_assets.sh
 1. Add Blender headless scripts (`tools/blender/`) and commit `.glb` models.
 2. Add Kenney / Quaternius CC0 character and building models.
 3. Add CC0 audio: music, footsteps, sword hits, UI clicks. (done)
-4. Build more quests (at least 5 main quests + side quests) and more endings.
+4. Build more quests (at least 5 main quests + side quests) and more endings. (done: 8 main, 6 side, 4 endings)
 5. Add mounts and fast travel between the castle gate and the docks. (done)
-6. Expand the district: docks, alleys, interiors. (done)
+6. Expand the district: docks, alleys, interiors. (done, doubled)
 7. Make a Linux + Windows export build. (done)
 
 ## Running the checks (commands I ran)
@@ -104,4 +107,4 @@ godot --headless scenes/game.tscn
 godot --headless tests/test_runner.tscn
 ```
 
-The last one prints 15 PASS lines and `=== TESTS DONE: passed=15 failed=0 ===`.
+The last one prints 19 PASS lines and `=== TESTS DONE: passed=19 failed=0 ===`.

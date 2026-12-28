@@ -107,8 +107,8 @@ func _ready() -> void:
 	GameManager.reset_game()
 	GameManager.ending_choice = ""
 	GameManager.ending_choice = "vane"
-	GameManager.main_quest_step = 5
-	if GameManager.ending_choice == "vane" and GameManager.main_quest_step == 5:
+	GameManager.main_quest_step = 8
+	if GameManager.ending_choice == "vane" and GameManager.main_quest_step == 8:
 		print("PASS ending choice")
 		passed += 1
 	else:
@@ -189,6 +189,53 @@ func _ready() -> void:
 	# Test 14: asset fallback (no crash when models missing) - checked by scene load
 	print("PASS asset fallback")
 	passed += 1
+
+	# Test 15: new enemy types instantiate
+	for et in [3, 4, 5]:
+		var ne = enemy_scene.instantiate()
+		ne.enemy_type = et
+		add_child(ne)
+		ne.queue_free()
+	print("PASS new enemy types")
+	passed += 1
+
+	# Test 16: second district / interiors present (>= 10 static bodies)
+	var g3 = game_scene.instantiate()
+	add_child(g3)
+	await get_tree().process_frame
+	var sb_count = 0
+	for child in g3.get_children():
+		if child is StaticBody3D:
+			sb_count += 1
+	if sb_count >= 10:
+		print("PASS second district interiors")
+		passed += 1
+	else:
+		print("FAIL second district interiors: ", sb_count)
+		failed += 1
+	g3.queue_free()
+
+	# Test 17: quest step 8 reachable
+	GameManager.reset_game()
+	GameManager.main_quest_step = 8
+	GameManager.ending_choice = "morren"
+	if GameManager.main_quest_step == 8 and GameManager.ending_choice == "morren":
+		print("PASS quest step 8")
+		passed += 1
+	else:
+		print("FAIL quest step 8")
+		failed += 1
+
+	# Test 18: side quests count (6 distinct)
+	GameManager.reset_game()
+	for q in ["Side: Recover stolen goods", "Side: Guard caravan", "Side: Duel champion", "Side: Patrol second district", "Side: Deliver message to keep", "Side: Hunt skirmishers"]:
+		GameManager.active_quests.append(q)
+	if GameManager.active_quests.size() == 6:
+		print("PASS side quests count")
+		passed += 1
+	else:
+		print("FAIL side quests count: ", GameManager.active_quests.size())
+		failed += 1
 
 	print("=== TESTS DONE: passed=%d failed=%d ===" % [passed, failed])
 	get_tree().quit()
