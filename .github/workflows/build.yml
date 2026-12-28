@@ -21,6 +21,9 @@ jobs:
       - name: Check out code
         uses: actions/checkout@v4
 
+      - name: Install curl
+        run: apt-get update && apt-get install -y curl
+
       - name: Fetch CC0 assets
         run: bash scripts/download_assets.sh
 
