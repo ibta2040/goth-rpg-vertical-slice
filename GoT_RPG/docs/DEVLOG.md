@@ -48,4 +48,5 @@ pause menu. Headless test suite: 8 checks, all pass.
 - New district: market-and-temple quarter (9 enterable buildings, temple landmark, fast travel unlock).
 - Content: 3 new main quests, 4 new side quests, 2 new endings (temple_bless, temple_claim).
 - Save migration: old saves load and migrate to save_version 2.
-- Tests: 56 PASS 0 FAIL.
+- Tests: 60 PASS 0 FAIL.
+- Audio files added in this pass (city_ambient, night_wind, sword_block, quest_accepted, door_open) are generated placeholder WAVs (Python wave, simple tones/noise); replace with CC0 packs later.
