@@ -35,6 +35,7 @@ var shake_timer: float = 0.0
 var shake_duration: float = 0.0
 var shake_intensity: float = 0.0
 var block_start_time: float = -1.0
+var footstep_timer: float = 0.0
 var sfx_player: AudioStreamPlayer
 var footstep_player: AudioStreamPlayer
 var mount_player: AudioStreamPlayer
@@ -99,6 +100,8 @@ func _physics_process(delta: float) -> void:
 	# attack cooldown
 	if attack_cooldown > 0:
 		attack_cooldown -= delta
+	if footstep_timer > 0.0:
+		footstep_timer -= delta
 	# stagger
 	if stagger_timer > 0:
 		stagger_timer -= delta
@@ -179,9 +182,9 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("lock_on"):
 		_toggle_lock()
 	if input_dir != Vector3.ZERO and is_on_floor():
-		if not footstep_player.playing:
-			footstep_player.stream = load("res://assets/audio/footstep.wav")
-			footstep_player.play()
+		if footstep_timer <= 0.0:
+			Sound.play("footstep")
+			footstep_timer = 0.35
 	move_and_slide()
 	clamp_to_world()
 
@@ -211,8 +214,7 @@ func _do_attack(type: String) -> void:
 			if to_player.dot(enemy_forward) < -0.5:
 				dmg *= backstab_bonus
 				last_backstab = true
-		sfx_player.stream = load("res://assets/audio/sword_hit.wav")
-		sfx_player.play()
+		Sound.play("sword_hit")
 		result.collider.take_damage(dmg, self)
 		if type == "heavy":
 			_screen_shake(0.25, 0.2)
@@ -248,12 +250,12 @@ func take_damage(amount: float, attacker: Node) -> void:
 		stamina -= 15
 		if stamina < 0:
 			stamina = 0
+	if is_blocking:
+		Sound.play("sword_block")
 	stagger_timer = 0.15
 	if health <= 0:
 		return
 	health -= amount
-	sfx_player.stream = load("res://assets/audio/hit_taken.wav")
-	sfx_player.play()
 	# damage number
 	var lbl = Label3D.new()
 	lbl.text = str(int(amount))

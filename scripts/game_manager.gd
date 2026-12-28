@@ -96,6 +96,7 @@ func save_settings() -> void:
 
 func add_coin(amount: int) -> void:
 	coin += amount
+	Sound.play("coin_pickup")
 
 func add_reputation(house: String, amount: int) -> void:
 	if reputation.has(house):
