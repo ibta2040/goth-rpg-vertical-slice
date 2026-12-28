@@ -16,6 +16,14 @@ The game runs with primitive meshes if models are missing. To use the CC0 models
 bash scripts/download_assets.sh
 ```
 
+## Download
+
+Pre-built binaries are tracked in a separate repo:
+https://github.com/ibta2040/goth-rpg-builds
+
+The zips are not attached there yet (upload blocked in this workspace).
+Build locally using docs/BUILD.md.
+
 ## How to play
 
 Goal: solve the main quest chain, choose a side, and claim the Iron Seat.
@@ -35,7 +43,6 @@ Fast travel unlocks at the Castle Gate and Docks after you visit them.
 | Action | Key / Mouse |
 | --- | --- |
 | Move | W A S D |
-| Run (hold) | Move forward |
 | Run (hold) | Move forward |
 | Sprint (hold) | Shift |
 | Jump | Space |
@@ -70,16 +77,16 @@ Fast travel unlocks at the Castle Gate and Docks after you visit them.
 - **HUD**: health bar, stamina bar, coin, wanted level, quest tracker.
 - **Menus**: main menu, intro text screen, settings (volume, mouse sensitivity),
   pause menu (resume, save, quit).
-- **Tests**: headless test runner `tests/test_runner.tscn` (24 checks, all pass).
+- **Tests**: headless test runner `tests/test_runner.tscn` (28 checks, all pass).
 
 ## What is placeholder
 
 - **Art and models**: primitive meshes by default; optional CC0 GLBs via
   `scripts/download_assets.sh` (game falls back to primitives if missing).
 - **Audio**: real CC0 sounds (footstep, sword hit, hit taken, UI click,
-  coin pickup, exploration music loop) in `assets/audio/` (~400 KB).
-- **Mounts / fast travel**: not in this slice; only walking. Hooks are ready in
-  `game.gd` for waypoints.
+  coin pickup, exploration music loop, hoof, night ambient, tavern loop,
+  quest complete sting, ending sting) in `assets/audio/`.
+- **Mounts / fast travel**: mount toggle at the stable; fast travel unlocks at Castle Gate and Docks. Mount plays a hoof sound.
 - **Open world**: one small flat district only.
 - **Blender**: Blender could not be installed in the build sandbox, so the
   headless Blender/Python model pipeline is skipped. See "What was skipped".
@@ -112,4 +119,4 @@ godot --headless scenes/game.tscn
 godot --headless tests/test_runner.tscn
 ```
 
-The last one prints 24 PASS lines and `=== TESTS DONE: passed=24 failed=0 ===`.
+The last one prints 28 PASS lines and `=== TESTS DONE: passed=28 failed=0 ===`.

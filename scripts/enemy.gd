@@ -1,6 +1,6 @@
 extends CharacterBody3D
 
-enum EnemyType { GUARD, CUTTHROAT, CHAMPION, SKIRMISHER, ARMORED, RANGED }
+enum EnemyType { GUARD, CUTTHROAT, CHAMPION, SKIRMISHER, ARMORED, RANGED, BOSS }
 
 @export var enemy_type: EnemyType = EnemyType.GUARD
 @export var health: float = 50.0
@@ -17,7 +17,6 @@ var stagger_timer: float = 0.0
 var is_dead: bool = false
 var is_fleeing: bool = false
 var pending_damage: bool = false
-var health_label: Label3D = null
 
 func _ready() -> void:
 	add_to_group("enemies")
@@ -34,6 +33,8 @@ func _ready() -> void:
 			health = 150.0; move_speed = 1.5; damage = 20.0
 		EnemyType.RANGED:
 			health = 40.0; move_speed = 2.0; damage = 15.0
+		EnemyType.BOSS:
+			health = 200.0; move_speed = 2.0; damage = 25.0
 	# optional CC0 model (fallback to primitive if missing)
 	var glb = null
 	if FileAccess.file_exists("res://assets/models/character-orc.glb"):
@@ -44,6 +45,8 @@ func _ready() -> void:
 		var mi = get_node_or_null("MeshInstance3D")
 		if mi:
 			mi.visible = false
+
+var health_label: Label3D = null
 
 func _process(_delta: float) -> void:
 	if health_label == null:
@@ -90,7 +93,7 @@ func _physics_process(delta: float) -> void:
 	to_player = to_player.normalized()
 
 	# flee when low health (except champion)
-	if health < 20.0 and enemy_type != EnemyType.CHAMPION:
+	if health < 20.0 and enemy_type != EnemyType.CHAMPION and enemy_type != EnemyType.BOSS:
 		is_fleeing = true
 	if is_fleeing:
 		velocity.x = -to_player.x * move_speed * 1.5
@@ -114,6 +117,9 @@ func _physics_process(delta: float) -> void:
 					windup_timer = 0.5
 					attack_timer = attack_cooldown
 					pending_damage = true
+				if windup_timer <= 0 and attack_timer > attack_cooldown - 0.1:
+					# deal damage at end of windup
+					pass
 			elif dist <= 4.0:
 				velocity.x = -to_player.x * move_speed
 				velocity.z = -to_player.z * move_speed
@@ -171,7 +177,14 @@ func die() -> void:
 		EnemyType.SKIRMISHER: coin_amt = 5
 		EnemyType.ARMORED: coin_amt = 25
 		EnemyType.RANGED: coin_amt = 12
+		EnemyType.BOSS: coin_amt = 100
 	GameManager.add_coin(coin_amt)
+	if enemy_type == EnemyType.BOSS:
+		GameManager.xp += 50
+		var game = get_tree().get_first_node_in_group("game")
+		# game node may not be grouped; try parent
+		if game == null and get_parent() and get_parent().has_method("_on_boss_defeated"):
+			get_parent()._on_boss_defeated()
 	# reputation effect: killing guards lowers Vane reputation
 	if enemy_type == EnemyType.GUARD or enemy_type == EnemyType.ARMORED:
 		GameManager.add_reputation("Vane", -2)

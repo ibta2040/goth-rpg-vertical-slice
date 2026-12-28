@@ -33,6 +33,7 @@ var wanted_timer: float = 0.0
 # Main quest progress
 var main_quest_step: int = 0
 var ending_choice: String = ""
+var save_version: int = 1
 
 # Settings file path
 const SETTINGS_PATH := "user://settings.cfg"
@@ -115,7 +116,8 @@ func save_game() -> void:
 		"reputation": reputation,
 		"wanted_level": wanted_level,
 		"main_quest_step": main_quest_step,
-		"ending_choice": ending_choice
+		"ending_choice": ending_choice,
+		"save_version": save_version
 	}
 	var f = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
@@ -133,12 +135,24 @@ func load_game() -> bool:
 	var json = JSON.new()
 	var err = json.parse(txt)
 	if err != OK:
+		print("Save file invalid; resetting.")
+		reset_game()
 		return false
 	var d = json.data
 	if typeof(d) != TYPE_DICTIONARY:
+		print("Save file invalid; resetting.")
+		reset_game()
 		return false
-	for k in d:
-		set(k, d[k])
+	# known keys only, with type tolerance
+	var known = ["player_name", "health", "max_health", "stamina", "max_stamina", "level", "xp", "coin", "inventory", "active_quests", "completed_quests", "fast_travel_unlocked", "reputation", "wanted_level", "main_quest_step", "ending_choice"]
+	for k in known:
+		if d.has(k):
+			set(k, d[k])
+	# version migration: old saves without save_version are accepted
+	if d.has("save_version"):
+		save_version = int(d["save_version"])
+	else:
+		print("Old save loaded; migrated.")
 	return true
 
 func reset_game() -> void:

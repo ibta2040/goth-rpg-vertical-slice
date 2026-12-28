@@ -25,6 +25,7 @@ var dodge_timer: float = 0.0
 var locked_target: Node3D = null
 var sfx_player: AudioStreamPlayer
 var footstep_player: AudioStreamPlayer
+var mount_player: AudioStreamPlayer
 
 func _ready() -> void:
 	add_to_group("player")
@@ -35,6 +36,9 @@ func _ready() -> void:
 	footstep_player = AudioStreamPlayer.new()
 	footstep_player.bus = "SFX"
 	add_child(footstep_player)
+	mount_player = AudioStreamPlayer.new()
+	mount_player.bus = "SFX"
+	add_child(mount_player)
 	camera = $CameraPivot/Camera3D
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	# optional CC0 model (fallback to primitive if missing)
@@ -135,9 +139,9 @@ func _physics_process(delta: float) -> void:
 	# mount toggle
 	if Input.is_action_just_pressed("interact") and near_stable:
 		is_mounted = not is_mounted
-		if is_mounted:
-			footstep_player.stream = load("res://assets/audio/footstep.wav")
-			footstep_player.play()
+		if is_mounted and FileAccess.file_exists("res://assets/audio/hoof.wav"):
+			mount_player.stream = load("res://assets/audio/hoof.wav")
+			mount_player.play()
 	# dismount with dodge
 	if Input.is_action_just_pressed("dodge") and is_mounted:
 		is_mounted = false

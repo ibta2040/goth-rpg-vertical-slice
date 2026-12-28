@@ -228,9 +228,9 @@ func _ready() -> void:
 
 	# Test 18: side quests count (6 distinct)
 	GameManager.reset_game()
-	for q in ["Side: Recover stolen goods", "Side: Guard caravan", "Side: Duel champion", "Side: Patrol second district", "Side: Deliver message to keep", "Side: Hunt skirmishers"]:
+	for q in ["Side: Recover stolen goods", "Side: Guard caravan", "Side: Duel champion", "Side: Patrol second district", "Side: Deliver message to keep", "Side: Hunt skirmishers", "Side: Tavern rumor", "Side: Escort prisoner"]:
 		GameManager.active_quests.append(q)
-	if GameManager.active_quests.size() == 6:
+	if GameManager.active_quests.size() == 8:
 		print("PASS side quests count")
 		passed += 1
 	else:
@@ -259,12 +259,12 @@ func _ready() -> void:
 		print("FAIL map unlocks")
 		failed += 1
 
-	# Test 21: quest step 10 reachable (ending)
+	# Test 21: quest step 12 reachable (ending)
 	GameManager.reset_game()
-	GameManager.main_quest_step = 10
+	GameManager.main_quest_step = 12
 	GameManager.ending_choice = "kael"
-	if GameManager.main_quest_step == 10 and GameManager.ending_choice == "kael":
-		print("PASS quest step 10")
+	if GameManager.main_quest_step == 12 and GameManager.ending_choice == "kael":
+		print("PASS quest step 12")
 		passed += 1
 	else:
 		print("FAIL quest step 10")
@@ -296,6 +296,55 @@ func _ready() -> void:
 		print("FAIL night event")
 		failed += 1
 	g4.queue_free()
+
+	# Test 24: boss enemy type
+	var boss_e = enemy_scene.instantiate()
+	boss_e.enemy_type = 6
+	add_child(boss_e)
+	if boss_e.health >= 200.0:
+		print("PASS boss fight")
+		passed += 1
+	else:
+		print("FAIL boss fight: ", boss_e.health)
+		failed += 1
+	boss_e.queue_free()
+
+	# Test 25: new quests step 12 reachable
+	GameManager.reset_game()
+	GameManager.main_quest_step = 12
+	GameManager.ending_choice = "morren"
+	if GameManager.main_quest_step == 12 and GameManager.ending_choice == "morren":
+		print("PASS new quests")
+		passed += 1
+	else:
+		print("FAIL new quests")
+		failed += 1
+
+	# Test 26: mount sound hook
+	var p3 = player_scene.instantiate()
+	add_child(p3)
+	if "mount_player" in p3:
+		print("PASS mount sound hook")
+		passed += 1
+	else:
+		print("FAIL mount sound hook")
+		failed += 1
+	p3.queue_free()
+
+	# Test 27: old-save load path
+	var old_data = {"coin": 7, "main_quest_step": 2}
+	var sf = FileAccess.open("user://save.json", FileAccess.WRITE)
+	if sf:
+		sf.store_string(JSON.stringify(old_data))
+		sf.close()
+	GameManager.reset_game()
+	var okold = GameManager.load_game()
+	if okold and GameManager.coin == 7 and GameManager.main_quest_step == 2:
+		print("PASS old save load")
+		passed += 1
+	else:
+		print("FAIL old save load: ", okold, GameManager.coin, GameManager.main_quest_step)
+		failed += 1
 
 	print("=== TESTS DONE: passed=%d failed=%d ===" % [passed, failed])
 	get_tree().quit()

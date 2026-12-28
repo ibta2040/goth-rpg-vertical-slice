@@ -5,6 +5,8 @@ signal choice_made(index: int, text: String)
 var current_choices: Array = []
 
 func show_dialogue(text: String, choices: Array = []) -> void:
+	if visible:
+		return
 	$Panel/TextLabel.text = text
 	# clear previous choices
 	for c in $Panel/Choices.get_children():
