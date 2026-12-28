@@ -5,6 +5,12 @@ signal choice_made(index: int, text: String)
 var current_choices: Array = []
 var locks_input: bool = false
 
+func _process(_delta: float) -> void:
+	var lbl = get_node_or_null("Panel/TextLabel")
+	if lbl:
+		var sz = get_viewport().get_visible_rect().size
+		lbl.add_theme_font_size_override("font_size", int(clamp(sz.y * 0.028, 12, 28)))
+
 func show_dialogue(text: String, choices: Array = []) -> void:
 	if visible:
 		return

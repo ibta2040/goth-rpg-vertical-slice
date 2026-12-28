@@ -38,6 +38,7 @@ var block_start_time: float = -1.0
 var sfx_player: AudioStreamPlayer
 var footstep_player: AudioStreamPlayer
 var mount_player: AudioStreamPlayer
+var _anim_player: AnimationPlayer = null
 
 func _ready() -> void:
 	add_to_group("player")
@@ -59,10 +60,15 @@ func _ready() -> void:
 		glb = load("res://assets/models/character-human.glb")
 	if glb:
 		var model = glb.instantiate()
+		model.name = "CC0Model"
 		add_child(model)
 		var mi = get_node_or_null("MeshInstance3D")
 		if mi:
 			mi.visible = false
+		# find animation player
+		_anim_player = _find_anim_player(model)
+		if _anim_player and _anim_player.has_animation("idle"):
+			_anim_player.play("idle")
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
@@ -262,6 +268,7 @@ func take_damage(amount: float, attacker: Node) -> void:
 		die()
 
 func _process(delta: float) -> void:
+	_update_anim()
 	if shake_timer > 0.0:
 		shake_timer -= delta
 		var amt = shake_intensity * clamp(shake_timer / max(shake_duration, 0.001), 0.0, 1.0)
@@ -313,3 +320,36 @@ func add_xp(amount: int) -> void:
 		max_stamina += 10
 		health = max_health
 		stamina = max_stamina
+
+func _find_anim_player(n: Node) -> AnimationPlayer:
+	if n is AnimationPlayer:
+		return n
+	for c in n.get_children():
+		var r = _find_anim_player(c)
+		if r:
+			return r
+	return null
+
+func _update_anim() -> void:
+	if _anim_player == null:
+		# primitive fallback: simple bob/lean
+		var mi = get_node_or_null("MeshInstance3D")
+		if mi and mi.visible:
+			var bob = 0.0
+			if velocity.length() > 0.1:
+				bob = sin(Time.get_ticks_msec() * 0.01) * 0.05
+			mi.position.y = 1.0 + bob
+		return
+	var moving = velocity.length() > 0.1
+	if is_attacking:
+		if _anim_player.has_animation("attack-melee-right"):
+			if _anim_player.current_animation != "attack-melee-right":
+				_anim_player.play("attack-melee-right")
+	elif moving:
+		if _anim_player.has_animation("walk"):
+			if _anim_player.current_animation != "walk":
+				_anim_player.play("walk")
+	else:
+		if _anim_player.has_animation("idle"):
+			if _anim_player.current_animation != "idle":
+				_anim_player.play("idle")

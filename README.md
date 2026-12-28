@@ -18,11 +18,11 @@ bash scripts/download_assets.sh
 
 ## Download
 
-Builds come from GitHub Actions and are published on the v0.3 release page:
-https://github.com/ibta2040/goth-rpg-vertical-slice/releases/tag/v0.3
+Builds come from GitHub Actions and are published on the v0.4 release page:
+https://github.com/ibta2040/goth-rpg-vertical-slice/releases/tag/v0.4
 
-v0.2 fallback (if v0.3 is unavailable):
-https://github.com/ibta2040/goth-rpg-vertical-slice/releases/tag/v0.2
+v0.3 fallback (if v0.4 is unavailable):
+https://github.com/ibta2040/goth-rpg-vertical-slice/releases/tag/v0.3
 
 Artifacts from the Actions tab (build workflow):
 https://github.com/ibta2040/goth-rpg-vertical-slice/actions/workflows/build.yml
@@ -51,6 +51,7 @@ Fast travel unlocks at the Castle Gate and Docks after you visit them.
 | Action | Key / Mouse |
 | --- | --- |
 | Move | W A S D |
+| Run (hold) | Move forward |
 | Run (hold) | Move forward |
 | Sprint (hold) | Shift |
 | Jump | Space |
@@ -85,7 +86,7 @@ Fast travel unlocks at the Castle Gate and Docks after you visit them.
 - **HUD**: health bar, stamina bar, coin, wanted level, quest tracker.
 - **Menus**: main menu, intro text screen, settings (volume, mouse sensitivity),
   pause menu (resume, save, quit).
-- **Tests**: headless test runner `tests/test_runner.tscn` (45 checks, all pass).
+- **Tests**: headless test runner `tests/test_runner.tscn` (50 checks, all pass).
 
 ## What is placeholder
 
@@ -127,4 +128,4 @@ godot --headless scenes/game.tscn
 godot --headless tests/test_runner.tscn
 ```
 
-The last one prints 45 PASS lines and `=== TESTS DONE: passed=45 failed=0 ===`.
+The last one prints 50 PASS lines and `=== TESTS DONE: passed=50 failed=0 ===`.

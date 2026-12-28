@@ -24,6 +24,7 @@ var pending_damage: bool = false
 var boss_phase: int = 1
 var is_shield: bool = false
 var keeps_distance: bool = false
+var _anim_player: AnimationPlayer = null
 
 func _ready() -> void:
 	add_to_group("enemies")
@@ -71,14 +72,31 @@ func _ready() -> void:
 		glb = load("res://assets/models/character-orc.glb")
 	if glb:
 		var model = glb.instantiate()
+		model.name = "CC0Model"
 		add_child(model)
 		var mi = get_node_or_null("MeshInstance3D")
 		if mi:
 			mi.visible = false
+		_anim_player = _find_anim_player(model)
+		# color/size variants by type
+		var col = Color(0.8, 0.4, 0.3)
+		var scl = Vector3.ONE
+		match enemy_type:
+			EnemyType.GUARD: col = Color(0.6, 0.6, 0.7); scl = Vector3.ONE
+			EnemyType.CUTTHROAT: col = Color(0.3, 0.5, 0.3); scl = Vector3(0.9, 0.9, 0.9)
+			EnemyType.CHAMPION: col = Color(0.8, 0.3, 0.2); scl = Vector3(1.3, 1.3, 1.3)
+			EnemyType.SKIRMISHER: col = Color(0.4, 0.7, 0.4); scl = Vector3(0.8, 0.8, 0.8)
+			EnemyType.ARMORED: col = Color(0.5, 0.5, 0.55); scl = Vector3(1.1, 1.1, 1.1)
+			EnemyType.RANGED: col = Color(0.4, 0.4, 0.7); scl = Vector3.ONE
+			EnemyType.BOSS: col = Color(0.2, 0.2, 0.2); scl = Vector3(1.5, 1.5, 1.5)
+			EnemyType.SHIELD: col = Color(0.7, 0.6, 0.3); scl = Vector3(1.1, 1.1, 1.1)
+		model.scale = scl
+		_tint_model(model, col)
 
 var health_label: Label3D = null
 
 func _process(_delta: float) -> void:
+	_update_anim()
 	if health_label == null:
 		health_label = Label3D.new()
 		health_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -214,7 +232,7 @@ func take_damage(amount: float, attacker: Node) -> void:
 	lbl.text = str(int(amount))
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	add_child(lbl)
-	lbl.global_position = global_position + Vector3(0, 2.2, 0)
+	lbl.global_position = global_position + Vector3(0, 2, 0)
 	var tw = create_tween()
 	tw.tween_property(lbl, "global_position", lbl.global_position + Vector3(0, 1.5, 0), 0.6)
 	tw.tween_callback(lbl.queue_free)
@@ -222,6 +240,9 @@ func take_damage(amount: float, attacker: Node) -> void:
 		die()
 
 func _call_for_help() -> void:
+	var game = get_tree().get_first_node_in_group("game")
+	if game and game.has_method("can_spawn_enemy") and not game.can_spawn_enemy():
+		return
 	var enemy_scene = load("res://scenes/enemy.tscn")
 	if enemy_scene == null:
 		return
@@ -256,3 +277,34 @@ func die() -> void:
 		GameManager.add_wanted(1)
 	remove_from_group("enemies")
 	queue_free()
+
+func _find_anim_player(n: Node) -> AnimationPlayer:
+	if n is AnimationPlayer:
+		return n
+	for c in n.get_children():
+		var r = _find_anim_player(c)
+		if r:
+			return r
+	return null
+
+func _tint_model(node: Node, color: Color) -> void:
+	if node is MeshInstance3D:
+		var mi = node as MeshInstance3D
+		var mat = StandardMaterial3D.new()
+		mat.albedo_color = color
+		mi.material_override = mat
+	for c in node.get_children():
+		_tint_model(c, color)
+
+func _update_anim() -> void:
+	if _anim_player == null:
+		return
+	var moving = velocity.length() > 0.1
+	if moving:
+		if _anim_player.has_animation("walk"):
+			if _anim_player.current_animation != "walk":
+				_anim_player.play("walk")
+	else:
+		if _anim_player.has_animation("idle"):
+			if _anim_player.current_animation != "idle":
+				_anim_player.play("idle")

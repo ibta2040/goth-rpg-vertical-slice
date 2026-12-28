@@ -11,6 +11,17 @@ func _ready() -> void:
 		player = players[0]
 
 func _process(_delta: float) -> void:
+	# quest arrow points at current objective
+	var arrow = get_node_or_null("QuestArrow")
+	if arrow:
+		var game = get_tree().get_first_node_in_group("game")
+		if game and game.get("has_quest_target"):
+			arrow.visible = true
+			if player:
+				var to_target = game.quest_target - player.global_position
+				arrow.rotation = atan2(to_target.x, -to_target.z)
+		else:
+			arrow.visible = false
 	if player:
 		$HealthBar.value = player.health
 		$StaminaBar.value = player.stamina

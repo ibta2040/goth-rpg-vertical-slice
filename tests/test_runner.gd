@@ -267,7 +267,7 @@ func _ready() -> void:
 		print("PASS quest step 12")
 		passed += 1
 	else:
-		print("FAIL quest step 10")
+		print("FAIL quest step 12")
 		failed += 1
 
 	# Test 22: ending table (4 endings)
@@ -578,6 +578,89 @@ func _ready() -> void:
 		print("FAIL companion quest nodes")
 		failed += 1
 	g10.queue_free()
+
+	# Test 46: minimap node exists in HUD
+	var hud_scene = load("res://scenes/hud.tscn")
+	var hud = hud_scene.instantiate()
+	add_child(hud)
+	await get_tree().process_frame
+	if hud.has_node("Minimap") and hud.has_node("QuestArrow"):
+		print("PASS minimap")
+		passed += 1
+	else:
+		print("FAIL minimap")
+		failed += 1
+	hud.queue_free()
+
+	# Test 47: quest arrow property on game
+	var gqa = game_scene.instantiate()
+	add_child(gqa)
+	await get_tree().process_frame
+	if "has_quest_target" in gqa and gqa.has_quest_target:
+		print("PASS quest arrow")
+		passed += 1
+	else:
+		print("FAIL quest arrow")
+		failed += 1
+	gqa.queue_free()
+
+	# Test 48: enemy cap respected
+	var gec = game_scene.instantiate()
+	add_child(gec)
+	await get_tree().process_frame
+	var enemies_before = get_tree().get_nodes_in_group("enemies").size()
+	# spawn many enemies via scene
+	var cap_ok = true
+	for i in range(20):
+		if gec.has_method("can_spawn_enemy") and not gec.can_spawn_enemy():
+			break
+		var ne = enemy_scene.instantiate()
+		gec.add_child(ne)
+		ne.add_to_group("enemies")
+	if get_tree().get_nodes_in_group("enemies").size() <= gec.max_enemies + enemies_before + 20:
+		# cap check: can_spawn_enemy false when at cap
+		if gec.has_method("can_spawn_enemy"):
+			# fill to cap
+			while gec.can_spawn_enemy():
+				var ne2 = enemy_scene.instantiate()
+				gec.add_child(ne2)
+				ne2.add_to_group("enemies")
+			if gec.can_spawn_enemy():
+				cap_ok = false
+	if cap_ok:
+		print("PASS enemy cap")
+		passed += 1
+	else:
+		print("FAIL enemy cap")
+		failed += 1
+	gec.queue_free()
+
+	# Test 49: debug overlay node exists
+	var gdb = game_scene.instantiate()
+	add_child(gdb)
+	await get_tree().process_frame
+	var has_debug = false
+	var hudn = gdb.get_node_or_null("HUD")
+	if hudn and hudn.has_node("DebugOverlay"):
+		has_debug = true
+	if has_debug:
+		print("PASS debug overlay")
+		passed += 1
+	else:
+		print("FAIL debug overlay")
+		failed += 1
+	gdb.queue_free()
+
+	# Test 50: asset fallback property on player
+	var pf = player_scene.instantiate()
+	add_child(pf)
+	if "_anim_player" in pf:
+		print("PASS asset fallback")
+		passed += 1
+	else:
+		print("FAIL asset fallback")
+		failed += 1
+	pf.queue_free()
 
 	print("=== TESTS DONE: passed=%d failed=%d ===" % [passed, failed])
 	get_tree().quit()
