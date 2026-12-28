@@ -1,12 +1,30 @@
 extends Node3D
 
 @export var day_length: float = 120.0
-var time_of_day: float = 0.25
+var time_of_day: float = 0.25 # 0..1
+var music_player: AudioStreamPlayer
+var sfx_player: AudioStreamPlayer
 
 func _ready() -> void:
+	music_player = AudioStreamPlayer.new()
+	music_player.bus = "Music"
+	music_player.stream = load("res://assets/audio/music_loop.wav")
+	music_player.autoplay = true
+	add_child(music_player)
+	music_player.play()
+	sfx_player = AudioStreamPlayer.new()
+	sfx_player.bus = "SFX"
+	add_child(sfx_player)
+	# spawn enemies
 	_spawn_enemies()
+	# spawn shop NPC
 	_spawn_shop()
+	# connect quest trigger
 	_start_main_quest_if_needed()
+	_spawn_fast_travel()
+	_spawn_expanded_district()
+	_spawn_side_quests()
+	_spawn_quest_triggers()
 
 func _process(delta: float) -> void:
 	time_of_day = fmod(time_of_day + delta / day_length, 1.0)
@@ -14,8 +32,10 @@ func _process(delta: float) -> void:
 
 func _update_lighting() -> void:
 	var sun = $Sun
+	# rotate sun around X
 	var angle = time_of_day * TAU
 	sun.rotation.x = angle - PI/2
+	# energy based on height
 	var height = sin(angle)
 	sun.light_energy = clamp(height + 0.2, 0.05, 1.2)
 	if height < 0:
@@ -25,20 +45,24 @@ func _update_lighting() -> void:
 
 func _spawn_enemies() -> void:
 	var enemy_scene = load("res://scenes/enemy.tscn")
+	# guard near castle gate
 	var g = enemy_scene.instantiate()
-	g.enemy_type = 0
+	g.enemy_type = 0 # GUARD
 	add_child(g)
 	g.global_position = Vector3(0, 0, -18)
+	# cutthroat in alley
 	var c = enemy_scene.instantiate()
-	c.enemy_type = 1
+	c.enemy_type = 1 # CUTTHROAT
 	add_child(c)
 	c.global_position = Vector3(-8, 0, 5)
+	# champion at docks
 	var ch = enemy_scene.instantiate()
-	ch.enemy_type = 2
+	ch.enemy_type = 2 # CHAMPION
 	add_child(ch)
 	ch.global_position = Vector3(12, 0, 8)
 
 func _spawn_shop() -> void:
+	# create a simple shop area with label
 	var area = Area3D.new()
 	area.name = "Shop"
 	add_child(area)
@@ -67,6 +91,8 @@ func _on_shop_choice(index: int, _text: String) -> void:
 				GameManager.coin -= 50
 				GameManager.inventory["sword"] = GameManager.inventory.get("sword", 0) + 1
 				_show_msg("Bought a sword.")
+				sfx_player.stream = load("res://assets/audio/coin_pickup.wav")
+				sfx_player.play()
 			else:
 				_show_msg("Not enough coin.")
 		1:
@@ -74,6 +100,8 @@ func _on_shop_choice(index: int, _text: String) -> void:
 				GameManager.coin -= 20
 				GameManager.inventory["potion"] = GameManager.inventory.get("potion", 0) + 1
 				_show_msg("Bought a potion.")
+				sfx_player.stream = load("res://assets/audio/coin_pickup.wav")
+				sfx_player.play()
 			else:
 				_show_msg("Not enough coin.")
 		2:
@@ -81,11 +109,70 @@ func _on_shop_choice(index: int, _text: String) -> void:
 				GameManager.coin -= 10
 				GameManager.inventory["food"] = GameManager.inventory.get("food", 0) + 1
 				_show_msg("Bought food.")
+				sfx_player.stream = load("res://assets/audio/coin_pickup.wav")
+				sfx_player.play()
 			else:
 				_show_msg("Not enough coin.")
 		3:
 			pass
 	GameManager.save_game()
+
+func _spawn_fast_travel() -> void:
+	# Castle gate point
+	var p1 = Area3D.new()
+	p1.name = "FT_CastleGate"
+	add_child(p1)
+	p1.global_position = Vector3(0, 0, -20)
+	var c1 = CollisionShape3D.new()
+	var s1 = BoxShape3D.new()
+	s1.size = Vector3(3, 3, 3)
+	c1.shape = s1
+	p1.add_child(c1)
+	p1.body_entered.connect(func(b): if b.is_in_group("player"): _fast_travel_prompt("Docks", Vector3(15, 1, 15)))
+	# Docks point
+	var p2 = Area3D.new()
+	p2.name = "FT_Docks"
+	add_child(p2)
+	p2.global_position = Vector3(15, 0, 15)
+	var c2 = CollisionShape3D.new()
+	var s2 = BoxShape3D.new()
+	s2.size = Vector3(3, 3, 3)
+	c2.shape = s2
+	p2.add_child(c2)
+	p2.body_entered.connect(func(b): if b.is_in_group("player"): _fast_travel_prompt("Castle Gate", Vector3(0, 1, -20)))
+
+func _fast_travel_prompt(dest_name: String, dest_pos: Vector3) -> void:
+	var db = get_node("DialogueBox")
+	db.show_dialogue("Fast travel to " + dest_name + "?", ["Yes", "No"])
+	db.choice_made.connect(func(idx, _t):
+		if idx == 0:
+			var players = get_tree().get_nodes_in_group("player")
+			if players.size() > 0:
+				players[0].global_position = dest_pos
+	, CONNECT_ONE_SHOT)
+
+func _spawn_expanded_district() -> void:
+	# Dock area (water plane + crates)
+	var dock = MeshInstance3D.new()
+	var dm = BoxMesh.new()
+	dm.size = Vector3(12, 0.2, 8)
+	dock.mesh = dm
+	add_child(dock)
+	dock.global_position = Vector3(15, 0.1, 15)
+	# Alley (narrow passage)
+	var alley = MeshInstance3D.new()
+	var am = BoxMesh.new()
+	am.size = Vector3(2, 3, 10)
+	alley.mesh = am
+	add_child(alley)
+	alley.global_position = Vector3(-6, 1.5, 0)
+	# Interior (a room)
+	var room = MeshInstance3D.new()
+	var rm = BoxMesh.new()
+	rm.size = Vector3(6, 3, 6)
+	room.mesh = rm
+	add_child(room)
+	room.global_position = Vector3(-15, 1.5, -5)
 
 func _show_msg(text: String) -> void:
 	var db = get_node("DialogueBox")
@@ -95,6 +182,7 @@ func _start_main_quest_if_needed() -> void:
 	if GameManager.main_quest_step == 0 and GameManager.active_quests.size() == 0:
 		GameManager.active_quests.append("Speak to Lord Vane at the castle gate")
 		GameManager.main_quest_step = 1
+		# trigger dialogue with Lord Vane
 		var db = get_node("DialogueBox")
 		var choices = ["I will serve House Vane.", "I serve no house.", "Tell me more."]
 		db.show_dialogue("Lord Vane: The king is dead. House Vane needs a blade. Will you stand with us?", choices)
@@ -112,6 +200,114 @@ func _on_lord_vane_choice(index: int, _text: String) -> void:
 			GameManager.main_quest_step = 2
 		2:
 			GameManager.active_quests[0] = "Decide your allegiance"
+			# show follow-up
 			var db = get_node("DialogueBox")
 			db.show_dialogue("Lord Vane: House Krell murdered the king. House Morren plots from the sea. Choose a side, or die alone.")
 	GameManager.save_game()
+
+func _spawn_side_quests() -> void:
+	var a = Area3D.new()
+	a.name = "SQ1"
+	add_child(a)
+	a.global_position = Vector3(-8, 0, 5)
+	var c = CollisionShape3D.new()
+	var sh = BoxShape3D.new()
+	sh.size = Vector3(2,2,2)
+	c.shape = sh
+	a.add_child(c)
+	a.body_entered.connect(func(b):
+		if b.is_in_group("player") and not GameManager.active_quests.has("Side: Recover stolen goods"):
+			GameManager.active_quests.append("Side: Recover stolen goods")
+			var db = get_node("DialogueBox")
+			db.show_dialogue("Merchant: Thieves stole my goods. Defeat the cutthroats!", ["Accept", "Decline"])
+	)
+
+	var a2 = Area3D.new()
+	a2.name = "SQ2"
+	add_child(a2)
+	a2.global_position = Vector3(5, 0, 0)
+	var c2 = CollisionShape3D.new()
+	var sh2 = BoxShape3D.new()
+	sh2.size = Vector3(2,2,2)
+	c2.shape = sh2
+	a2.add_child(c2)
+	a2.body_entered.connect(func(b):
+		if b.is_in_group("player") and not GameManager.active_quests.has("Side: Guard caravan"):
+			GameManager.active_quests.append("Side: Guard caravan")
+			var db = get_node("DialogueBox")
+			db.show_dialogue("Caravan master: Guard my caravan to the docks.", ["Accept", "Decline"])
+	)
+
+	var a3 = Area3D.new()
+	a3.name = "SQ3"
+	add_child(a3)
+	a3.global_position = Vector3(12, 0, 8)
+	var c3 = CollisionShape3D.new()
+	var sh3 = BoxShape3D.new()
+	sh3.size = Vector3(2,2,2)
+	c3.shape = sh3
+	a3.add_child(c3)
+	a3.body_entered.connect(func(b):
+		if b.is_in_group("player") and not GameManager.active_quests.has("Side: Duel champion"):
+			GameManager.active_quests.append("Side: Duel champion")
+			var db = get_node("DialogueBox")
+			db.show_dialogue("Champion: Face me in single combat!", ["Accept", "Decline"])
+	)
+
+func _trigger_ending(choice: String) -> void:
+	GameManager.ending_choice = choice
+	GameManager.main_quest_step = 5
+	var db = get_node("DialogueBox")
+	match choice:
+		"vane":
+			db.show_dialogue("Ending: House Vane takes the Iron Seat. Ashford is safe but unfree.")
+		"krell":
+			db.show_dialogue("Ending: House Krell seizes power. Order returns, but taxes rise.")
+		"morren":
+			db.show_dialogue("Ending: House Morren opens trade. Wealth grows, but Vane falls.")
+		"kael":
+			db.show_dialogue("Ending: Kael takes the seat. All houses turn against him.")
+	GameManager.save_game()
+
+func _spawn_quest_triggers() -> void:
+	# Quest 2 trigger at docks
+	var q2 = Area3D.new()
+	q2.name = "Q2"
+	add_child(q2)
+	q2.global_position = Vector3(15, 0, 15)
+	var c = CollisionShape3D.new()
+	var sh = BoxShape3D.new()
+	sh.size = Vector3(3,3,3)
+	c.shape = sh
+	q2.add_child(c)
+	q2.body_entered.connect(func(b):
+		if b.is_in_group("player") and GameManager.main_quest_step == 2:
+			GameManager.main_quest_step = 3
+			GameManager.active_quests[0] = "Find the truth about the king's death"
+			var db = get_node("DialogueBox")
+			db.show_dialogue("A Krell spy: The king was poisoned by Morren's hand.", ["Continue"])
+	)
+	# Quest 4 trigger: confront killer (castle gate)
+	var q4 = Area3D.new()
+	q4.name = "Q4"
+	add_child(q4)
+	q4.global_position = Vector3(0, 0, -20)
+	var c4 = CollisionShape3D.new()
+	var sh4 = BoxShape3D.new()
+	sh4.size = Vector3(3,3,3)
+	c4.shape = sh4
+	q4.add_child(c4)
+	q4.body_entered.connect(func(b):
+		if b.is_in_group("player") and GameManager.main_quest_step == 3:
+			GameManager.main_quest_step = 4
+			GameManager.active_quests[0] = "Choose a side for the Iron Seat"
+			var db = get_node("DialogueBox")
+			db.show_dialogue("Lord Vane: The killer is found. Now choose: support Vane, Krell, Morren, or take the seat yourself.", ["Support Vane", "Support Krell", "Support Morren", "Take the seat"])
+			db.choice_made.connect(func(idx, _t):
+				match idx:
+					0: _trigger_ending("vane")
+					1: _trigger_ending("krell")
+					2: _trigger_ending("morren")
+					3: _trigger_ending("kael")
+			, CONNECT_ONE_SHOT)
+	)
