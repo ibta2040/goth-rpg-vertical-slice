@@ -346,5 +346,61 @@ func _ready() -> void:
 		print("FAIL old save load: ", okold, GameManager.coin, GameManager.main_quest_step)
 		failed += 1
 
+	# Test 28: Continue path (main menu has ContinueBtn)
+	var mm_scene = load("res://scenes/main_menu.tscn")
+	var mm = mm_scene.instantiate()
+	add_child(mm)
+	await get_tree().process_frame
+	if mm.has_node("ContinueBtn"):
+		print("PASS continue path")
+		passed += 1
+	else:
+		print("FAIL continue path")
+		failed += 1
+	mm.queue_free()
+
+	# Test 29: tutorial steps property
+	var g5 = game_scene.instantiate()
+	add_child(g5)
+	await get_tree().process_frame
+	if "tutorial_step" in g5 and "tutorial_active" in g5:
+		print("PASS tutorial steps")
+		passed += 1
+	else:
+		print("FAIL tutorial steps")
+		failed += 1
+	g5.queue_free()
+
+	# Test 30: boss second phase
+	var boss2 = enemy_scene.instantiate()
+	boss2.enemy_type = 6
+	add_child(boss2)
+	boss2.health = 90.0
+	boss2.take_damage(0, null)
+	if boss2.boss_phase == 2:
+		print("PASS boss second phase")
+		passed += 1
+	else:
+		print("FAIL boss second phase: ", boss2.boss_phase)
+		failed += 1
+	boss2.queue_free()
+
+	# Test 31: slum district nodes
+	var g6 = game_scene.instantiate()
+	add_child(g6)
+	await get_tree().process_frame
+	var has_slum = false
+	for child in g6.get_children():
+		if child is MeshInstance3D:
+			has_slum = true
+			break
+	if has_slum:
+		print("PASS slum district")
+		passed += 1
+	else:
+		print("FAIL slum district")
+		failed += 1
+	g6.queue_free()
+
 	print("=== TESTS DONE: passed=%d failed=%d ===" % [passed, failed])
 	get_tree().quit()
