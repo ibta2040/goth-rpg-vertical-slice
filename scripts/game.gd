@@ -9,6 +9,9 @@ var night_ambient_player: AudioStreamPlayer
 var tavern_player: AudioStreamPlayer
 var quest_sting_player: AudioStreamPlayer
 var ending_sting_player: AudioStreamPlayer
+var tutorial_step: int = 0
+var tutorial_timer: float = 0.0
+var tutorial_active: bool = true
 
 func _ready() -> void:
 	music_player = AudioStreamPlayer.new()
@@ -67,6 +70,8 @@ func _ready() -> void:
 	_spawn_expanded_district()
 	_spawn_side_quests()
 	_spawn_quest_triggers()
+	_spawn_slum_district()
+	_spawn_slum_quests()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and event.keycode == KEY_M:
@@ -85,6 +90,26 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	time_of_day = fmod(time_of_day + delta / day_length, 1.0)
 	_update_lighting()
+	if tutorial_active:
+		tutorial_timer += delta
+		var db = get_node_or_null("DialogueBox")
+		if db and not db.visible:
+			if tutorial_step == 0 and tutorial_timer > 2.0:
+				tutorial_step = 1
+				db.show_dialogue("Tutorial: Move with WASD.")
+			elif tutorial_step == 1 and tutorial_timer > 10.0:
+				tutorial_step = 2
+				db.show_dialogue("Tutorial: Attack with left mouse.")
+			elif tutorial_step == 2 and tutorial_timer > 20.0:
+				tutorial_step = 3
+				db.show_dialogue("Tutorial: Block with Q.")
+			elif tutorial_step == 3 and tutorial_timer > 30.0:
+				tutorial_step = 4
+				db.show_dialogue("Tutorial: Talk with E.")
+			elif tutorial_step == 4 and tutorial_timer > 40.0:
+				tutorial_step = 5
+				db.show_dialogue("Tutorial: Mount at the stable.")
+				tutorial_active = false
 	# night-only event
 	var is_night = time_of_day > 0.7 or time_of_day < 0.2
 	if is_night and not night_spawned:
@@ -367,7 +392,7 @@ func _play_quest_sting() -> void:
 
 func _on_boss_defeated() -> void:
 	var db = get_node("DialogueBox")
-	db.show_dialogue("The Iron Champion falls. The arena is yours.", ["Continue"])
+	db.show_dialogue("The Iron Champion falls. The arena is yours. Reward: boss trophy.", ["Continue"])
 	_play_quest_sting()
 
 func _show_msg(text: String) -> void:
@@ -753,6 +778,47 @@ func _spawn_boss() -> void:
 	arena.mesh = am
 	add_child(arena)
 	arena.global_position = Vector3(28, 0.05, -8)
+
+func _spawn_slum_district() -> void:
+	# riverbank ground
+	var river = MeshInstance3D.new()
+	var rm = BoxMesh.new()
+	rm.size = Vector3(20, 0.1, 30)
+	river.mesh = rm
+	add_child(river)
+	river.global_position = Vector3(-30, 0.05, 0)
+	# slum shacks
+	for i in range(4):
+		var shack = MeshInstance3D.new()
+		var sm = BoxMesh.new()
+		sm.size = Vector3(3, 2, 3)
+		shack.mesh = sm
+		add_child(shack)
+		shack.global_position = Vector3(-34 + i*4, 1, -8)
+	# slum fence
+	var fence = MeshInstance3D.new()
+	var fm = BoxMesh.new()
+	fm.size = Vector3(20, 1.5, 0.3)
+	fence.mesh = fm
+	add_child(fence)
+	fence.global_position = Vector3(-30, 0.75, 6)
+
+func _spawn_slum_quests() -> void:
+	for i in range(3):
+		var a = Area3D.new()
+		a.name = "SlumQ%d" % i
+		add_child(a)
+		a.global_position = Vector3(-32 + i*4, 0, -4)
+		var c = CollisionShape3D.new()
+		var sh = BoxShape3D.new()
+		sh.size = Vector3(2,2,2)
+		c.shape = sh
+		a.add_child(c)
+		a.body_entered.connect(func(b):
+			if b.is_in_group("player"):
+				var db = get_node("DialogueBox")
+				db.show_dialogue("Slum resident: Help us in the slums.", ["Accept", "Decline"])
+		)
 
 func _spawn_ground() -> void:
 	var body = StaticBody3D.new()
