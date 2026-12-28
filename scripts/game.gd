@@ -72,6 +72,9 @@ func _ready() -> void:
 	_spawn_quest_triggers()
 	_spawn_slum_district()
 	_spawn_slum_quests()
+	_spawn_slum_side_quests2()
+	_spawn_bounty_board()
+	call_deferred("_spawn_companion")
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and event.keycode == KEY_M:
@@ -819,6 +822,78 @@ func _spawn_slum_quests() -> void:
 				var db = get_node("DialogueBox")
 				db.show_dialogue("Slum resident: Help us in the slums.", ["Accept", "Decline"])
 		)
+
+func _spawn_companion() -> void:
+	var cscene = load("res://scenes/companion.tscn")
+	if cscene == null:
+		return
+	var c = cscene.instantiate()
+	add_child(c)
+	c.global_position = Vector3(-5, 0, -8)
+
+func _spawn_bounty_board() -> void:
+	var area = Area3D.new()
+	area.name = "BountyBoard"
+	add_child(area)
+	area.global_position = Vector3(0, 0, 5)
+	var col = CollisionShape3D.new()
+	var sh = BoxShape3D.new()
+	sh.size = Vector3(2, 2, 2)
+	col.shape = sh
+	area.add_child(col)
+	area.body_entered.connect(func(b):
+		if b.is_in_group("player"):
+			var db = get_node("DialogueBox")
+			var choices = ["Hunt cutthroat", "Guard caravan", "Deliver letter", "Leave"]
+			db.show_dialogue("Bounty board: pick a job.", choices)
+			db.choice_made.connect(func(idx, _t):
+				match idx:
+					0:
+						if not GameManager.active_quests.has("Bounty: Hunt cutthroat"):
+							GameManager.active_quests.append("Bounty: Hunt cutthroat")
+					1:
+						if not GameManager.active_quests.has("Bounty: Guard caravan"):
+							GameManager.active_quests.append("Bounty: Guard caravan")
+					2:
+						if not GameManager.active_quests.has("Bounty: Deliver letter"):
+							GameManager.active_quests.append("Bounty: Deliver letter")
+					3:
+						pass
+			, CONNECT_ONE_SHOT)
+	)
+
+func _spawn_slum_side_quests2() -> void:
+	var a = Area3D.new()
+	a.name = "SlumSide1"
+	add_child(a)
+	a.global_position = Vector3(-30, 0, -4)
+	var c = CollisionShape3D.new()
+	var sh = BoxShape3D.new()
+	sh.size = Vector3(2, 2, 2)
+	c.shape = sh
+	a.add_child(c)
+	a.body_entered.connect(func(b):
+		if b.is_in_group("player") and not GameManager.active_quests.has("Side: Slum rescue"):
+			GameManager.active_quests.append("Side: Slum rescue")
+			var db = get_node("DialogueBox")
+			db.show_dialogue("Slum guard: Rescue the trapped residents.", ["Accept", "Decline"])
+	)
+
+	var a2 = Area3D.new()
+	a2.name = "SlumSide2"
+	add_child(a2)
+	a2.global_position = Vector3(-26, 0, -4)
+	var c2 = CollisionShape3D.new()
+	var sh2 = BoxShape3D.new()
+	sh2.size = Vector3(2, 2, 2)
+	c2.shape = sh2
+	a2.add_child(c2)
+	a2.body_entered.connect(func(b):
+		if b.is_in_group("player") and not GameManager.active_quests.has("Side: Riverbank cleanup"):
+			GameManager.active_quests.append("Side: Riverbank cleanup")
+			var db = get_node("DialogueBox")
+			db.show_dialogue("Slum elder: Clear the riverbank debris.", ["Accept", "Decline"])
+	)
 
 func _spawn_ground() -> void:
 	var body = StaticBody3D.new()

@@ -1,0 +1,53 @@
+extends CharacterBody3D
+
+@export var health: float = 80.0
+@export var move_speed: float = 3.5
+@export var attack_damage: float = 12.0
+@export var attack_range: float = 2.0
+
+var gravity: float = 9.8
+var player: Node3D = null
+var attack_timer: float = 0.0
+var is_dead: bool = false
+var is_companion: bool = true
+
+func _ready() -> void:
+	add_to_group("companions")
+
+func _physics_process(delta: float) -> void:
+	if is_dead:
+		return
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+	if player == null:
+		var players = get_tree().get_nodes_in_group("player")
+		if players.size() > 0:
+			player = players[0]
+	if player:
+		var to_player = player.global_position - global_position
+		var dist = to_player.length()
+		if dist > 2.0:
+			var dir = to_player.normalized()
+			velocity.x = dir.x * move_speed
+			velocity.z = dir.z * move_speed
+		else:
+			velocity.x = 0.0
+			velocity.z = 0.0
+		if attack_timer > 0.0:
+			attack_timer -= delta
+		else:
+			for enemy in get_tree().get_nodes_in_group("enemies"):
+				if is_instance_valid(enemy) and not enemy.is_dead and global_position.distance_to(enemy.global_position) <= attack_range:
+					if enemy.has_method("take_damage"):
+						enemy.take_damage(attack_damage, self)
+						attack_timer = 1.0
+						break
+	move_and_slide()
+
+func take_damage(amount: float, attacker: Node) -> void:
+	if is_dead:
+		return
+	health -= amount
+	if health <= 0.0:
+		is_dead = true
+		queue_free()

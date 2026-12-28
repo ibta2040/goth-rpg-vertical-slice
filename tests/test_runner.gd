@@ -402,5 +402,53 @@ func _ready() -> void:
 		failed += 1
 	g6.queue_free()
 
+	# Test 32: companion scene
+	var c_scene = load("res://scenes/companion.tscn")
+	var comp = c_scene.instantiate()
+	add_child(comp)
+	await get_tree().process_frame
+	if "is_companion" in comp and comp.is_companion:
+		print("PASS companion")
+		passed += 1
+	else:
+		print("FAIL companion")
+		failed += 1
+	comp.queue_free()
+
+	# Test 33: bounty board node
+	var g7 = game_scene.instantiate()
+	add_child(g7)
+	await get_tree().process_frame
+	if g7.has_node("BountyBoard"):
+		print("PASS bounty board")
+		passed += 1
+	else:
+		print("FAIL bounty board")
+		failed += 1
+	g7.queue_free()
+
+	# Test 34: slum side quests nodes
+	var g8 = game_scene.instantiate()
+	add_child(g8)
+	await get_tree().process_frame
+	if g8.has_node("SlumSide1") and g8.has_node("SlumSide2"):
+		print("PASS slum side quests")
+		passed += 1
+	else:
+		print("FAIL slum side quests")
+		failed += 1
+	g8.queue_free()
+
+	# Test 35: companion follows player property
+	var comp2 = c_scene.instantiate()
+	add_child(comp2)
+	if "player" in comp2:
+		print("PASS companion follows")
+		passed += 1
+	else:
+		print("FAIL companion follows")
+		failed += 1
+	comp2.queue_free()
+
 	print("=== TESTS DONE: passed=%d failed=%d ===" % [passed, failed])
 	get_tree().quit()
