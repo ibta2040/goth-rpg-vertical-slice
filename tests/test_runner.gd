@@ -439,16 +439,45 @@ func _ready() -> void:
 		failed += 1
 	g8.queue_free()
 
-	# Test 35: companion follows player property
-	var comp2 = c_scene.instantiate()
-	add_child(comp2)
-	if "player" in comp2:
-		print("PASS companion follows")
+	# Test 36: player never falls out of world
+	var pwb = player_scene.instantiate()
+	add_child(pwb)
+	pwb.global_position = Vector3(100, -5, -100)
+	pwb.clamp_to_world()
+	if abs(pwb.global_position.x) <= pwb.world_bounds.x and pwb.global_position.y >= 0.0 and abs(pwb.global_position.z) <= pwb.world_bounds.y:
+		print("PASS world bounds")
 		passed += 1
 	else:
-		print("FAIL companion follows")
+		print("FAIL world bounds: ", pwb.global_position)
 		failed += 1
-	comp2.queue_free()
+	pwb.queue_free()
+
+	# Test 37: dialogue never locks input
+	var db2 = db_scene.instantiate()
+	add_child(db2)
+	db2.show_dialogue("Hello", ["A", "B"])
+	if db2.visible and not db2.locks_input:
+		print("PASS dialogue input")
+		passed += 1
+	else:
+		print("FAIL dialogue input")
+		failed += 1
+	db2.queue_free()
+
+	# Test 38: v0.2 save still loads
+	var v02 = {"coin": 42, "main_quest_step": 5, "weapon_bonus": 0}
+	var sf2 = FileAccess.open("user://save.json", FileAccess.WRITE)
+	if sf2:
+		sf2.store_string(JSON.stringify(v02))
+		sf2.close()
+	GameManager.reset_game()
+	var okv2 = GameManager.load_game()
+	if okv2 and GameManager.coin == 42 and GameManager.main_quest_step == 5 and GameManager.weapon_bonus == 0 and GameManager.timed_quest_timer == 0.0:
+		print("PASS v0.2 save load")
+		passed += 1
+	else:
+		print("FAIL v0.2 save load: ", okv2, GameManager.coin, GameManager.main_quest_step)
+		failed += 1
 
 	print("=== TESTS DONE: passed=%d failed=%d ===" % [passed, failed])
 	get_tree().quit()

@@ -61,3 +61,15 @@ offset_top = -60.0
 offset_right = 400.0
 offset_bottom = -20.0
 text = "Quest: none"
+
+[node name="TimerLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -80.0
+offset_top = 20.0
+offset_right = 80.0
+offset_bottom = 40.0
+text = "Time: 0"
+visible = false

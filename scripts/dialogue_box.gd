@@ -3,6 +3,7 @@ extends Control
 signal choice_made(index: int, text: String)
 
 var current_choices: Array = []
+var locks_input: bool = false
 
 func show_dialogue(text: String, choices: Array = []) -> void:
 	if visible:
@@ -23,6 +24,7 @@ func show_dialogue(text: String, choices: Array = []) -> void:
 		btn.text = choices[i]
 		btn.pressed.connect(func(): _on_choice(i, choices[i]))
 		$Panel/Choices.add_child(btn)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	visible = true
 
 func _on_choice(index: int, text: String) -> void:

@@ -15,12 +15,23 @@ var level: int = 1
 var xp: int = 0
 var coin: int = 50
 
+# Economy upgrades
+var weapon_bonus: int = 0
+var armor_bonus: int = 0
+var weapon_level: int = 0
+var armor_level: int = 0
+
 # Inventory
 var inventory: Dictionary = {"sword": 1, "potion": 2, "food": 1}
 
 # Quest log
 var active_quests: Array = []
 var completed_quests: Array = []
+var failed_quests: Array = []
+
+# Timed quest
+var timed_quest_active: bool = false
+var timed_quest_timer: float = 0.0
 var fast_travel_unlocked: Array = []
 
 # Houses reputation: Vane, Krell, Morren
@@ -34,6 +45,7 @@ var wanted_timer: float = 0.0
 var main_quest_step: int = 0
 var ending_choice: String = ""
 var save_version: int = 1
+var game_version: String = "v0.3"
 
 # Settings file path
 const SETTINGS_PATH := "user://settings.cfg"
@@ -112,10 +124,17 @@ func save_game() -> void:
 		"inventory": inventory,
 		"active_quests": active_quests,
 		"completed_quests": completed_quests,
+		"failed_quests": failed_quests,
+		"timed_quest_active": timed_quest_active,
+		"timed_quest_timer": timed_quest_timer,
 		"fast_travel_unlocked": fast_travel_unlocked,
 		"reputation": reputation,
 		"wanted_level": wanted_level,
 		"main_quest_step": main_quest_step,
+		"weapon_bonus": weapon_bonus,
+		"armor_bonus": armor_bonus,
+		"weapon_level": weapon_level,
+		"armor_level": armor_level,
 		"ending_choice": ending_choice,
 		"save_version": save_version
 	}
@@ -144,7 +163,7 @@ func load_game() -> bool:
 		reset_game()
 		return false
 	# known keys only, with type tolerance
-	var known = ["player_name", "health", "max_health", "stamina", "max_stamina", "level", "xp", "coin", "inventory", "active_quests", "completed_quests", "fast_travel_unlocked", "reputation", "wanted_level", "main_quest_step", "ending_choice"]
+	var known = ["player_name", "health", "max_health", "stamina", "max_stamina", "level", "xp", "coin", "inventory", "active_quests", "completed_quests", "failed_quests", "fast_travel_unlocked", "reputation", "wanted_level", "main_quest_step", "ending_choice", "weapon_bonus", "armor_bonus", "weapon_level", "armor_level", "timed_quest_active", "timed_quest_timer"]
 	for k in known:
 		if d.has(k):
 			set(k, d[k])
@@ -166,9 +185,16 @@ func reset_game() -> void:
 	inventory = {"sword": 1, "potion": 2, "food": 1}
 	active_quests = []
 	completed_quests = []
+	failed_quests = []
+	timed_quest_active = false
+	timed_quest_timer = 0.0
 	fast_travel_unlocked = []
 	reputation = {"Vane": 0, "Krell": 0, "Morren": 0}
 	wanted_level = 0
 	wanted_timer = 0.0
 	main_quest_step = 0
 	ending_choice = ""
+	weapon_bonus = 0
+	armor_bonus = 0
+	weapon_level = 0
+	armor_level = 0
