@@ -17,6 +17,7 @@ var stagger_timer: float = 0.0
 var is_dead: bool = false
 var is_fleeing: bool = false
 var pending_damage: bool = false
+var boss_phase: int = 1
 
 func _ready() -> void:
 	add_to_group("enemies")
@@ -155,6 +156,10 @@ func take_damage(amount: float, attacker: Node) -> void:
 		return
 	health -= amount
 	stagger_timer = 0.2
+	if enemy_type == EnemyType.BOSS and boss_phase == 1 and health <= 100.0:
+		boss_phase = 2
+		move_speed *= 1.5
+		damage *= 1.5
 	# damage number
 	var lbl = Label3D.new()
 	lbl.text = str(int(amount))
@@ -181,6 +186,7 @@ func die() -> void:
 	GameManager.add_coin(coin_amt)
 	if enemy_type == EnemyType.BOSS:
 		GameManager.xp += 50
+		GameManager.inventory["boss_trophy"] = GameManager.inventory.get("boss_trophy", 0) + 1
 		var game = get_tree().get_first_node_in_group("game")
 		# game node may not be grouped; try parent
 		if game == null and get_parent() and get_parent().has_method("_on_boss_defeated"):
