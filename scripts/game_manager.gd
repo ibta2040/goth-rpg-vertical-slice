@@ -1,6 +1,8 @@
 extends Node
 
 var master_volume: float = 0.8
+var music_volume: float = 0.8
+var sfx_volume: float = 0.8
 var mouse_sensitivity: float = 1.0
 
 # Player stats
@@ -41,12 +43,17 @@ func _ready() -> void:
 
 func set_volume(v: float) -> void:
 	master_volume = v
-	# Master controls Music and SFX (both send to Master)
 	var idx = AudioServer.get_bus_index("Master")
 	AudioServer.set_bus_volume_db(idx, linear_to_db(v))
+
+func set_music_volume(v: float) -> void:
+	music_volume = v
 	var midx = AudioServer.get_bus_index("Music")
 	if midx >= 0:
 		AudioServer.set_bus_volume_db(midx, linear_to_db(v))
+
+func set_sfx_volume(v: float) -> void:
+	sfx_volume = v
 	var sidx = AudioServer.get_bus_index("SFX")
 	if sidx >= 0:
 		AudioServer.set_bus_volume_db(sidx, linear_to_db(v))
@@ -55,12 +62,18 @@ func load_settings() -> void:
 	var cfg = ConfigFile.new()
 	if cfg.load(SETTINGS_PATH) == OK:
 		master_volume = cfg.get_value("audio", "volume", 0.8)
+		music_volume = cfg.get_value("audio", "music", 0.8)
+		sfx_volume = cfg.get_value("audio", "sfx", 0.8)
 		mouse_sensitivity = cfg.get_value("input", "sensitivity", 1.0)
 	set_volume(master_volume)
+	set_music_volume(music_volume)
+	set_sfx_volume(sfx_volume)
 
 func save_settings() -> void:
 	var cfg = ConfigFile.new()
 	cfg.set_value("audio", "volume", master_volume)
+	cfg.set_value("audio", "music", music_volume)
+	cfg.set_value("audio", "sfx", sfx_volume)
 	cfg.set_value("input", "sensitivity", mouse_sensitivity)
 	cfg.save(SETTINGS_PATH)
 

@@ -15,14 +15,16 @@ var stamina: float = 100.0
 var max_stamina: float = 100.0
 var is_attacking: bool = false
 var is_blocking: bool = false
+var stagger_timer: float = 0.0
+var dodge_iframes: float = 0.0
+var is_mounted: bool = false
+var near_stable: bool = false
 var is_dodging: bool = false
 var attack_cooldown: float = 0.0
 var dodge_timer: float = 0.0
 var locked_target: Node3D = null
 var sfx_player: AudioStreamPlayer
 var footstep_player: AudioStreamPlayer
-var stagger_timer: float = 0.0
-var dodge_iframes: float = 0.0
 
 func _ready() -> void:
 	add_to_group("player")
@@ -66,6 +68,11 @@ func _physics_process(delta: float) -> void:
 
 	# wanted decay
 	GameManager.decay_wanted(delta)
+	# near stable check
+	near_stable = false
+	for s in get_tree().get_nodes_in_group("stable"):
+		if s is Node3D and global_position.distance_to(s.global_position) < 4.0:
+			near_stable = true
 
 	# attack cooldown
 	if attack_cooldown > 0:
@@ -76,6 +83,12 @@ func _physics_process(delta: float) -> void:
 	# dodge i-frames
 	if dodge_iframes > 0:
 		dodge_iframes -= delta
+
+	# dodge timer
+	if is_dodging:
+		dodge_timer -= delta
+		if dodge_timer <= 0:
+			is_dodging = false
 
 	# movement input
 	var input_dir = Vector3.ZERO
@@ -90,7 +103,9 @@ func _physics_process(delta: float) -> void:
 	input_dir = input_dir.normalized()
 
 	var speed = walk_speed
-	if Input.is_action_pressed("sprint"):
+	if is_mounted:
+		speed = 14.0
+	elif Input.is_action_pressed("sprint"):
 		speed = sprint_speed
 	elif Input.is_action_pressed("move_forward") and Input.is_action_pressed("move_left") == false:
 		speed = run_speed
@@ -116,6 +131,16 @@ func _physics_process(delta: float) -> void:
 
 	# block
 	is_blocking = Input.is_action_pressed("block")
+
+	# mount toggle
+	if Input.is_action_just_pressed("interact") and near_stable:
+		is_mounted = not is_mounted
+		if is_mounted:
+			footstep_player.stream = load("res://assets/audio/footstep.wav")
+			footstep_player.play()
+	# dismount with dodge
+	if Input.is_action_just_pressed("dodge") and is_mounted:
+		is_mounted = false
 
 	# attacks
 	if Input.is_action_just_pressed("attack_light") and attack_cooldown <= 0 and stamina >= 10:
@@ -156,6 +181,7 @@ func _do_attack(type: String) -> void:
 		sfx_player.stream = load("res://assets/audio/sword_hit.wav")
 		sfx_player.play()
 		result.collider.take_damage(dmg, self)
+	# hit effect puff on self? handled by enemy
 	# reset attacking flag after short delay
 	await get_tree().create_timer(0.3).timeout
 	is_attacking = false

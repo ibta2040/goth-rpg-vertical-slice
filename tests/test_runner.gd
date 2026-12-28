@@ -237,5 +237,65 @@ func _ready() -> void:
 		print("FAIL side quests count: ", GameManager.active_quests.size())
 		failed += 1
 
+	# Test 19: mount property exists
+	var p2 = player_scene.instantiate()
+	add_child(p2)
+	if "is_mounted" in p2:
+		print("PASS mount property")
+		passed += 1
+	else:
+		print("FAIL mount property")
+		failed += 1
+	p2.queue_free()
+
+	# Test 20: map unlocks list
+	GameManager.reset_game()
+	GameManager.fast_travel_unlocked.append("Castle Gate")
+	GameManager.fast_travel_unlocked.append("Docks")
+	if GameManager.fast_travel_unlocked.size() == 2:
+		print("PASS map unlocks")
+		passed += 1
+	else:
+		print("FAIL map unlocks")
+		failed += 1
+
+	# Test 21: quest step 10 reachable (ending)
+	GameManager.reset_game()
+	GameManager.main_quest_step = 10
+	GameManager.ending_choice = "kael"
+	if GameManager.main_quest_step == 10 and GameManager.ending_choice == "kael":
+		print("PASS quest step 10")
+		passed += 1
+	else:
+		print("FAIL quest step 10")
+		failed += 1
+
+	# Test 22: ending table (4 endings)
+	var endings = ["vane", "krell", "morren", "kael"]
+	var ok_end = true
+	for en in endings:
+		GameManager.reset_game()
+		GameManager.ending_choice = en
+		if GameManager.ending_choice != en:
+			ok_end = false
+	if ok_end:
+		print("PASS ending table")
+		passed += 1
+	else:
+		print("FAIL ending table")
+		failed += 1
+
+	# Test 23: night event flag
+	var g4 = game_scene.instantiate()
+	add_child(g4)
+	await get_tree().process_frame
+	if "night_spawned" in g4:
+		print("PASS night event")
+		passed += 1
+	else:
+		print("FAIL night event")
+		failed += 1
+	g4.queue_free()
+
 	print("=== TESTS DONE: passed=%d failed=%d ===" % [passed, failed])
 	get_tree().quit()

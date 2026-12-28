@@ -6,10 +6,12 @@ var current_choices: Array = []
 
 func show_dialogue(text: String, choices: Array = []) -> void:
 	$Panel/TextLabel.text = text
+	# clear previous choices
 	for c in $Panel/Choices.get_children():
 		c.queue_free()
 	current_choices = choices
 	if choices.size() == 0:
+		# auto-close after 3 sec
 		visible = true
 		await get_tree().create_timer(3.0).timeout
 		visible = false
@@ -23,7 +25,9 @@ func show_dialogue(text: String, choices: Array = []) -> void:
 
 func _on_choice(index: int, text: String) -> void:
 	visible = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	choice_made.emit(index, text)
 
 func hide_box() -> void:
 	visible = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
