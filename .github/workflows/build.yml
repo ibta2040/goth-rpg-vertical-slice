@@ -21,6 +21,9 @@ jobs:
       - name: Check out code
         uses: actions/checkout@v4
 
+      - name: Fetch CC0 assets
+        run: bash scripts/download_assets.sh
+
       - name: Import project
         run: godot --headless --import
 
