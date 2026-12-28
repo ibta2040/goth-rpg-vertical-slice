@@ -5,6 +5,10 @@ var time_of_day: float = 0.25 # 0..1
 var music_player: AudioStreamPlayer
 var sfx_player: AudioStreamPlayer
 var night_spawned: bool = false
+var night_ambient_player: AudioStreamPlayer
+var tavern_player: AudioStreamPlayer
+var quest_sting_player: AudioStreamPlayer
+var ending_sting_player: AudioStreamPlayer
 
 func _ready() -> void:
 	music_player = AudioStreamPlayer.new()
@@ -16,11 +20,25 @@ func _ready() -> void:
 	sfx_player = AudioStreamPlayer.new()
 	sfx_player.bus = "SFX"
 	add_child(sfx_player)
+	# extra audio players
+	night_ambient_player = AudioStreamPlayer.new()
+	night_ambient_player.bus = "SFX"
+	add_child(night_ambient_player)
+	tavern_player = AudioStreamPlayer.new()
+	tavern_player.bus = "SFX"
+	add_child(tavern_player)
+	quest_sting_player = AudioStreamPlayer.new()
+	quest_sting_player.bus = "SFX"
+	add_child(quest_sting_player)
+	ending_sting_player = AudioStreamPlayer.new()
+	ending_sting_player.bus = "SFX"
+	add_child(ending_sting_player)
 	# enemies deferred
 	call_deferred("_spawn_enemies")
 	# ground disabled; use y-clamp in player instead
 	# interiors
 	call_deferred("_spawn_interiors")
+	call_deferred("_spawn_more_interiors")
 	# map panel
 	var mp = Control.new()
 	mp.name = "MapPanel"
@@ -76,8 +94,14 @@ func _process(delta: float) -> void:
 		ne.enemy_type = 3 # SKIRMISHER
 		add_child(ne)
 		ne.global_position = Vector3(-10, 0, -5)
+		# night ambient
+		if not night_ambient_player.playing and FileAccess.file_exists("res://assets/audio/night_ambient.wav"):
+			night_ambient_player.stream = load("res://assets/audio/night_ambient.wav")
+			night_ambient_player.play()
 	if not is_night:
 		night_spawned = false
+		if night_ambient_player.playing:
+			night_ambient_player.stop()
 
 func _update_lighting() -> void:
 	var sun = $Sun
@@ -127,6 +151,25 @@ func _spawn_market_tavern() -> void:
 	add_child(tavern)
 	tavern.global_position = Vector3(-18, 1.5, 10)
 	_make_room(Vector3(-18, 1.5, 10), Vector3(6, 3, 6), Vector3(0, -0.5, -3.2))
+	# tavern ambient area
+	var tarea = Area3D.new()
+	tarea.name = "TavernArea"
+	add_child(tarea)
+	tarea.global_position = Vector3(-18, 0, 10)
+	var tcol = CollisionShape3D.new()
+	var tsh = BoxShape3D.new()
+	tsh.size = Vector3(6, 3, 6)
+	tcol.shape = tsh
+	tarea.add_child(tcol)
+	tarea.body_entered.connect(func(b):
+		if b.is_in_group("player") and FileAccess.file_exists("res://assets/audio/tavern_loop.wav"):
+			tavern_player.stream = load("res://assets/audio/tavern_loop.wav")
+			tavern_player.play()
+	)
+	tarea.body_exited.connect(func(b):
+		if b.is_in_group("player"):
+			tavern_player.stop()
+	)
 	# side quest start area inside tavern
 	var tq = Area3D.new()
 	tq.name = "TavernQuest"
@@ -317,6 +360,16 @@ func _spawn_expanded_district() -> void:
 	add_child(spire)
 	spire.global_position = Vector3(40, 15, 0)
 
+func _play_quest_sting() -> void:
+	if FileAccess.file_exists("res://assets/audio/quest_complete.wav"):
+		quest_sting_player.stream = load("res://assets/audio/quest_complete.wav")
+		quest_sting_player.play()
+
+func _on_boss_defeated() -> void:
+	var db = get_node("DialogueBox")
+	db.show_dialogue("The Iron Champion falls. The arena is yours.", ["Continue"])
+	_play_quest_sting()
+
 func _show_msg(text: String) -> void:
 	var db = get_node("DialogueBox")
 	db.show_dialogue(text)
@@ -335,13 +388,16 @@ func _on_lord_vane_choice(index: int, _text: String) -> void:
 	match index:
 		0:
 			GameManager.add_reputation("Vane", 10)
+			_play_quest_sting()
 			GameManager.active_quests[0] = "Investigate the docks for Krell spies"
 			GameManager.main_quest_step = 2
 		1:
 			GameManager.add_reputation("Vane", -5)
+			_play_quest_sting()
 			GameManager.active_quests[0] = "Find your own path in Ashford"
 			GameManager.main_quest_step = 2
 		2:
+			_play_quest_sting()
 			GameManager.active_quests[0] = "Decide your allegiance"
 			# show follow-up
 			var db = get_node("DialogueBox")
@@ -448,9 +504,46 @@ func _spawn_side_quests() -> void:
 			db.show_dialogue("Hunter: Skirmishers raid the alleys. Hunt them.", ["Accept", "Decline"])
 	)
 
+	# SQ7: tavern rumor (already started in tavern)
+	var a7 = Area3D.new()
+	a7.name = "SQ7"
+	add_child(a7)
+	a7.global_position = Vector3(-18, 0, 10)
+	var c7 = CollisionShape3D.new()
+	var sh7 = BoxShape3D.new()
+	sh7.size = Vector3(2,2,2)
+	c7.shape = sh7
+	a7.add_child(c7)
+	a7.body_entered.connect(func(b):
+		if b.is_in_group("player") and not GameManager.active_quests.has("Side: Tavern rumor"):
+			GameManager.active_quests.append("Side: Tavern rumor")
+			var db = get_node("DialogueBox")
+			db.show_dialogue("Bartender: A stranger asks for you. Meet him at midnight.", ["Accept", "Decline"])
+	)
+
+	# SQ8: escort prisoner
+	var a8 = Area3D.new()
+	a8.name = "SQ8"
+	add_child(a8)
+	a8.global_position = Vector3(10, 0, 0)
+	var c8 = CollisionShape3D.new()
+	var sh8 = BoxShape3D.new()
+	sh8.size = Vector3(2,2,2)
+	c8.shape = sh8
+	a8.add_child(c8)
+	a8.body_entered.connect(func(b):
+		if b.is_in_group("player") and not GameManager.active_quests.has("Side: Escort prisoner"):
+			GameManager.active_quests.append("Side: Escort prisoner")
+			var db = get_node("DialogueBox")
+			db.show_dialogue("Guard: Escort this prisoner to the keep.", ["Accept", "Decline"])
+	)
+
 func _trigger_ending(choice: String) -> void:
 	GameManager.ending_choice = choice
-	GameManager.main_quest_step = 10
+	GameManager.main_quest_step = 12
+	if FileAccess.file_exists("res://assets/audio/ending_sting.wav"):
+		ending_sting_player.stream = load("res://assets/audio/ending_sting.wav")
+		ending_sting_player.play()
 	var db = get_node("DialogueBox")
 	match choice:
 		"vane":
@@ -477,6 +570,7 @@ func _spawn_quest_triggers() -> void:
 	q2.body_entered.connect(func(b):
 		if b.is_in_group("player") and GameManager.main_quest_step == 2:
 			GameManager.main_quest_step = 3
+			_play_quest_sting()
 			GameManager.active_quests[0] = "Find the truth about the king's death"
 			var db = get_node("DialogueBox")
 			db.show_dialogue("A Krell spy: The king was poisoned by Morren's hand.", ["Continue"])
@@ -494,6 +588,7 @@ func _spawn_quest_triggers() -> void:
 	q4.body_entered.connect(func(b):
 		if b.is_in_group("player") and GameManager.main_quest_step == 3:
 			GameManager.main_quest_step = 4
+			_play_quest_sting()
 			GameManager.active_quests[0] = "Choose a side for the Iron Seat"
 			var db = get_node("DialogueBox")
 			db.show_dialogue("Lord Vane: The killer is found. Now choose: support Vane, Krell, Morren, or take the seat yourself.", ["Support Vane", "Support Krell", "Support Morren", "Take the seat"])
@@ -519,6 +614,7 @@ func _spawn_quest_triggers() -> void:
 	q5.body_entered.connect(func(b):
 		if b.is_in_group("player") and GameManager.main_quest_step == 4:
 			GameManager.main_quest_step = 5
+			_play_quest_sting()
 			GameManager.active_quests[0] = "Gather allies for the final push"
 			var db = get_node("DialogueBox")
 			db.show_dialogue("Lord Vane: Rally the houses. The Iron Seat awaits.", ["Continue"])
@@ -536,6 +632,7 @@ func _spawn_quest_triggers() -> void:
 	q6.body_entered.connect(func(b):
 		if b.is_in_group("player") and GameManager.main_quest_step == 5:
 			GameManager.main_quest_step = 6
+			_play_quest_sting()
 			GameManager.active_quests[0] = "Assault the keep"
 			var db = get_node("DialogueBox")
 			db.show_dialogue("Champion: The keep is breached. Press on!", ["Continue"])
@@ -553,6 +650,7 @@ func _spawn_quest_triggers() -> void:
 	q7.body_entered.connect(func(b):
 		if b.is_in_group("player") and GameManager.main_quest_step == 6:
 			GameManager.main_quest_step = 7
+			_play_quest_sting()
 			GameManager.active_quests[0] = "Confront the usurper"
 			var db = get_node("DialogueBox")
 			db.show_dialogue("Usurper: You come too late. The seat is mine.", ["Continue"])
@@ -570,11 +668,12 @@ func _spawn_quest_triggers() -> void:
 	q8.body_entered.connect(func(b):
 		if b.is_in_group("player") and GameManager.main_quest_step == 7:
 			GameManager.main_quest_step = 8
+			_play_quest_sting()
 			GameManager.active_quests[0] = "Breach the inner keep"
 			var db = get_node("DialogueBox")
 			db.show_dialogue("The south gate opens. The inner keep is yours to take.", ["Continue"])
 	)
-	# Quest 9 trigger: final fight
+	# Quest 9 trigger: final fight begins
 	var q9 = Area3D.new()
 	q9.name = "Q9"
 	add_child(q9)
@@ -587,16 +686,73 @@ func _spawn_quest_triggers() -> void:
 	q9.body_entered.connect(func(b):
 		if b.is_in_group("player") and GameManager.main_quest_step == 8:
 			GameManager.main_quest_step = 9
-			GameManager.active_quests[0] = "Final fight for the Iron Seat"
+			_play_quest_sting()
+			GameManager.active_quests[0] = "Defeat the usurper's champion"
 			var db = get_node("DialogueBox")
-			db.show_dialogue("Usurper: So, you survived. Draw your blade.", ["Fight", "Negotiate", "Surrender"])
+			db.show_dialogue("Usurper: So, you survived. My champion will break you.", ["Continue"])
+	)
+
+	# Quest 10 trigger: boss arena
+	var q10 = Area3D.new()
+	q10.name = "Q10"
+	add_child(q10)
+	q10.global_position = Vector3(28, 0, -8)
+	var c10 = CollisionShape3D.new()
+	var sh10 = BoxShape3D.new()
+	sh10.size = Vector3(4,4,4)
+	c10.shape = sh10
+	q10.add_child(c10)
+	q10.body_entered.connect(func(b):
+		if b.is_in_group("player") and GameManager.main_quest_step == 9:
+			GameManager.main_quest_step = 10
+			_play_quest_sting()
+			GameManager.active_quests[0] = "Boss: defeat the Iron Champion"
+			_spawn_boss()
+			var db = get_node("DialogueBox")
+			db.show_dialogue("The Iron Champion appears in the arena!", ["Fight"])
+	)
+
+	# Quest 11 trigger: final choice
+	var q11 = Area3D.new()
+	q11.name = "Q11"
+	add_child(q11)
+	q11.global_position = Vector3(0, 0, -20)
+	var c11 = CollisionShape3D.new()
+	var sh11 = BoxShape3D.new()
+	sh11.size = Vector3(3,3,3)
+	c11.shape = sh11
+	q11.add_child(c11)
+	q11.body_entered.connect(func(b):
+		if b.is_in_group("player") and GameManager.main_quest_step == 10:
+			GameManager.main_quest_step = 11
+			_play_quest_sting()
+			GameManager.active_quests[0] = "Claim the Iron Seat"
+			var db = get_node("DialogueBox")
+			db.show_dialogue("Lord Vane: The seat is yours to claim. Choose your ending.", ["Support Vane", "Support Krell", "Support Morren", "Take the seat"])
 			db.choice_made.connect(func(idx, _t):
 				match idx:
-					0: _trigger_ending("kael")
-					1: _trigger_ending("vane")
-					2: _trigger_ending("krell")
+					0: _trigger_ending("vane")
+					1: _trigger_ending("krell")
+					2: _trigger_ending("morren")
+					3: _trigger_ending("kael")
 			, CONNECT_ONE_SHOT)
 	)
+
+func _spawn_boss() -> void:
+	var enemy_scene = load("res://scenes/enemy.tscn")
+	var boss = enemy_scene.instantiate()
+	boss.enemy_type = 6 # BOSS
+	add_child(boss)
+	boss.global_position = Vector3(28, 0, -8)
+	# arena visual
+	var arena = MeshInstance3D.new()
+	var am = CylinderMesh.new()
+	am.top_radius = 6.0
+	am.bottom_radius = 6.0
+	am.height = 0.1
+	arena.mesh = am
+	add_child(arena)
+	arena.global_position = Vector3(28, 0.05, -8)
 
 func _spawn_ground() -> void:
 	var body = StaticBody3D.new()
@@ -614,6 +770,16 @@ func _spawn_ground() -> void:
 	bm.size = Vector3(80, 0.2, 80)
 	mi.mesh = bm
 	body.add_child(mi)
+
+func _spawn_more_interiors() -> void:
+	_make_room(Vector3(12, 1.5, -10), Vector3(5, 3, 5), Vector3(0, -0.5, -2.8))
+	_make_room(Vector3(20, 1.5, -4), Vector3(6, 3, 6), Vector3(0, -0.5, -3.2))
+	_make_room(Vector3(30, 1.5, -12), Vector3(7, 3, 5), Vector3(0, -0.5, -2.8))
+	_make_room(Vector3(36, 1.5, 8), Vector3(6, 3, 6), Vector3(0, -0.5, -3.2))
+	_make_room(Vector3(-10, 1.5, -12), Vector3(5, 3, 5), Vector3(0, -0.5, -2.8))
+	_make_room(Vector3(0, 1.5, 12), Vector3(6, 3, 6), Vector3(0, -0.5, -3.2))
+	_make_room(Vector3(16, 1.5, 4), Vector3(5, 3, 5), Vector3(0, -0.5, -2.8))
+	_make_room(Vector3(42, 1.5, -6), Vector3(6, 3, 6), Vector3(0, -0.5, -3.2))
 
 func _make_room(center: Vector3, size: Vector3, door_pos: Vector3) -> void:
 	# floor
