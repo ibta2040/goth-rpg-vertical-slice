@@ -1,6 +1,6 @@
 extends CharacterBody3D
 
-enum EnemyType { GUARD, CUTTHROAT, CHAMPION }
+enum EnemyType { GUARD, CUTTHROAT, CHAMPION, SKIRMISHER, ARMORED, RANGED }
 
 @export var enemy_type: EnemyType = EnemyType.GUARD
 @export var health: float = 50.0
@@ -12,7 +12,12 @@ enum EnemyType { GUARD, CUTTHROAT, CHAMPION }
 var gravity: float = 9.8
 var player: Node3D = null
 var attack_timer: float = 0.0
+var windup_timer: float = 0.0
+var stagger_timer: float = 0.0
 var is_dead: bool = false
+var is_fleeing: bool = false
+var pending_damage: bool = false
+var health_label: Label3D = null
 
 func _ready() -> void:
 	add_to_group("enemies")
@@ -23,6 +28,12 @@ func _ready() -> void:
 			health = 35.0; move_speed = 4.5; damage = 18.0
 		EnemyType.CHAMPION:
 			health = 120.0; move_speed = 2.5; damage = 25.0
+		EnemyType.SKIRMISHER:
+			health = 20.0; move_speed = 6.0; damage = 8.0
+		EnemyType.ARMORED:
+			health = 150.0; move_speed = 1.5; damage = 20.0
+		EnemyType.RANGED:
+			health = 40.0; move_speed = 2.0; damage = 15.0
 	# optional CC0 model (fallback to primitive if missing)
 	var glb = null
 	if FileAccess.file_exists("res://assets/models/character-orc.glb"):
@@ -34,14 +45,36 @@ func _ready() -> void:
 		if mi:
 			mi.visible = false
 
+func _process(_delta: float) -> void:
+	if health_label == null:
+		health_label = Label3D.new()
+		health_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		health_label.font_size = 24
+		add_child(health_label)
+	if health_label:
+		health_label.text = "HP %d" % int(health)
+		health_label.global_position = global_position + Vector3(0, 2.2, 0)
+
 func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 
+	if stagger_timer > 0:
+		stagger_timer -= delta
+		velocity.x = 0
+		velocity.z = 0
+		move_and_slide()
+		return
+
 	if attack_timer > 0:
 		attack_timer -= delta
+	if windup_timer > 0:
+		windup_timer -= delta
+		if windup_timer <= 0 and pending_damage:
+			_deal_damage()
+			pending_damage = false
 
 	# find player
 	if player == null:
@@ -56,42 +89,91 @@ func _physics_process(delta: float) -> void:
 	var dist = to_player.length()
 	to_player = to_player.normalized()
 
+	# flee when low health (except champion)
+	if health < 20.0 and enemy_type != EnemyType.CHAMPION:
+		is_fleeing = true
+	if is_fleeing:
+		velocity.x = -to_player.x * move_speed * 1.5
+		velocity.z = -to_player.z * move_speed * 1.5
+		if dist > 18.0:
+			is_fleeing = false
+		move_and_slide()
+		return
+
 	if dist < 12.0:
 		# face player
 		look_at(player.global_position, Vector3.UP)
 		rotation.x = 0
 		rotation.z = 0
-		if dist > attack_range:
-			velocity.x = to_player.x * move_speed
-			velocity.z = to_player.z * move_speed
+		# ranged enemy attacks from distance
+		if enemy_type == EnemyType.RANGED:
+			if dist > 4.0 and dist < 12.0:
+				velocity.x = 0
+				velocity.z = 0
+				if attack_timer <= 0 and windup_timer <= 0:
+					windup_timer = 0.5
+					attack_timer = attack_cooldown
+					pending_damage = true
+			elif dist <= 4.0:
+				velocity.x = -to_player.x * move_speed
+				velocity.z = -to_player.z * move_speed
 		else:
-			velocity.x = 0
-			velocity.z = 0
-			if attack_timer <= 0:
-				_attack_player()
+			if dist > attack_range:
+				velocity.x = to_player.x * move_speed
+				velocity.z = to_player.z * move_speed
+			else:
+				velocity.x = 0
+				velocity.z = 0
+				if attack_timer <= 0 and windup_timer <= 0:
+					windup_timer = 0.4
+					attack_timer = attack_cooldown
+					pending_damage = true
 	else:
 		velocity.x = 0
 		velocity.z = 0
 
 	move_and_slide()
 
-func _attack_player() -> void:
-	attack_timer = attack_cooldown
+func _deal_damage() -> void:
 	if player and player.has_method("take_damage"):
-		player.take_damage(damage, self)
+		# ranged: only if within range
+		if enemy_type == EnemyType.RANGED:
+			if global_position.distance_to(player.global_position) <= 12.0:
+				player.take_damage(damage, self)
+		else:
+			if global_position.distance_to(player.global_position) <= attack_range + 0.5:
+				player.take_damage(damage, self)
 
 func take_damage(amount: float, attacker: Node) -> void:
 	if is_dead:
 		return
 	health -= amount
+	stagger_timer = 0.2
+	# damage number
+	var lbl = Label3D.new()
+	lbl.text = str(int(amount))
+	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	add_child(lbl)
+	lbl.global_position = global_position + Vector3(0, 2, 0)
+	var tw = create_tween()
+	tw.tween_property(lbl, "global_position", lbl.global_position + Vector3(0, 1.5, 0), 0.6)
+	tw.tween_callback(lbl.queue_free)
 	if health <= 0:
 		die()
 
 func die() -> void:
 	is_dead = true
-	GameManager.add_coin(10 if enemy_type == EnemyType.GUARD else (15 if enemy_type == EnemyType.CUTTHROAT else 40))
+	var coin_amt = 10
+	match enemy_type:
+		EnemyType.GUARD: coin_amt = 10
+		EnemyType.CUTTHROAT: coin_amt = 15
+		EnemyType.CHAMPION: coin_amt = 40
+		EnemyType.SKIRMISHER: coin_amt = 5
+		EnemyType.ARMORED: coin_amt = 25
+		EnemyType.RANGED: coin_amt = 12
+	GameManager.add_coin(coin_amt)
 	# reputation effect: killing guards lowers Vane reputation
-	if enemy_type == EnemyType.GUARD:
+	if enemy_type == EnemyType.GUARD or enemy_type == EnemyType.ARMORED:
 		GameManager.add_reputation("Vane", -2)
 		GameManager.add_wanted(1)
 	remove_from_group("enemies")
