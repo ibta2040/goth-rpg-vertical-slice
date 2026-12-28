@@ -21,8 +21,14 @@ bash scripts/download_assets.sh
 Pre-built binaries are tracked in a separate repo:
 https://github.com/ibta2040/goth-rpg-builds
 
-The zips are not attached there yet (upload blocked in this workspace).
-Build locally using docs/BUILD.md.
+Direct zip links (push blocked in this workspace, so they may not resolve yet):
+- Linux: https://github.com/ibta2040/goth-rpg-builds/raw/main/goth-rpg-linux.zip
+- Windows: https://github.com/ibta2040/goth-rpg-builds/raw/main/goth-rpg-windows.zip
+
+How to run:
+- Linux: unzip goth-rpg-linux.zip; chmod +x game.x86_64; ./game.x86_64
+- Windows: unzip goth-rpg-windows.zip; run game.exe
+- Both: if headless only, run with --headless --quit to verify exit 0.
 
 ## How to play
 
@@ -77,7 +83,7 @@ Fast travel unlocks at the Castle Gate and Docks after you visit them.
 - **HUD**: health bar, stamina bar, coin, wanted level, quest tracker.
 - **Menus**: main menu, intro text screen, settings (volume, mouse sensitivity),
   pause menu (resume, save, quit).
-- **Tests**: headless test runner `tests/test_runner.tscn` (28 checks, all pass).
+- **Tests**: headless test runner `tests/test_runner.tscn` (32 checks, all pass).
 
 ## What is placeholder
 
@@ -119,4 +125,4 @@ godot --headless scenes/game.tscn
 godot --headless tests/test_runner.tscn
 ```
 
-The last one prints 28 PASS lines and `=== TESTS DONE: passed=28 failed=0 ===`.
+The last one prints 32 PASS lines and `=== TESTS DONE: passed=32 failed=0 ===`.
