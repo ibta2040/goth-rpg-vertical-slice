@@ -13,8 +13,15 @@ var tutorial_step: int = 0
 var tutorial_timer: float = 0.0
 var tutorial_active: bool = true
 var ending_scene_applied: String = ""
+var max_enemies: int = 8
+var max_townsfolk: int = 12
+var debug_overlay: Label = null
+var debug_visible: bool = false
+var quest_target: Vector3 = Vector3.ZERO
+var has_quest_target: bool = false
 
 func _ready() -> void:
+	add_to_group("game")
 	music_player = AudioStreamPlayer.new()
 	music_player.bus = "Music"
 	music_player.stream = load("res://assets/audio/music_loop.wav")
@@ -87,8 +94,16 @@ func _ready() -> void:
 	_spawn_companion_quests()
 	_spawn_shield_archer()
 	call_deferred("_spawn_companion")
+	_setup_world_environment()
+	_setup_debug_overlay()
+	_setup_lamps()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and event.keycode == KEY_F3:
+		debug_visible = not debug_visible
+		if debug_overlay:
+			debug_overlay.visible = debug_visible
+		return
 	if event is InputEventKey and event.pressed and event.keycode == KEY_M:
 		var mp = get_node_or_null("MapPanel")
 		if mp:
@@ -105,6 +120,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	time_of_day = fmod(time_of_day + delta / day_length, 1.0)
 	_update_lighting()
+	if debug_overlay and debug_visible:
+		debug_overlay.text = "nodes: %d\nframe: %.2f ms" % [get_tree().get_node_count(), delta * 1000.0]
 	if tutorial_active:
 		tutorial_timer += delta
 		var db = get_node_or_null("DialogueBox")
@@ -129,11 +146,12 @@ func _process(delta: float) -> void:
 	var is_night = time_of_day > 0.7 or time_of_day < 0.2
 	if is_night and not night_spawned:
 		night_spawned = true
-		var enemy_scene = load("res://scenes/enemy.tscn")
-		var ne = enemy_scene.instantiate()
-		ne.enemy_type = 3 # SKIRMISHER
-		add_child(ne)
-		ne.global_position = Vector3(-10, 0, -5)
+		if can_spawn_enemy():
+			var enemy_scene = load("res://scenes/enemy.tscn")
+			var ne = enemy_scene.instantiate()
+			ne.enemy_type = 3 # SKIRMISHER
+			add_child(ne)
+			ne.global_position = Vector3(-10, 0, -5)
 		# night ambient
 		if not night_ambient_player.playing and FileAccess.file_exists("res://assets/audio/night_ambient.wav"):
 			night_ambient_player.stream = load("res://assets/audio/night_ambient.wav")
@@ -165,7 +183,19 @@ func _update_lighting() -> void:
 	if height < 0:
 		sun.light_color = Color(0.3, 0.3, 0.5)
 	else:
-		sun.light_color = Color(1.0, 0.95, 0.85)
+		sun.light_color = Color(1.0, 0.85, 0.65)
+	# warm evening tint near sunset
+	if height >= 0 and height < 0.3:
+		sun.light_color = Color(1.0, 0.6, 0.35)
+		sun.light_energy = 0.9
+	# night lamps brighter
+	var market_lamp = get_node_or_null("MarketLamp")
+	var dock_lamp = get_node_or_null("DockLamp")
+	var is_night = height < 0
+	if market_lamp:
+		market_lamp.light_energy = 1.8 if is_night else 0.6
+	if dock_lamp:
+		dock_lamp.light_energy = 1.6 if is_night else 0.5
 
 func _spawn_enemies() -> void:
 	var enemy_scene = load("res://scenes/enemy.tscn")
@@ -1205,6 +1235,8 @@ func _spawn_companion_quests() -> void:
 				var db = get_node("DialogueBox")
 				db.show_dialogue("%s: Step %d of our quest begins." % [companion_name, i + 1], ["Continue"])
 		)
+	quest_target = Vector3(-10, 0, -5)
+	has_quest_target = true
 
 func _spawn_shield_archer() -> void:
 	var enemy_scene = load("res://scenes/enemy.tscn")
@@ -1308,3 +1340,72 @@ func _spawn_interiors() -> void:
 	_make_room(Vector3(32, 1.5, 6), Vector3(6, 3, 6), Vector3(0, -0.5, -3.2))
 	# interior 6 (second district shop)
 	_make_room(Vector3(28, 1.5, -2), Vector3(7, 3, 5), Vector3(0, -0.5, -3.2))
+
+func _setup_world_environment() -> void:
+	var we = get_node_or_null("WorldEnvironment")
+	if we == null:
+		we = WorldEnvironment.new()
+		we.name = "WorldEnvironment"
+		add_child(we)
+	var env = Environment.new()
+	# sky
+	var sky_mat = ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color(0.35, 0.45, 0.7)
+	sky_mat.sky_horizon_color = Color(0.85, 0.6, 0.45)
+	sky_mat.ground_bottom_color = Color(0.15, 0.1, 0.08)
+	var sky = Sky.new()
+	sky.sky_material = sky_mat
+	env.sky = sky
+	env.background_mode = Environment.BG_SKY
+	# ambient
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.6
+	# fog
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.9, 0.7, 0.5)
+	env.fog_density = 0.012
+	env.fog_aerial_perspective = 0.5
+	# glow
+	env.glow_enabled = true
+	env.glow_intensity = 0.4
+	we.environment = env
+
+func _setup_lamps() -> void:
+	# warm lamps at market and docks
+	var market_lamp = OmniLight3D.new()
+	market_lamp.name = "MarketLamp"
+	market_lamp.light_color = Color(1.0, 0.75, 0.45)
+	market_lamp.light_energy = 1.2
+	market_lamp.omni_range = 12.0
+	add_child(market_lamp)
+	market_lamp.global_position = Vector3(5, 3, 0)
+	var dock_lamp = OmniLight3D.new()
+	dock_lamp.name = "DockLamp"
+	dock_lamp.light_color = Color(0.6, 0.75, 1.0)
+	dock_lamp.light_energy = 1.0
+	dock_lamp.omni_range = 12.0
+	add_child(dock_lamp)
+	dock_lamp.global_position = Vector3(15, 3, 15)
+
+func _setup_debug_overlay() -> void:
+	debug_overlay = Label.new()
+	debug_overlay.name = "DebugOverlay"
+	debug_overlay.visible = false
+	debug_overlay.text = "debug"
+	debug_overlay.position = Vector2(10, 10)
+	# attach to HUD if present, else game
+	var hud = get_node_or_null("HUD")
+	if hud:
+		hud.add_child(debug_overlay)
+	else:
+		add_child(debug_overlay)
+	# ensure debug overlay is a Control-compatible? Label is Control, ok
+
+func _unhandled_input_debug(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and event.keycode == KEY_F3:
+		debug_visible = not debug_visible
+		if debug_overlay:
+			debug_overlay.visible = debug_visible
+
+func can_spawn_enemy() -> bool:
+	return get_tree().get_nodes_in_group("enemies").size() < max_enemies
