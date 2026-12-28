@@ -7,6 +7,7 @@ func _ready() -> void:
 	var passed = 0
 	var failed = 0
 
+	# Test 1: wanted level
 	GameManager.reset_game()
 	GameManager.add_wanted(2)
 	if GameManager.wanted_level == 2:
@@ -23,6 +24,7 @@ func _ready() -> void:
 		print("FAIL wanted decay: ", GameManager.wanted_level)
 		failed += 1
 
+	# Test 2: combat damage (player)
 	var player_scene = load("res://scenes/player.tscn")
 	var p = player_scene.instantiate()
 	add_child(p)
@@ -35,6 +37,7 @@ func _ready() -> void:
 		print("FAIL player damage: ", p.health)
 		failed += 1
 
+	# Test 3: combat damage (enemy)
 	var enemy_scene = load("res://scenes/enemy.tscn")
 	var e = enemy_scene.instantiate()
 	add_child(e)
@@ -47,6 +50,7 @@ func _ready() -> void:
 		print("FAIL enemy damage: ", e.health)
 		failed += 1
 
+	# Test 4: dialogue box
 	var db_scene = load("res://scenes/dialogue_box.tscn")
 	var db = db_scene.instantiate()
 	add_child(db)
@@ -58,6 +62,7 @@ func _ready() -> void:
 		print("FAIL dialogue show")
 		failed += 1
 
+	# Test 5: quest
 	GameManager.reset_game()
 	GameManager.active_quests.append("Test quest")
 	if GameManager.active_quests.size() == 1:
@@ -67,6 +72,7 @@ func _ready() -> void:
 		print("FAIL quest append")
 		failed += 1
 
+	# Test 6: save/load
 	GameManager.reset_game()
 	GameManager.coin = 123
 	GameManager.save_game()
@@ -79,6 +85,7 @@ func _ready() -> void:
 		print("FAIL save/load: ", ok, GameManager.coin)
 		failed += 1
 
+	# Test 7: reputation
 	GameManager.reset_game()
 	GameManager.add_reputation("Vane", 5)
 	if GameManager.reputation["Vane"] == 5:
@@ -87,6 +94,50 @@ func _ready() -> void:
 	else:
 		print("FAIL reputation: ", GameManager.reputation["Vane"])
 		failed += 1
+
+	# Test 8: audio buses
+	if AudioServer.get_bus_index("Master") >= 0 and AudioServer.get_bus_index("Music") >= 0 and AudioServer.get_bus_index("SFX") >= 0:
+		print("PASS audio buses")
+		passed += 1
+	else:
+		print("FAIL audio buses")
+		failed += 1
+
+	# Test 9: ending choice
+	GameManager.reset_game()
+	GameManager.ending_choice = ""
+	GameManager.ending_choice = "vane"
+	GameManager.main_quest_step = 5
+	if GameManager.ending_choice == "vane" and GameManager.main_quest_step == 5:
+		print("PASS ending choice")
+		passed += 1
+	else:
+		print("FAIL ending choice")
+		failed += 1
+
+	# Test 10: main quest progression field
+	GameManager.reset_game()
+	GameManager.main_quest_step = 1
+	GameManager.main_quest_step = 2
+	if GameManager.main_quest_step == 2:
+		print("PASS quest progression")
+		passed += 1
+	else:
+		print("FAIL quest progression")
+		failed += 1
+
+	# Test 11: fast travel points exist in game scene
+	var game_scene = load("res://scenes/game.tscn")
+	var g = game_scene.instantiate()
+	add_child(g)
+	await get_tree().process_frame
+	if g.has_node("FT_CastleGate") and g.has_node("FT_Docks"):
+		print("PASS fast travel nodes")
+		passed += 1
+	else:
+		print("FAIL fast travel nodes")
+		failed += 1
+	g.queue_free()
 
 	print("=== TESTS DONE: passed=%d failed=%d ===" % [passed, failed])
 	get_tree().quit()

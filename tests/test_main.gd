@@ -11,6 +11,7 @@ func _init() -> void:
 	var passed = 0
 	var failed = 0
 
+	# Test 1: wanted level
 	GameManager.reset_game()
 	GameManager.add_wanted(2)
 	if GameManager.wanted_level == 2:
@@ -27,6 +28,7 @@ func _init() -> void:
 		print("FAIL wanted decay: ", GameManager.wanted_level)
 		failed += 1
 
+	# Test 2: combat damage
 	var player_scene = load("res://scenes/player.tscn")
 	var p = player_scene.instantiate()
 	root.add_child(p)
@@ -51,6 +53,7 @@ func _init() -> void:
 		print("FAIL enemy damage: ", e.health)
 		failed += 1
 
+	# Test 3: dialogue box
 	var db_scene = load("res://scenes/dialogue_box.tscn")
 	var db = db_scene.instantiate()
 	root.add_child(db)
@@ -62,6 +65,7 @@ func _init() -> void:
 		print("FAIL dialogue show")
 		failed += 1
 
+	# Test 4: quest
 	GameManager.reset_game()
 	GameManager.active_quests.append("Test quest")
 	if GameManager.active_quests.size() == 1:
@@ -71,6 +75,7 @@ func _init() -> void:
 		print("FAIL quest append")
 		failed += 1
 
+	# Test 5: save/load
 	GameManager.reset_game()
 	GameManager.coin = 123
 	GameManager.save_game()
@@ -83,6 +88,7 @@ func _init() -> void:
 		print("FAIL save/load: ", ok, GameManager.coin)
 		failed += 1
 
+	# Test 6: reputation
 	GameManager.reset_game()
 	GameManager.add_reputation("Vane", 5)
 	if GameManager.reputation["Vane"] == 5:
@@ -90,6 +96,35 @@ func _init() -> void:
 		passed += 1
 	else:
 		print("FAIL reputation: ", GameManager.reputation["Vane"])
+		failed += 1
+
+	# Test 7: audio buses
+	if AudioServer.get_bus_index("Master") >= 0 and AudioServer.get_bus_index("Music") >= 0 and AudioServer.get_bus_index("SFX") >= 0:
+		print("PASS audio buses")
+		passed += 1
+	else:
+		print("FAIL audio buses")
+		failed += 1
+
+	# Test 8: ending choice
+	GameManager.reset_game()
+	GameManager.ending_choice = "vane"
+	GameManager.main_quest_step = 5
+	if GameManager.ending_choice == "vane" and GameManager.main_quest_step == 5:
+		print("PASS ending choice")
+		passed += 1
+	else:
+		print("FAIL ending choice")
+		failed += 1
+
+	# Test 9: quest progression
+	GameManager.reset_game()
+	GameManager.main_quest_step = 2
+	if GameManager.main_quest_step == 2:
+		print("PASS quest progression")
+		passed += 1
+	else:
+		print("FAIL quest progression")
 		failed += 1
 
 	print("=== TESTS DONE: passed=%d failed=%d ===" % [passed, failed])
