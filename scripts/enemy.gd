@@ -1,6 +1,6 @@
 extends CharacterBody3D
 
-enum EnemyType { GUARD, CUTTHROAT, CHAMPION, SKIRMISHER, ARMORED, RANGED, BOSS }
+enum EnemyType { GUARD, CUTTHROAT, CHAMPION, SKIRMISHER, ARMORED, RANGED, BOSS, SHIELD }
 
 @export var enemy_type: EnemyType = EnemyType.GUARD
 @export var health: float = 50.0
@@ -22,6 +22,8 @@ var guard_line: String = "Move along, citizen."
 var patrol_offset: float = 0.0
 var pending_damage: bool = false
 var boss_phase: int = 1
+var is_shield: bool = false
+var keeps_distance: bool = false
 
 func _ready() -> void:
 	add_to_group("enemies")
@@ -40,6 +42,11 @@ func _ready() -> void:
 			health = 40.0; move_speed = 2.0; damage = 15.0
 		EnemyType.BOSS:
 			health = 200.0; move_speed = 2.0; damage = 25.0
+		EnemyType.SHIELD:
+			health = 120.0; move_speed = 2.0; damage = 15.0
+	# shield/archer flags
+	is_shield = (enemy_type == EnemyType.SHIELD)
+	keeps_distance = (enemy_type == EnemyType.RANGED)
 	# patrol guard spoken line
 	if is_patrol_guard:
 		var garea = Area3D.new()
@@ -187,6 +194,12 @@ func _deal_damage() -> void:
 func take_damage(amount: float, attacker: Node) -> void:
 	if is_dead:
 		return
+	# shield enemy must be flanked: frontal hits do little damage
+	if is_shield and attacker is Node3D:
+		var to_attacker = (attacker.global_position - global_position).normalized()
+		var forward = -transform.basis.z
+		if to_attacker.dot(forward) > 0.5:
+			amount *= 0.2
 	health -= amount
 	stagger_timer = 0.2
 	if not called_for_help and not is_dead and health <= 20.0 and enemy_type != EnemyType.BOSS:

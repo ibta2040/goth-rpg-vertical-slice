@@ -46,6 +46,10 @@ var main_quest_step: int = 0
 var ending_choice: String = ""
 var save_version: int = 1
 var game_version: String = "v0.3"
+var companion_name: String = "Lyra"
+var companion_quest_step: int = 0
+var ending_scene: String = ""
+var save_slots: Array = [false, false, false]
 
 # Settings file path
 const SETTINGS_PATH := "user://settings.cfg"
@@ -174,6 +178,66 @@ func load_game() -> bool:
 		print("Old save loaded; migrated.")
 	return true
 
+func save_slot(slot: int) -> void:
+	if slot < 1 or slot > 3:
+		return
+	var path = "user://save_slot_%d.json" % slot
+	var data = {
+		"player_name": player_name,
+		"health": health,
+		"max_health": max_health,
+		"stamina": stamina,
+		"max_stamina": max_stamina,
+		"level": level,
+		"xp": xp,
+		"coin": coin,
+		"inventory": inventory,
+		"active_quests": active_quests,
+		"completed_quests": completed_quests,
+		"failed_quests": failed_quests,
+		"main_quest_step": main_quest_step,
+		"ending_choice": ending_choice,
+		"companion_quest_step": companion_quest_step,
+		"ending_scene": ending_scene,
+		"save_version": save_version
+	}
+	var f = FileAccess.open(path, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(data))
+		f.close()
+	if slot - 1 < save_slots.size():
+		save_slots[slot - 1] = true
+
+func load_slot(slot: int) -> bool:
+	if slot < 1 or slot > 3:
+		return false
+	var path = "user://save_slot_%d.json" % slot
+	if not FileAccess.file_exists(path):
+		return false
+	var f = FileAccess.open(path, FileAccess.READ)
+	if not f:
+		return false
+	var txt = f.get_as_text()
+	f.close()
+	var json = JSON.new()
+	if json.parse(txt) != OK:
+		return false
+	var d = json.data
+	if typeof(d) != TYPE_DICTIONARY:
+		return false
+	var known = ["player_name", "health", "max_health", "stamina", "max_stamina", "level", "xp", "coin", "inventory", "active_quests", "completed_quests", "failed_quests", "main_quest_step", "ending_choice", "companion_quest_step", "ending_scene"]
+	for k in known:
+		if d.has(k):
+			set(k, d[k])
+	if d.has("save_version"):
+		save_version = int(d["save_version"])
+	return true
+
+func slot_exists(slot: int) -> bool:
+	if slot < 1 or slot > 3:
+		return false
+	return FileAccess.file_exists("user://save_slot_%d.json" % slot)
+
 func reset_game() -> void:
 	health = 100.0
 	max_health = 100.0
@@ -194,6 +258,9 @@ func reset_game() -> void:
 	wanted_timer = 0.0
 	main_quest_step = 0
 	ending_choice = ""
+	companion_quest_step = 0
+	ending_scene = ""
+	save_slots = [false, false, false]
 	weapon_bonus = 0
 	armor_bonus = 0
 	weapon_level = 0

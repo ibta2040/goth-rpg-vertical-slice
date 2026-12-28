@@ -479,5 +479,105 @@ func _ready() -> void:
 		print("FAIL v0.2 save load: ", okv2, GameManager.coin, GameManager.main_quest_step)
 		failed += 1
 
+	# Test 39: companion name and quest step
+	GameManager.reset_game()
+	if "companion_name" in GameManager and GameManager.companion_name == "Lyra" and "companion_quest_step" in GameManager:
+		print("PASS companion name")
+		passed += 1
+	else:
+		print("FAIL companion name")
+		failed += 1
+
+	# Test 40: shield enemy type and flanking
+	var shield_e = enemy_scene.instantiate()
+	shield_e.enemy_type = 7
+	add_child(shield_e)
+	var player_front = player_scene.instantiate()
+	add_child(player_front)
+	player_front.global_position = shield_e.global_position + Vector3(0, 0, -2)
+	var before_sh = shield_e.health
+	shield_e.take_damage(50.0, player_front)
+	var frontal_damage = before_sh - shield_e.health
+	# from behind
+	var player_back = player_scene.instantiate()
+	add_child(player_back)
+	player_back.global_position = shield_e.global_position + Vector3(0, 0, 2)
+	var before_sh2 = shield_e.health
+	shield_e.take_damage(50.0, player_back)
+	var back_damage = before_sh2 - shield_e.health
+	if shield_e.is_shield and frontal_damage < back_damage:
+		print("PASS shield flank")
+		passed += 1
+	else:
+		print("FAIL shield flank: front=%d back=%d" % [frontal_damage, back_damage])
+		failed += 1
+	shield_e.queue_free()
+	player_front.queue_free()
+	player_back.queue_free()
+
+	# Test 41: archer keeps distance
+	var archer_e = enemy_scene.instantiate()
+	archer_e.enemy_type = 5
+	add_child(archer_e)
+	if archer_e.keeps_distance:
+		print("PASS archer distance")
+		passed += 1
+	else:
+		print("FAIL archer distance")
+		failed += 1
+	archer_e.queue_free()
+
+	# Test 42: ending scene property
+	var g9 = game_scene.instantiate()
+	add_child(g9)
+	await get_tree().process_frame
+	if "ending_scene_applied" in g9:
+		print("PASS ending scene")
+		passed += 1
+	else:
+		print("FAIL ending scene")
+		failed += 1
+	g9.queue_free()
+
+	# Test 43: save slot scene has 3 slots
+	var ss_scene = load("res://scenes/save_slots.tscn")
+	var ss = ss_scene.instantiate()
+	add_child(ss)
+	await get_tree().process_frame
+	if ss.has_node("Slot1Btn") and ss.has_node("Slot2Btn") and ss.has_node("Slot3Btn"):
+		print("PASS save slots")
+		passed += 1
+	else:
+		print("FAIL save slots")
+		failed += 1
+	ss.queue_free()
+
+	# Test 44: save slot round trip
+	GameManager.reset_game()
+	GameManager.coin = 777
+	GameManager.companion_quest_step = 2
+	GameManager.ending_scene = "vane"
+	GameManager.save_slot(1)
+	GameManager.reset_game()
+	var slokok = GameManager.load_slot(1)
+	if slokok and GameManager.coin == 777 and GameManager.companion_quest_step == 2 and GameManager.ending_scene == "vane" and GameManager.slot_exists(1):
+		print("PASS save slot roundtrip")
+		passed += 1
+	else:
+		print("FAIL save slot roundtrip: ", slokok, GameManager.coin, GameManager.companion_quest_step)
+		failed += 1
+
+	# Test 45: companion quest nodes in game scene
+	var g10 = game_scene.instantiate()
+	add_child(g10)
+	await get_tree().process_frame
+	if g10.has_node("CompanionQuest1") and g10.has_node("CompanionQuest2") and g10.has_node("CompanionQuest3"):
+		print("PASS companion quest nodes")
+		passed += 1
+	else:
+		print("FAIL companion quest nodes")
+		failed += 1
+	g10.queue_free()
+
 	print("=== TESTS DONE: passed=%d failed=%d ===" % [passed, failed])
 	get_tree().quit()

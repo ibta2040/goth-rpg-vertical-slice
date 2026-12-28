@@ -10,6 +10,8 @@ var player: Node3D = null
 var attack_timer: float = 0.0
 var is_dead: bool = false
 var is_companion: bool = true
+var companion_name: String = "Lyra"
+var quest_step: int = 0
 
 func _ready() -> void:
 	add_to_group("companions")

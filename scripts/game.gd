@@ -12,6 +12,7 @@ var ending_sting_player: AudioStreamPlayer
 var tutorial_step: int = 0
 var tutorial_timer: float = 0.0
 var tutorial_active: bool = true
+var ending_scene_applied: String = ""
 
 func _ready() -> void:
 	music_player = AudioStreamPlayer.new()
@@ -83,6 +84,8 @@ func _ready() -> void:
 	_spawn_bounty_board()
 	_spawn_world_life()
 	_spawn_new_main_quests()
+	_spawn_companion_quests()
+	_spawn_shield_archer()
 	call_deferred("_spawn_companion")
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -390,7 +393,7 @@ func _spawn_expanded_district() -> void:
 	# second street ground visual
 	var street2 = MeshInstance3D.new()
 	var s2m = BoxMesh.new()
-	s2m.size = Vector3(24, 0.2, 24)
+	s2m.size = Vector3(24, 0.2, 80)
 	street2.mesh = s2m
 	add_child(street2)
 	street2.global_position = Vector3(28, 0.1, 0)
@@ -588,6 +591,8 @@ func _spawn_side_quests() -> void:
 
 func _trigger_ending(choice: String) -> void:
 	GameManager.ending_choice = choice
+	GameManager.ending_scene = choice
+	ending_scene_applied = choice
 	GameManager.main_quest_step = 12
 	if FileAccess.file_exists("res://assets/audio/ending_sting.wav"):
 		ending_sting_player.stream = load("res://assets/audio/ending_sting.wav")
@@ -848,6 +853,8 @@ func _spawn_companion() -> void:
 	if cscene == null:
 		return
 	var c = cscene.instantiate()
+	if "companion_name" in c:
+		c.companion_name = GameManager.companion_name
 	add_child(c)
 	c.global_position = Vector3(-5, 0, -8)
 
@@ -1179,6 +1186,38 @@ func _spawn_new_main_quests() -> void:
 				GameManager.completed_quests.append("Timed: reach the keep")
 			_show_msg("Timed quest complete!")
 	)
+
+func _spawn_companion_quests() -> void:
+	var companion_name = GameManager.companion_name
+	for i in range(3):
+		var a = Area3D.new()
+		a.name = "CompanionQuest%d" % (i + 1)
+		add_child(a)
+		a.global_position = Vector3(-10 + i * 5, 0, -5)
+		var c = CollisionShape3D.new()
+		var sh = BoxShape3D.new()
+		sh.size = Vector3(2, 2, 2)
+		c.shape = sh
+		a.add_child(c)
+		a.body_entered.connect(func(b):
+			if b.is_in_group("player") and GameManager.companion_quest_step == i:
+				GameManager.companion_quest_step = i + 1
+				var db = get_node("DialogueBox")
+				db.show_dialogue("%s: Step %d of our quest begins." % [companion_name, i + 1], ["Continue"])
+		)
+
+func _spawn_shield_archer() -> void:
+	var enemy_scene = load("res://scenes/enemy.tscn")
+	if enemy_scene == null:
+		return
+	var shield_e = enemy_scene.instantiate()
+	shield_e.enemy_type = 7 # SHIELD
+	add_child(shield_e)
+	shield_e.global_position = Vector3(6, 0, -6)
+	var archer_e = enemy_scene.instantiate()
+	archer_e.enemy_type = 5 # RANGED (archer)
+	add_child(archer_e)
+	archer_e.global_position = Vector3(12, 0, -6)
 
 func _spawn_ground() -> void:
 	var body = StaticBody3D.new()
