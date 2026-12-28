@@ -58,13 +58,18 @@ jobs:
           cd ../..
           test -s goth-rpg-windows.zip || { echo "Windows zip is empty"; exit 1; }
 
-      - name: Upload build artifacts
+      - name: Upload Linux artifact
         uses: actions/upload-artifact@v4
         with:
-          name: goth-rpg-builds
-          path: |
-            goth-rpg-linux.zip
-            goth-rpg-windows.zip
+          name: goth-rpg-linux
+          path: goth-rpg-linux.zip
+          if-no-files-found: error
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: goth-rpg-windows
+          path: goth-rpg-windows.zip
           if-no-files-found: error
 
       - name: Create GitHub release on tag
