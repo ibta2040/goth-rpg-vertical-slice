@@ -21,6 +21,8 @@ var dodge_timer: float = 0.0
 var locked_target: Node3D = null
 var sfx_player: AudioStreamPlayer
 var footstep_player: AudioStreamPlayer
+var stagger_timer: float = 0.0
+var dodge_iframes: float = 0.0
 
 func _ready() -> void:
 	add_to_group("player")
@@ -68,12 +70,12 @@ func _physics_process(delta: float) -> void:
 	# attack cooldown
 	if attack_cooldown > 0:
 		attack_cooldown -= delta
-
-	# dodge timer
-	if is_dodging:
-		dodge_timer -= delta
-		if dodge_timer <= 0:
-			is_dodging = false
+	# stagger
+	if stagger_timer > 0:
+		stagger_timer -= delta
+	# dodge i-frames
+	if dodge_iframes > 0:
+		dodge_iframes -= delta
 
 	# movement input
 	var input_dir = Vector3.ZERO
@@ -97,6 +99,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("dodge") and stamina >= 20 and not is_dodging:
 		is_dodging = true
 		dodge_timer = 0.4
+		dodge_iframes = 0.35
 		stamina -= 20
 		var dodge_dir = input_dir if input_dir != Vector3.ZERO else -transform.basis.z
 		velocity = dodge_dir * sprint_speed * 1.5
@@ -140,6 +143,8 @@ func _do_attack(type: String) -> void:
 	else:
 		attack_cooldown = 1.0
 		stamina -= 25
+	# wind-up so hits can be read
+	await get_tree().create_timer(0.15).timeout
 	# check hits
 	var space = get_world_3d().direct_space_state
 	var origin = global_position + Vector3(0, 1, 0)
@@ -168,18 +173,28 @@ func _toggle_lock() -> void:
 	locked_target = nearest
 
 func take_damage(amount: float, attacker: Node) -> void:
+	if dodge_iframes > 0:
+		return
 	if is_blocking:
 		amount *= 0.3
 		stamina -= 15
 		if stamina < 0:
 			stamina = 0
-			# parry window: if blocked within 0.2s of attack, stagger attacker
-			# simplified: just reduce damage
+	stagger_timer = 0.15
 	if health <= 0:
 		return
 	health -= amount
 	sfx_player.stream = load("res://assets/audio/hit_taken.wav")
 	sfx_player.play()
+	# damage number
+	var lbl = Label3D.new()
+	lbl.text = str(int(amount))
+	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	add_child(lbl)
+	lbl.global_position = global_position + Vector3(0, 2, 0)
+	var tw = create_tween()
+	tw.tween_property(lbl, "global_position", lbl.global_position + Vector3(0, 1.5, 0), 0.6)
+	tw.tween_callback(lbl.queue_free)
 	if health <= 0:
 		health = 0
 		die()
