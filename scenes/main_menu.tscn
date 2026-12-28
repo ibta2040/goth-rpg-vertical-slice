@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://mainmenu"]
+[gd_scene load_steps=3 format=3 uid="uid://mainmenu"]
 
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="2"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -61,3 +62,5 @@ offset_top = 60.0
 offset_right = 100.0
 offset_bottom = 100.0
 text = "Quit"
+
+[node name="PauseMenu" parent="." instance=ExtResource("2")]
