@@ -19,10 +19,18 @@ var is_dodging: bool = false
 var attack_cooldown: float = 0.0
 var dodge_timer: float = 0.0
 var locked_target: Node3D = null
+var sfx_player: AudioStreamPlayer
+var footstep_player: AudioStreamPlayer
 
 func _ready() -> void:
 	add_to_group("player")
 	camera_pivot = $CameraPivot
+	sfx_player = AudioStreamPlayer.new()
+	sfx_player.bus = "SFX"
+	add_child(sfx_player)
+	footstep_player = AudioStreamPlayer.new()
+	footstep_player.bus = "SFX"
+	add_child(footstep_player)
 	camera = $CameraPivot/Camera3D
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -36,17 +44,28 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_tree().paused = not get_tree().paused
 
 func _physics_process(delta: float) -> void:
+	# gravity
 	if not is_on_floor():
 		velocity.y -= gravity * delta
+
+	# stamina regen
 	if stamina < max_stamina:
 		stamina = min(max_stamina, stamina + 15.0 * delta)
+
+	# wanted decay
 	GameManager.decay_wanted(delta)
+
+	# attack cooldown
 	if attack_cooldown > 0:
 		attack_cooldown -= delta
+
+	# dodge timer
 	if is_dodging:
 		dodge_timer -= delta
 		if dodge_timer <= 0:
 			is_dodging = false
+
+	# movement input
 	var input_dir = Vector3.ZERO
 	if Input.is_action_pressed("move_forward"):
 		input_dir -= transform.basis.z
@@ -57,11 +76,14 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_pressed("move_right"):
 		input_dir += transform.basis.x
 	input_dir = input_dir.normalized()
+
 	var speed = walk_speed
 	if Input.is_action_pressed("sprint"):
 		speed = sprint_speed
 	elif Input.is_action_pressed("move_forward") and Input.is_action_pressed("move_left") == false:
 		speed = run_speed
+
+	# dodge
 	if Input.is_action_just_pressed("dodge") and stamina >= 20 and not is_dodging:
 		is_dodging = true
 		dodge_timer = 0.4
@@ -69,19 +91,32 @@ func _physics_process(delta: float) -> void:
 		var dodge_dir = input_dir if input_dir != Vector3.ZERO else -transform.basis.z
 		velocity = dodge_dir * sprint_speed * 1.5
 		velocity.y = 0
+
 	if not is_dodging:
 		velocity.x = input_dir.x * speed
 		velocity.z = input_dir.z * speed
+
+	# jump
 	if Input.is_action_just_pressed("jump") and is_on_floor() and stamina >= 10:
 		velocity.y = jump_velocity
 		stamina -= 10
+
+	# block
 	is_blocking = Input.is_action_pressed("block")
+
+	# attacks
 	if Input.is_action_just_pressed("attack_light") and attack_cooldown <= 0 and stamina >= 10:
 		_do_attack("light")
 	if Input.is_action_just_pressed("attack_heavy") and attack_cooldown <= 0 and stamina >= 25:
 		_do_attack("heavy")
+
+	# lock on
 	if Input.is_action_just_pressed("lock_on"):
 		_toggle_lock()
+	if input_dir != Vector3.ZERO and is_on_floor():
+		if not footstep_player.playing:
+			footstep_player.stream = load("res://assets/audio/footstep.wav")
+			footstep_player.play()
 	move_and_slide()
 
 func _do_attack(type: String) -> void:
@@ -92,6 +127,7 @@ func _do_attack(type: String) -> void:
 	else:
 		attack_cooldown = 1.0
 		stamina -= 25
+	# check hits
 	var space = get_world_3d().direct_space_state
 	var origin = global_position + Vector3(0, 1, 0)
 	var forward = -transform.basis.z
@@ -99,11 +135,15 @@ func _do_attack(type: String) -> void:
 	var result = space.intersect_ray(query)
 	if result and result.collider and result.collider.has_method("take_damage"):
 		var dmg = 15.0 if type == "light" else 35.0
+		sfx_player.stream = load("res://assets/audio/sword_hit.wav")
+		sfx_player.play()
 		result.collider.take_damage(dmg, self)
+	# reset attacking flag after short delay
 	await get_tree().create_timer(0.3).timeout
 	is_attacking = false
 
 func _toggle_lock() -> void:
+	# find nearest enemy
 	var nearest = null
 	var best_dist = 15.0
 	for e in get_tree().get_nodes_in_group("enemies"):
@@ -120,9 +160,13 @@ func take_damage(amount: float, attacker: Node) -> void:
 		stamina -= 15
 		if stamina < 0:
 			stamina = 0
+			# parry window: if blocked within 0.2s of attack, stagger attacker
+			# simplified: just reduce damage
 	if health <= 0:
 		return
 	health -= amount
+	sfx_player.stream = load("res://assets/audio/hit_taken.wav")
+	sfx_player.play()
 	if health <= 0:
 		health = 0
 		die()

@@ -3,6 +3,7 @@ extends Node
 var master_volume: float = 0.8
 var mouse_sensitivity: float = 1.0
 
+# Player stats
 var player_name: String = "Kael"
 var health: float = 100.0
 var max_health: float = 100.0
@@ -12,15 +13,25 @@ var level: int = 1
 var xp: int = 0
 var coin: int = 50
 
+# Inventory
 var inventory: Dictionary = {"sword": 1, "potion": 2, "food": 1}
+
+# Quest log
 var active_quests: Array = []
 var completed_quests: Array = []
+
+# Houses reputation: Vane, Krell, Morren
 var reputation: Dictionary = {"Vane": 0, "Krell": 0, "Morren": 0}
+
+# Wanted level (0-5)
 var wanted_level: int = 0
 var wanted_timer: float = 0.0
+
+# Main quest progress
 var main_quest_step: int = 0
 var ending_choice: String = ""
 
+# Settings file path
 const SETTINGS_PATH := "user://settings.cfg"
 const SAVE_PATH := "user://save.json"
 
@@ -29,8 +40,15 @@ func _ready() -> void:
 
 func set_volume(v: float) -> void:
 	master_volume = v
+	# Master controls Music and SFX (both send to Master)
 	var idx = AudioServer.get_bus_index("Master")
 	AudioServer.set_bus_volume_db(idx, linear_to_db(v))
+	var midx = AudioServer.get_bus_index("Music")
+	if midx >= 0:
+		AudioServer.set_bus_volume_db(midx, linear_to_db(v))
+	var sidx = AudioServer.get_bus_index("SFX")
+	if sidx >= 0:
+		AudioServer.set_bus_volume_db(sidx, linear_to_db(v))
 
 func load_settings() -> void:
 	var cfg = ConfigFile.new()
