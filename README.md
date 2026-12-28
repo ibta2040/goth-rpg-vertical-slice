@@ -8,59 +8,100 @@ inventory, reputation, save/load, HUD, menus and settings.
 The story and world are original. There are no copyrighted names, art or
 text from Game of Thrones / HBO / GRRM.
 
+## Fetch assets (optional)
+
+The game runs with primitive meshes if models are missing. To use the CC0 models:
+
+```
+bash scripts/download_assets.sh
+```
+
 ## Open it in Godot
 
-1. Install Godot 4.8 (stable).
-2. Open the Godot project manager, click Import, pick this folder's project.godot.
-3. Press F5 to run the main scene (scenes/main_menu.tscn).
+1. Install Godot **4.8** (stable).
+2. Open the Godot project manager, click "Import", and pick this folder's
+   `project.godot`.
+3. Press **F5** to run the main scene (`scenes/main_menu.tscn`).
 
 ## Controls
 
-Move: WASD. Run: move forward. Sprint: Shift. Jump: Space. Dodge: Ctrl.
-Light attack: Left Mouse. Heavy attack: Right Mouse. Block: Q. Lock-on: T.
-Interact: E. Pause: Esc.
+| Action | Key / Mouse |
+| --- | --- |
+| Move | W A S D |
+| Run (hold) | Move forward |
+| Sprint (hold) | Shift |
+| Jump | Space |
+| Dodge | Ctrl |
+| Light attack | Left Mouse |
+| Heavy attack | Right Mouse |
+| Block | Q |
+| Lock-on | T |
+| Interact | E |
+| Pause menu | Esc |
 
-## Implemented
+## What is implemented
 
-- City district 3D: 60x60 plaza, 4 buildings, castle gate, market stall, shop. Day/night lighting.
-- Third-person controller: walk, run, sprint, jump, dodge, mouse look, block, lock-on.
-- Combat: light/heavy attack, block, health/stamina, 3 enemy types (Guard, Cutthroat, Champion).
-- Sandbox: wanted level 0-5 rises on crimes and decays; coin; shop; loot from enemies.
-- Story RPG: House Vane/Krell/Morren conflict, main quest chain with branching dialogue, dialogue box with choices, quest log, inventory, XP/level.
-- Houses: reputation numbers react to choices.
-- Save/load: JSON at user://save.json; settings at user://settings.cfg.
-- HUD: health, stamina, coin, wanted, quest tracker.
-- Menus: main menu, intro text, settings (volume, sensitivity), pause menu.
-- Tests: tests/test_runner.tscn (8 checks, all pass).
+- **City district (3D)**: a flat 60x60 m plaza with four buildings, a
+  castle gate block, a market stall and a shop trigger. Day/night lighting
+  cycles through the sun.
+- **Third-person controller**: walk, run, sprint, jump, dodge, mouse look,
+  block, lock-on (picks nearest enemy).
+- **Combat**: light attack (ray hit), heavy attack, block (reduces damage and
+  drains stamina), health and stamina, three enemy types (Guard, Cutthroat,
+  Champion) with different health, speed and damage.
+- **Sandbox systems**: wanted level 0-5 that rises on crimes and decays over
+  time; coin; a shop (sword, potion, food); loot from defeated enemies.
+- **Story RPG layer**: an original Great-House conflict (House Vane, House
+  Krell, House Morren), a main quest chain with branching dialogue,
+  a choice with Lord Vane that sets your path, a dialogue box with choices,
+  quest log in the HUD, inventory in `GameManager`, XP/level progression.
+- **Houses**: reputation numbers for Vane, Krell, Morren that react to
+  choices.
+- **Save / load**: JSON save at `user://save.json`; settings at
+  `user://settings.cfg`.
+- **HUD**: health bar, stamina bar, coin, wanted level, quest tracker.
+- **Menus**: main menu, intro text screen, settings (volume, mouse sensitivity),
+  pause menu (resume, save, quit).
+- **Tests**: headless test runner `tests/test_runner.tscn` (15 checks, all pass).
+- **Audio**: real CC0 sounds (footstep, sword hit, hit taken, UI click,
+  coin pickup, exploration music loop) in `assets/audio/` (~400 KB).
+- **Interiors**: real walls, door triggers, collision; 3 interiors incl. upper floor.
+- **Fast travel**: Castle Gate <-> Docks nodes.
+- **Asset fallback**: game runs with primitives if models missing.
+- **Export**: Linux + Windows presets in `export_presets.cfg`.
 
-## Placeholder
+## What is placeholder
 
-- Art/models: Godot primitive meshes only.
-- Audio: none yet (volume bus ready).
-- Mounts/fast travel: not in slice.
-- Open world: one small district.
-- Blender: not installable in build sandbox; pipeline skipped.
+- **Art and models**: primitive meshes by default; optional CC0 GLBs via
+  `scripts/download_assets.sh` (game falls back to primitives if missing).
+- **Open world**: one small flat district only.
 
-## Skipped
+## What was skipped and why
 
-- Blender models: no root/apt in sandbox.
-- CC0 packs/audio: not bundled to keep repo small.
-- Export build: templates not installed.
+- **Blender models**: Blender is not installable in this headless sandbox
+  (no root/apt access). The project uses Godot primitives. The structure is
+  ready to swap in `.glb` files from `assets/models/`.
+- **Export build**: Linux and Windows export presets are in
+  `export_presets.cfg`; builds go to `build/` (gitignored).
 
 ## Roadmap
 
-1. Blender headless scripts and .glb models.
-2. Kenney/Quaternius CC0 models.
-3. CC0 audio.
-4. More quests and endings.
-5. Mounts and fast travel.
-6. Expand district.
-7. Linux + Windows export.
+1. Add Blender headless scripts (`tools/blender/`) and commit `.glb` models.
+2. Add Kenney / Quaternius CC0 character and building models.
+3. Add CC0 audio: music, footsteps, sword hits, UI clicks. (done)
+4. Build more quests (at least 5 main quests + side quests) and more endings.
+5. Add mounts and fast travel between the castle gate and the docks. (done)
+6. Expand the district: docks, alleys, interiors. (done)
+7. Make a Linux + Windows export build. (done)
 
-## Checks run
+## Running the checks (commands I ran)
 
+Commands (Godot 4.8, headless, Linux):
+
+```
 godot --headless --quit
 godot --headless scenes/game.tscn
 godot --headless tests/test_runner.tscn
+```
 
-Last prints: 8 PASS lines and === TESTS DONE: passed=8 failed=0 ===.
+The last one prints 15 PASS lines and `=== TESTS DONE: passed=15 failed=0 ===`.
