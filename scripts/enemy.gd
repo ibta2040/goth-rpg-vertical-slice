@@ -16,6 +16,10 @@ var windup_timer: float = 0.0
 var stagger_timer: float = 0.0
 var is_dead: bool = false
 var is_fleeing: bool = false
+var called_for_help: bool = false
+var is_patrol_guard: bool = false
+var guard_line: String = "Move along, citizen."
+var patrol_offset: float = 0.0
 var pending_damage: bool = false
 var boss_phase: int = 1
 
@@ -36,6 +40,24 @@ func _ready() -> void:
 			health = 40.0; move_speed = 2.0; damage = 15.0
 		EnemyType.BOSS:
 			health = 200.0; move_speed = 2.0; damage = 25.0
+	# patrol guard spoken line
+	if is_patrol_guard:
+		var garea = Area3D.new()
+		add_child(garea)
+		var gcol = CollisionShape3D.new()
+		var gsh = SphereShape3D.new()
+		gsh.radius = 2.5
+		gcol.shape = gsh
+		garea.add_child(gcol)
+		garea.body_entered.connect(func(b):
+			if b.is_in_group("player"):
+				var root = get_tree().current_scene
+				var db = null
+				if root:
+					db = root.get_node_or_null("DialogueBox")
+				if db and db.has_method("show_dialogue"):
+					db.show_dialogue(guard_line)
+		)
 	# optional CC0 model (fallback to primitive if missing)
 	var glb = null
 	if FileAccess.file_exists("res://assets/models/character-orc.glb"):
@@ -92,6 +114,17 @@ func _physics_process(delta: float) -> void:
 	var to_player = player.global_position - global_position
 	var dist = to_player.length()
 	to_player = to_player.normalized()
+
+	# patrol guards only react when wanted level is high
+	if is_patrol_guard and GameManager.wanted_level < 3:
+		var t = Time.get_ticks_msec() / 1000.0
+		velocity.x = sin(t * 0.7 + patrol_offset) * move_speed
+		velocity.z = cos(t * 0.5 + patrol_offset) * move_speed * 0.4
+		look_at(global_position + Vector3(velocity.x, 0, velocity.z), Vector3.UP)
+		rotation.x = 0
+		rotation.z = 0
+		move_and_slide()
+		return
 
 	# flee when low health (except champion)
 	if health < 20.0 and enemy_type != EnemyType.CHAMPION and enemy_type != EnemyType.BOSS:
@@ -156,6 +189,9 @@ func take_damage(amount: float, attacker: Node) -> void:
 		return
 	health -= amount
 	stagger_timer = 0.2
+	if not called_for_help and not is_dead and health <= 20.0 and enemy_type != EnemyType.BOSS:
+		called_for_help = true
+		_call_for_help()
 	if enemy_type == EnemyType.BOSS and boss_phase == 1 and health <= 100.0:
 		boss_phase = 2
 		move_speed *= 1.5
@@ -165,12 +201,22 @@ func take_damage(amount: float, attacker: Node) -> void:
 	lbl.text = str(int(amount))
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	add_child(lbl)
-	lbl.global_position = global_position + Vector3(0, 2, 0)
+	lbl.global_position = global_position + Vector3(0, 2.2, 0)
 	var tw = create_tween()
 	tw.tween_property(lbl, "global_position", lbl.global_position + Vector3(0, 1.5, 0), 0.6)
 	tw.tween_callback(lbl.queue_free)
 	if health <= 0:
 		die()
+
+func _call_for_help() -> void:
+	var enemy_scene = load("res://scenes/enemy.tscn")
+	if enemy_scene == null:
+		return
+	var helper = enemy_scene.instantiate()
+	helper.enemy_type = EnemyType.SKIRMISHER
+	if get_parent():
+		get_parent().add_child(helper)
+		helper.global_position = global_position + Vector3(2, 0, 2)
 
 func die() -> void:
 	is_dead = true

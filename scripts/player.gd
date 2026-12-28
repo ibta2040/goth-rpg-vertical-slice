@@ -23,6 +23,18 @@ var is_dodging: bool = false
 var attack_cooldown: float = 0.0
 var dodge_timer: float = 0.0
 var locked_target: Node3D = null
+var world_bounds: Vector2 = Vector2(29.0, 29.0)
+var parry_window: float = 0.25
+var perfect_block_count: int = 0
+var last_perfect_block: bool = false
+var backstab_bonus: float = 1.5
+var last_backstab: bool = false
+var heavy_stamina_cost: float = 25.0
+var dodge_trail_enabled: bool = true
+var shake_timer: float = 0.0
+var shake_duration: float = 0.0
+var shake_intensity: float = 0.0
+var block_start_time: float = -1.0
 var sfx_player: AudioStreamPlayer
 var footstep_player: AudioStreamPlayer
 var mount_player: AudioStreamPlayer
@@ -120,6 +132,8 @@ func _physics_process(delta: float) -> void:
 		dodge_timer = 0.4
 		dodge_iframes = 0.35
 		stamina -= 20
+		if dodge_trail_enabled:
+			_spawn_dodge_trail()
 		var dodge_dir = input_dir if input_dir != Vector3.ZERO else -transform.basis.z
 		velocity = dodge_dir * sprint_speed * 1.5
 		velocity.y = 0
@@ -135,6 +149,9 @@ func _physics_process(delta: float) -> void:
 
 	# block
 	is_blocking = Input.is_action_pressed("block")
+	if Input.is_action_just_pressed("block"):
+		block_start_time = Time.get_ticks_msec() / 1000.0
+	last_perfect_block = false
 
 	# mount toggle
 	if Input.is_action_just_pressed("interact") and near_stable:
@@ -149,7 +166,7 @@ func _physics_process(delta: float) -> void:
 	# attacks
 	if Input.is_action_just_pressed("attack_light") and attack_cooldown <= 0 and stamina >= 10:
 		_do_attack("light")
-	if Input.is_action_just_pressed("attack_heavy") and attack_cooldown <= 0 and stamina >= 25:
+	if Input.is_action_just_pressed("attack_heavy") and attack_cooldown <= 0 and stamina >= heavy_stamina_cost:
 		_do_attack("heavy")
 
 	# lock on
@@ -160,9 +177,7 @@ func _physics_process(delta: float) -> void:
 			footstep_player.stream = load("res://assets/audio/footstep.wav")
 			footstep_player.play()
 	move_and_slide()
-	if global_position.y < 0.0:
-		global_position.y = 0.0
-		velocity.y = 0.0
+	clamp_to_world()
 
 func _do_attack(type: String) -> void:
 	is_attacking = true
@@ -171,7 +186,7 @@ func _do_attack(type: String) -> void:
 		stamina -= 10
 	else:
 		attack_cooldown = 1.0
-		stamina -= 25
+		stamina -= heavy_stamina_cost
 	# wind-up so hits can be read
 	await get_tree().create_timer(0.15).timeout
 	# check hits
@@ -180,11 +195,21 @@ func _do_attack(type: String) -> void:
 	var forward = -transform.basis.z
 	var query = PhysicsRayQueryParameters3D.create(origin, origin + forward * 2.0)
 	var result = space.intersect_ray(query)
+	last_backstab = false
 	if result and result.collider and result.collider.has_method("take_damage"):
-		var dmg = 15.0 if type == "light" else 35.0
+		var dmg = (15.0 if type == "light" else 35.0) + float(GameManager.weapon_bonus)
+		# backstab bonus when attacking from behind
+		if result.collider is Node3D:
+			var to_player = (global_position - result.collider.global_position).normalized()
+			var enemy_forward = -result.collider.transform.basis.z
+			if to_player.dot(enemy_forward) < -0.5:
+				dmg *= backstab_bonus
+				last_backstab = true
 		sfx_player.stream = load("res://assets/audio/sword_hit.wav")
 		sfx_player.play()
 		result.collider.take_damage(dmg, self)
+		if type == "heavy":
+			_screen_shake(0.25, 0.2)
 	# hit effect puff on self? handled by enemy
 	# reset attacking flag after short delay
 	await get_tree().create_timer(0.3).timeout
@@ -203,9 +228,16 @@ func _toggle_lock() -> void:
 	locked_target = nearest
 
 func take_damage(amount: float, attacker: Node) -> void:
+	amount = max(1.0, amount - float(GameManager.armor_bonus))
 	if dodge_iframes > 0:
 		return
 	if is_blocking:
+		var now = Time.get_ticks_msec() / 1000.0
+		if block_start_time >= 0.0 and now - block_start_time <= parry_window:
+			perfect_block_count += 1
+			last_perfect_block = true
+			stamina = min(max_stamina, stamina + 10.0)
+			return
 		amount *= 0.3
 		stamina -= 15
 		if stamina < 0:
@@ -228,6 +260,42 @@ func take_damage(amount: float, attacker: Node) -> void:
 	if health <= 0:
 		health = 0
 		die()
+
+func _process(delta: float) -> void:
+	if shake_timer > 0.0:
+		shake_timer -= delta
+		var amt = shake_intensity * clamp(shake_timer / max(shake_duration, 0.001), 0.0, 1.0)
+		camera_pivot.position = Vector3(randf_range(-amt, amt), randf_range(-amt, amt), 0.0)
+		if shake_timer <= 0.0:
+			shake_timer = 0.0
+			camera_pivot.position = Vector3.ZERO
+
+func clamp_to_world() -> void:
+	if global_position.y < 0.0:
+		global_position.y = 0.0
+		velocity.y = 0.0
+	global_position.x = clamp(global_position.x, -world_bounds.x, world_bounds.x)
+	global_position.z = clamp(global_position.z, -world_bounds.y, world_bounds.y)
+
+func _screen_shake(intensity: float, duration: float) -> void:
+	shake_intensity = intensity
+	shake_duration = duration
+	shake_timer = duration
+
+func _spawn_dodge_trail() -> void:
+	if not dodge_trail_enabled:
+		return
+	var mi = MeshInstance3D.new()
+	var bm = BoxMesh.new()
+	bm.size = Vector3(0.6, 0.1, 0.6)
+	mi.mesh = bm
+	if get_parent():
+		get_parent().add_child(mi)
+		mi.global_position = global_position
+		var tw = create_tween()
+		tw.tween_property(mi, "scale", Vector3(2.0, 0.1, 2.0), 0.3)
+		tw.tween_property(mi, "transparency", 1.0, 0.3)
+		tw.tween_callback(mi.queue_free)
 
 func die() -> void:
 	GameManager.save_game()

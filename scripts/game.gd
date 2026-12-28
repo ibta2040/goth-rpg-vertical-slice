@@ -62,11 +62,18 @@ func _ready() -> void:
 	fmi.global_position = Vector3(0, -0.1, 0)
 	# spawn shop NPC
 	_spawn_shop()
+	_spawn_smith()
 	# stable
 	_spawn_stable()
+	# start the player on the approach path for a new game
+	var _ps = get_tree().get_nodes_in_group("player")
+	if _ps.size() > 0 and GameManager.main_quest_step == 0:
+		_ps[0].global_position = Vector3(0, 1, 8)
 	# connect quest trigger
 	_start_main_quest_if_needed()
 	_spawn_fast_travel()
+	_spawn_start_area()
+	_spawn_fine()
 	_spawn_expanded_district()
 	_spawn_side_quests()
 	_spawn_quest_triggers()
@@ -74,6 +81,8 @@ func _ready() -> void:
 	_spawn_slum_quests()
 	_spawn_slum_side_quests2()
 	_spawn_bounty_board()
+	_spawn_world_life()
+	_spawn_new_main_quests()
 	call_deferred("_spawn_companion")
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -130,6 +139,17 @@ func _process(delta: float) -> void:
 		night_spawned = false
 		if night_ambient_player.playing:
 			night_ambient_player.stop()
+	# timed quest countdown
+	if GameManager.timed_quest_active:
+		GameManager.timed_quest_timer -= delta
+		if GameManager.timed_quest_timer <= 0.0:
+			GameManager.timed_quest_active = false
+			GameManager.timed_quest_timer = 0.0
+			if GameManager.active_quests.has("Timed: reach the keep"):
+				GameManager.active_quests.erase("Timed: reach the keep")
+			if not GameManager.failed_quests.has("Timed: reach the keep"):
+				GameManager.failed_quests.append("Timed: reach the keep")
+			_show_msg("Timed quest failed.")
 
 func _update_lighting() -> void:
 	var sun = $Sun
@@ -395,7 +415,7 @@ func _play_quest_sting() -> void:
 
 func _on_boss_defeated() -> void:
 	var db = get_node("DialogueBox")
-	db.show_dialogue("The Iron Champion falls. The arena is yours. Reward: boss trophy.", ["Continue"])
+	db.show_dialogue("The Iron Champion falls. The arena is yours.", ["Continue"])
 	_play_quest_sting()
 
 func _show_msg(text: String) -> void:
@@ -893,6 +913,271 @@ func _spawn_slum_side_quests2() -> void:
 			GameManager.active_quests.append("Side: Riverbank cleanup")
 			var db = get_node("DialogueBox")
 			db.show_dialogue("Slum elder: Clear the riverbank debris.", ["Accept", "Decline"])
+	)
+
+func _spawn_start_area() -> void:
+	# approach road
+	var road = MeshInstance3D.new()
+	var rm = BoxMesh.new()
+	rm.size = Vector3(4, 0.1, 16)
+	road.mesh = rm
+	add_child(road)
+	road.global_position = Vector3(0, 0.05, 8)
+	# gate into the city
+	var gate = MeshInstance3D.new()
+	var gm = BoxMesh.new()
+	gm.size = Vector3(8, 4, 1)
+	gate.mesh = gm
+	add_child(gate)
+	gate.global_position = Vector3(0, 2, 0)
+	var gate_area = Area3D.new()
+	gate_area.name = "StartGate"
+	add_child(gate_area)
+	gate_area.global_position = Vector3(0, 0, 0)
+	var gc = CollisionShape3D.new()
+	var gsh = BoxShape3D.new()
+	gsh.size = Vector3(8, 4, 2)
+	gc.shape = gsh
+	gate_area.add_child(gc)
+	gate_area.body_entered.connect(func(b):
+		if b.is_in_group("player"):
+			if GameManager.main_quest_step <= 1:
+				GameManager.main_quest_step = 1
+				if not GameManager.active_quests.has("Speak to Lord Vane at the castle gate"):
+					GameManager.active_quests.append("Speak to Lord Vane at the castle gate")
+				var db = get_node("DialogueBox")
+				db.show_dialogue("You pass the gate into Ashford. Find Lord Vane at the castle gate.", ["Continue"])
+	)
+	# side walls to keep the approach readable
+	for x in [-5.0, 5.0]:
+		var w = MeshInstance3D.new()
+		var wm = BoxMesh.new()
+		wm.size = Vector3(1, 2, 16)
+		w.mesh = wm
+		add_child(w)
+		w.global_position = Vector3(x, 1, 8)
+
+func _spawn_world_life() -> void:
+	# 12 wandering townsfolk
+	var ts_script = load("res://scripts/townsfolk.gd")
+	var lines = ["The streets are restless tonight.", "House Vane taxes us to ruin.", "Krell soldiers march at dawn.", "Morren's ships bring strange cargo.", "Beware the alley after dark.", "The king's death smells of poison.", "I saw a spy at the docks.", "The beggar knows secrets.", "Coin is scarce this season.", "The keep is heavily guarded.", "A champion waits at the arena.", "Ashford will burn if houses war."]
+	for i in range(12):
+		var t = Node3D.new()
+		t.set_script(ts_script)
+		t.line = lines[i]
+		var mi = MeshInstance3D.new()
+		var cm = CapsuleMesh.new()
+		cm.radius = 0.3
+		cm.height = 1.2
+		mi.mesh = cm
+		t.add_child(mi)
+		mi.position = Vector3(0, 0.6, 0)
+		add_child(t)
+		var pos = Vector3(-24 + (i % 4) * 6, 0, -12 + int(i / 4) * 8)
+		t.global_position = pos
+		t.point_a = pos
+		t.point_b = pos + Vector3(4, 0, 2)
+	# 2 patrol guards
+	var enemy_scene = load("res://scenes/enemy.tscn")
+	for i in range(2):
+		var g = enemy_scene.instantiate()
+		g.enemy_type = 0
+		g.is_patrol_guard = true
+		g.guard_line = "Move along, citizen." if i == 0 else "Keep the peace."
+		g.patrol_offset = float(i) * 1.5
+		add_child(g)
+		g.global_position = Vector3(-4 + i * 12, 0, -14)
+	# beggar
+	var barea = Area3D.new()
+	barea.name = "Beggar"
+	add_child(barea)
+	barea.global_position = Vector3(3, 0, 3)
+	var bcol = CollisionShape3D.new()
+	var bsh = SphereShape3D.new()
+	bsh.radius = 2.0
+	bcol.shape = bsh
+	barea.add_child(bcol)
+	var bmi = MeshInstance3D.new()
+	var bmesh = CapsuleMesh.new()
+	bmesh.radius = 0.3
+	bmesh.height = 1.2
+	bmi.mesh = bmesh
+	add_child(bmi)
+	bmi.global_position = Vector3(3, 0.6, 3)
+	barea.body_entered.connect(func(body):
+		if body.is_in_group("player"):
+			var db = get_node("DialogueBox")
+			db.show_dialogue("Beggar: Coin for a hint?", ["Give 5 coin", "Walk away"])
+			db.choice_made.connect(func(idx, _t):
+				if idx == 0:
+					if GameManager.coin >= 5:
+						GameManager.coin -= 5
+						var db2 = get_node("DialogueBox")
+						db2.show_dialogue("Beggar: The king's poison came from the docks.")
+					else:
+						var db3 = get_node("DialogueBox")
+						db3.show_dialogue("Beggar: You have no coin.")
+			, CONNECT_ONE_SHOT)
+	)
+
+func _spawn_smith() -> void:
+	var area = Area3D.new()
+	area.name = "Smith"
+	add_child(area)
+	area.global_position = Vector3(-5, 0, 5)
+	var col = CollisionShape3D.new()
+	var sh = BoxShape3D.new()
+	sh.size = Vector3(2, 2, 2)
+	col.shape = sh
+	area.add_child(col)
+	var mi = MeshInstance3D.new()
+	var bm = BoxMesh.new()
+	bm.size = Vector3(2, 2, 2)
+	mi.mesh = bm
+	add_child(mi)
+	mi.global_position = Vector3(-5, 1, 5)
+	area.body_entered.connect(func(b):
+		if b.is_in_group("player"):
+			_open_smith()
+	)
+
+func _open_smith() -> void:
+	var db = get_node("DialogueBox")
+	var choices = ["Buy iron sword +5 damage (80 coin)", "Buy steel armor +5 defence (100 coin)", "Leave"]
+	db.show_dialogue("Smith: Steel and iron for a price.", choices)
+	db.choice_made.connect(func(idx, _t):
+		match idx:
+			0:
+				if GameManager.coin >= 80:
+					GameManager.coin -= 80
+					GameManager.weapon_bonus += 5
+					GameManager.weapon_level += 1
+					_show_msg("Bought iron sword. Damage increased.")
+				else:
+					_show_msg("Not enough coin.")
+			1:
+				if GameManager.coin >= 100:
+					GameManager.coin -= 100
+					GameManager.armor_bonus += 5
+					GameManager.armor_level += 1
+					_show_msg("Bought steel armor. Defence increased.")
+				else:
+					_show_msg("Not enough coin.")
+			2:
+				pass
+		GameManager.save_game()
+	, CONNECT_ONE_SHOT)
+
+func _spawn_fine() -> void:
+	var area = Area3D.new()
+	area.name = "FineGate"
+	add_child(area)
+	area.global_position = Vector3(0, 0, -20)
+	var col = CollisionShape3D.new()
+	var sh = BoxShape3D.new()
+	sh.size = Vector3(3, 3, 3)
+	col.shape = sh
+	area.add_child(col)
+	area.body_entered.connect(func(b):
+		if b.is_in_group("player") and GameManager.wanted_level >= 4:
+			var db = get_node("DialogueBox")
+			db.show_dialogue("Guard captain: Pay a fine of 50 coin or fight.", ["Pay 50 coin", "Fight"])
+			db.choice_made.connect(func(idx, _t):
+				if idx == 0:
+					if GameManager.coin >= 50:
+						GameManager.coin -= 50
+						GameManager.wanted_level = 0
+						GameManager.wanted_timer = 0.0
+						_show_msg("Fine paid. Wanted cleared.")
+					else:
+						_show_msg("Not enough coin. Guards attack!")
+						_spawn_fine_guards()
+						GameManager.wanted_level = 0
+				else:
+					_spawn_fine_guards()
+					GameManager.wanted_level = 0
+			, CONNECT_ONE_SHOT)
+	)
+
+func _spawn_fine_guards() -> void:
+	var enemy_scene = load("res://scenes/enemy.tscn")
+	for i in range(2):
+		var g = enemy_scene.instantiate()
+		g.enemy_type = 0
+		add_child(g)
+		g.global_position = Vector3(-2 + i*4, 0, -20)
+
+func _spawn_new_main_quests() -> void:
+	# Slum main quest
+	var sa = Area3D.new()
+	sa.name = "QSlumMain"
+	add_child(sa)
+	sa.global_position = Vector3(-30, 0, 0)
+	var sc = CollisionShape3D.new()
+	var ssh = BoxShape3D.new()
+	ssh.size = Vector3(3, 3, 3)
+	sc.shape = ssh
+	sa.add_child(sc)
+	sa.body_entered.connect(func(b):
+		if b.is_in_group("player") and not GameManager.active_quests.has("Main: Slum conspiracy"):
+			GameManager.active_quests.append("Main: Slum conspiracy")
+			var db = get_node("DialogueBox")
+			db.show_dialogue("Slum leader: The poison trail leads through the slums.", ["Continue"])
+	)
+	# Keep main quest
+	var ka = Area3D.new()
+	ka.name = "QKeepMain"
+	add_child(ka)
+	ka.global_position = Vector3(40, 0, 0)
+	var kc = CollisionShape3D.new()
+	var ksh = BoxShape3D.new()
+	ksh.size = Vector3(3, 3, 3)
+	kc.shape = ksh
+	ka.add_child(kc)
+	ka.body_entered.connect(func(b):
+		if b.is_in_group("player") and not GameManager.active_quests.has("Main: Keep siege"):
+			GameManager.active_quests.append("Main: Keep siege")
+			var db = get_node("DialogueBox")
+			db.show_dialogue("Guard captain: The keep must be taken.", ["Continue"])
+	)
+	# Timed quest start
+	var ta = Area3D.new()
+	ta.name = "TimedStart"
+	add_child(ta)
+	ta.global_position = Vector3(0, 0, 5)
+	var tc = CollisionShape3D.new()
+	var tsh = BoxShape3D.new()
+	tsh.size = Vector3(3, 3, 3)
+	tc.shape = tsh
+	ta.add_child(tc)
+	ta.body_entered.connect(func(b):
+		if b.is_in_group("player") and not GameManager.timed_quest_active and not GameManager.failed_quests.has("Timed: reach the keep") and not GameManager.completed_quests.has("Timed: reach the keep"):
+			GameManager.timed_quest_active = true
+			GameManager.timed_quest_timer = 30.0
+			if not GameManager.active_quests.has("Timed: reach the keep"):
+				GameManager.active_quests.append("Timed: reach the keep")
+			var db = get_node("DialogueBox")
+			db.show_dialogue("Messenger: Reach the keep within 30 seconds!", ["Continue"])
+	)
+	# Timed quest completion at keep
+	var tca = Area3D.new()
+	tca.name = "TimedComplete"
+	add_child(tca)
+	tca.global_position = Vector3(40, 0, 0)
+	var tcc = CollisionShape3D.new()
+	var tcsh = BoxShape3D.new()
+	tcsh.size = Vector3(3, 3, 3)
+	tcc.shape = tcsh
+	tca.add_child(tcc)
+	tca.body_entered.connect(func(b):
+		if b.is_in_group("player") and GameManager.timed_quest_active:
+			GameManager.timed_quest_active = false
+			GameManager.timed_quest_timer = 0.0
+			if GameManager.active_quests.has("Timed: reach the keep"):
+				GameManager.active_quests.erase("Timed: reach the keep")
+			if not GameManager.completed_quests.has("Timed: reach the keep"):
+				GameManager.completed_quests.append("Timed: reach the keep")
+			_show_msg("Timed quest complete!")
 	)
 
 func _spawn_ground() -> void:
