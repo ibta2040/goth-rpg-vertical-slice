@@ -1,0 +1,29 @@
+extends Control
+
+signal choice_made(index: int, text: String)
+
+var current_choices: Array = []
+
+func show_dialogue(text: String, choices: Array = []) -> void:
+	$Panel/TextLabel.text = text
+	for c in $Panel/Choices.get_children():
+		c.queue_free()
+	current_choices = choices
+	if choices.size() == 0:
+		visible = true
+		await get_tree().create_timer(3.0).timeout
+		visible = false
+		return
+	for i in choices.size():
+		var btn = Button.new()
+		btn.text = choices[i]
+		btn.pressed.connect(func(): _on_choice(i, choices[i]))
+		$Panel/Choices.add_child(btn)
+	visible = true
+
+func _on_choice(index: int, text: String) -> void:
+	visible = false
+	choice_made.emit(index, text)
+
+func hide_box() -> void:
+	visible = false
