@@ -9,6 +9,7 @@ func _ready() -> void:
 			btn.pressed.connect(func(): _on_slot_pressed(i + 1))
 
 func _on_slot_pressed(slot: int) -> void:
+	Sound.play("ui_click")
 	if GameManager.slot_exists(slot):
 		GameManager.load_slot(slot)
 	else:

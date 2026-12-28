@@ -32,6 +32,7 @@ func _on_sens(v: float) -> void:
 	GameManager.mouse_sensitivity = v
 
 func _on_fullscreen() -> void:
+	Sound.play("ui_click")
 	var mode = DisplayServer.window_get_mode()
 	if mode == DisplayServer.WINDOW_MODE_FULLSCREEN:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
@@ -43,5 +44,6 @@ func _input(event: InputEvent) -> void:
 		get_tree().paused = not get_tree().paused
 
 func _on_back() -> void:
+	Sound.play("ui_click")
 	GameManager.save_settings()
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")

@@ -14,8 +14,7 @@ func _ready() -> void:
 	_update_saved_game_label()
 
 func _play_click() -> void:
-	click_player.stream = load("res://assets/audio/ui_click.wav")
-	click_player.play()
+	Sound.play("ui_click")
 
 func _update_saved_game_label() -> void:
 	if not has_node("SavedGameLabel"):
