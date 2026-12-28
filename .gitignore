@@ -1,0 +1,13 @@
+# Godot
+.godot/
+*.tmp
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Exports
+*.pck
+*.zip
+export/
