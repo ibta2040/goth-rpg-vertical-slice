@@ -1048,8 +1048,172 @@ func _ready() -> void:
 		print("FAIL journal entries")
 		failed += 1
 
+	# Test 73: noble quarter district loads in game scene
+	var nqg = game_scene.instantiate()
+	add_child(nqg)
+	await get_tree().process_frame
+	NobleQuarter.ensure_for_game(nqg)
+	await get_tree().process_frame
+	if nqg.has_node("NobleQuarter"):
+		print("PASS noble district load")
+		passed += 1
+	else:
+		print("FAIL noble district load")
+		failed += 1
+
+	# Test 74: noble fast travel node exists
+	if nqg.has_node("FT_Noble"):
+		print("PASS noble fast travel node")
+		passed += 1
+	else:
+		print("FAIL noble fast travel node")
+		failed += 1
+
+	# Test 75: noble fast travel unlocks after first noble quest
+	GameManager.reset_game()
+	GameManager.start_noble_quest("Main: Noble quest 1")
+	GameManager.finish_noble_quest("Main: Noble quest 1")
+	if GameManager.fast_travel_unlocked.has("Noble Quarter"):
+		print("PASS noble fast travel unlock")
+		passed += 1
+	else:
+		print("FAIL noble fast travel unlock")
+		failed += 1
+
+	# Test 76: house guard blocks front attacks unless guard broken
+	GameManager.reset_game()
+	var hg = enemy_scene.instantiate()
+	hg.enemy_type = 10
+	add_child(hg)
+	hg.guard_active = true
+	var hg_player = player_scene.instantiate()
+	add_child(hg_player)
+	hg_player.global_position = hg.global_position + Vector3(0, 0, -2)
+	var before_hg = hg.health
+	hg.take_damage(10.0, hg_player)
+	# front hit with guard active does little damage
+	if hg.health >= before_hg - 3.0:
+		print("PASS house guard blocks")
+		passed += 1
+	else:
+		print("FAIL house guard blocks: ", hg.health)
+		failed += 1
+	hg.break_guard()
+	if not hg.guard_active and hg.guard_broken:
+		print("PASS house guard break")
+		passed += 1
+	else:
+		print("FAIL house guard break")
+		failed += 1
+	hg.queue_free()
+	hg_player.queue_free()
+
+	# Test 77: duelist weak to parry
+	GameManager.reset_game()
+	var du = enemy_scene.instantiate()
+	du.enemy_type = 11
+	add_child(du)
+	var base_hp = du.health
+	du.take_damage(10.0, null)
+	var dmg_normal = base_hp - du.health
+	du.health = base_hp
+	var pl = player_scene.instantiate()
+	add_child(pl)
+	pl.last_perfect_block = true
+	du.take_damage(10.0, pl)
+	var dmg_parry = base_hp - du.health
+	if dmg_parry > dmg_normal:
+		print("PASS duelist weak to parry")
+		passed += 1
+	else:
+		print("FAIL duelist weak to parry: %s vs %s" % [dmg_parry, dmg_normal])
+		failed += 1
+	du.queue_free()
+	pl.queue_free()
+
+	# Test 78: manor boss phase change
+	GameManager.reset_game()
+	var mb = enemy_scene.instantiate()
+	mb.enemy_type = 12
+	add_child(mb)
+	mb.health = 150.0
+	mb.take_damage(0.0, null)
+	if mb.boss_phase == 2:
+		print("PASS manor boss phase")
+		passed += 1
+	else:
+		print("FAIL manor boss phase: ", mb.boss_phase)
+		failed += 1
+	mb.queue_free()
+
+	# Test 79: crafting recipe
+	GameManager.reset_game()
+	GameManager.inventory["iron_ore"] = 2
+	if GameManager.craft_item("iron_sword") and GameManager.inventory.get("iron_sword", 0) >= 1:
+		print("PASS crafting recipe")
+		passed += 1
+	else:
+		print("FAIL crafting recipe")
+		failed += 1
+
+	# Test 80: companion ability unlock and trigger
+	GameManager.reset_game()
+	GameManager.companion_ability_unlocked = true
+	var comp = companion_scene if false else null
+	var cscene = load("res://scenes/companion.tscn")
+	var cc = cscene.instantiate()
+	add_child(cc)
+	await get_tree().process_frame
+	if cc.ability_unlocked:
+		print("PASS companion ability unlock")
+		passed += 1
+	else:
+		print("FAIL companion ability unlock")
+		failed += 1
+	if cc.trigger_ability():
+		print("PASS companion ability trigger")
+		passed += 1
+	else:
+		print("FAIL companion ability trigger")
+		failed += 1
+	cc.queue_free()
+
+	# Test 81: old save migration to v0.7 defaults
+	var oldsv2 = {"coin": 7, "save_version": 1}
+	var osf4 = FileAccess.open("user://save.json", FileAccess.WRITE)
+	if osf4:
+		osf4.store_string(JSON.stringify(oldsv2))
+		osf4.close()
+	GameManager.reset_game()
+	var okold4 = GameManager.load_game() and GameManager.coin == 7 and GameManager.noble_quests_started.size() == 0
+	if okold4:
+		print("PASS old save noble migration")
+		passed += 1
+	else:
+		print("FAIL old save noble migration")
+		failed += 1
+
+	# Test 82: journal lists noble quests
+	GameManager.reset_game()
+	GameManager.start_noble_quest("Main: Noble quest 1")
+	var je2 = GameManager.journal_entries()
+	var found = false
+	for e in je2:
+		if str(e["name"]).begins_with("Main: Noble"):
+			found = true
+	if found:
+		print("PASS journal noble quest")
+		passed += 1
+	else:
+		print("FAIL journal noble quest")
+		failed += 1
+
+	nqg.queue_free()
 	gmt.queue_free()
 	gft.queue_free()
 
 	print("=== TESTS DONE: passed=%d failed=%d ===" % [passed, failed])
-	get_tree().quit()
+	if failed > 0:
+		get_tree().quit(1)
+	else:
+		get_tree().quit(0)
