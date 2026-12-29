@@ -31,6 +31,13 @@ quests, 3 jailers, 2 rat swarms, 2 sewer brutes, the Prison Warden and
 Pump Beast bosses, gear (chain weapon, lantern, key ring, sewer charm),
 traps, wet status, and 3 endings for the prison choice.
 
+## Undercity (v1.0)
+
+Piece 18 adds wet slow wiring, fast travel between the city door and
+sewer ladder, map markers, loot and crafting recipes, combat feel
+(hit flash, freeze, damage numbers), two new enemies (crossbow jailer,
+chain brute), difficulty scaling, and an undercity HUD.
+
 ## Open it in Godot
 
 1. Install Godot 4.8 (stable).
