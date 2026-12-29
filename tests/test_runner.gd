@@ -934,6 +934,120 @@ func _ready() -> void:
 		print("FAIL main quest e2e save/load")
 		failed += 1
 
+	# Test 65: shieldbearer guard breaks on heavy hit
+	GameManager.reset_game()
+	var sh_e = enemy_scene.instantiate()
+	sh_e.enemy_type = 7
+	add_child(sh_e)
+	sh_e.guard_active = true
+	sh_e.break_guard()
+	if not sh_e.guard_active and sh_e.guard_broken:
+		print("PASS shield guard break")
+		passed += 1
+	else:
+		print("FAIL shield guard break: active=%s broken=%s" % [sh_e.guard_active, sh_e.guard_broken])
+		failed += 1
+	sh_e.queue_free()
+
+	# Test 66: poisoner applies DoT and dodge clears it
+	GameManager.reset_game()
+	var plp = player_scene.instantiate()
+	add_child(plp)
+	plp.apply_poison(4.0, 3.0)
+	if plp.is_poisoned:
+		print("PASS poison applied")
+		passed += 1
+	else:
+		print("FAIL poison applied")
+		failed += 1
+	plp.clear_poison()
+	if not plp.is_poisoned:
+		print("PASS poison cleared")
+		passed += 1
+	else:
+		print("FAIL poison cleared")
+		failed += 1
+	plp.queue_free()
+
+	# Test 67: temple warden has two phases
+	GameManager.reset_game()
+	var tw = enemy_scene.instantiate()
+	tw.enemy_type = 9
+	add_child(tw)
+	tw.health = 140.0
+	tw.take_damage(0, null)
+	if tw.boss_phase == 2:
+		print("PASS warden phase change")
+		passed += 1
+	else:
+		print("FAIL warden phase change: ", tw.boss_phase)
+		failed += 1
+	tw.queue_free()
+
+	# Test 68: quest journal node exists in game scene
+	var gj = game_scene.instantiate()
+	add_child(gj)
+	await get_tree().process_frame
+	if gj.has_node("QuestJournal"):
+		print("PASS quest journal node")
+		passed += 1
+	else:
+		print("FAIL quest journal node")
+		failed += 1
+	gj.queue_free()
+
+	# Test 69: difficulty scaling property and setter
+	GameManager.reset_game()
+	GameManager.set_difficulty("Hard")
+	if GameManager.difficulty == "Hard" and GameManager.difficulty_multiplier(true) == 1.3:
+		print("PASS difficulty scaling")
+		passed += 1
+	else:
+		print("FAIL difficulty scaling: ", GameManager.difficulty)
+		failed += 1
+	GameManager.set_difficulty("Normal")
+
+	# Test 70: enemy health scales with difficulty
+	GameManager.set_difficulty("Hard")
+	var eh = enemy_scene.instantiate()
+	eh.enemy_type = 0
+	add_child(eh)
+	# base guard health 60 * 1.3 = 78
+	if eh.health >= 70.0:
+		print("PASS enemy difficulty health")
+		passed += 1
+	else:
+		print("FAIL enemy difficulty health: ", eh.health)
+		failed += 1
+	eh.queue_free()
+	GameManager.set_difficulty("Normal")
+
+	# Test 71: old saves still load with difficulty default
+	var oldsv = {"coin": 9, "save_version": 1}
+	var osf3 = FileAccess.open("user://save.json", FileAccess.WRITE)
+	if osf3:
+		osf3.store_string(JSON.stringify(oldsv))
+		osf3.close()
+	GameManager.reset_game()
+	var okold3 = GameManager.load_game() and GameManager.coin == 9 and GameManager.difficulty == "Normal"
+	if okold3:
+		print("PASS old save difficulty")
+		passed += 1
+	else:
+		print("FAIL old save difficulty: ", GameManager.difficulty)
+		failed += 1
+
+	# Test 72: journal entries list quests
+	GameManager.reset_game()
+	GameManager.active_quests.append("Test quest")
+	var je = GameManager.journal_entries()
+	if je.size() >= 1 and je[0].has("hint"):
+		print("PASS journal entries")
+		passed += 1
+	else:
+		print("FAIL journal entries")
+		failed += 1
+
 	gmt.queue_free()
 	gft.queue_free()
 
