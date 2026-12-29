@@ -1,12 +1,6 @@
 # A Song of Iron and Ash (Godot 4.8 vertical slice)
 
-A small, original, Game of Thrones-style political fantasy RPG.
-It is a vertical slice that proves the whole loop: open world, combat,
-sandbox systems (wanted level, coin, shop), story, dialogue, quest log,
-inventory, reputation, save/load, HUD, menus and settings.
-
-The story and world are original. There are no copyrighted names, art or
-text from Game of Thrones / HBO / GRRM.
+A small, original, Game of Thrones-style political fantasy RPG vertical slice.
 
 ## Fetch assets (optional)
 
@@ -18,8 +12,31 @@ bash scripts/download_assets.sh
 
 ## Download
 
-The last one prints 82 PASS lines and `=== TESTS DONE: passed=82 failed=0 ===`.
+Builds come from GitHub Actions and are published on the release page.
 
-## Undercity (v0.8)
+How to run:
+- Linux: download goth-rpg-linux.zip, unzip, chmod +x game.x86_64, ./game.x86_64
+- Windows: download goth-rpg-windows.zip, unzip, run game.exe
 
-Prison and sewers district with new quests, enemies, bosses, gear and traps.
+## How to play
+
+Goal: solve the main quest chain, choose a side, and claim the Iron Seat.
+Start a new game from the main menu. Move with WASD, talk to
+Lord Vane at the castle gate to begin. Use E to interact, Esc to pause.
+
+## Undercity (v0.9)
+
+Prison and sewers district below the city. It adds 4 main and 4 side
+quests, 3 jailers, 2 rat swarms, 2 sewer brutes, the Prison Warden and
+Pump Beast bosses, gear (chain weapon, lantern, key ring, sewer charm),
+traps, wet status, and 3 endings for the prison choice.
+
+## Open it in Godot
+
+1. Install Godot 4.8 (stable).
+2. Import this folder's project.godot.
+3. Press F5 to run scenes/main_menu.tscn.
+
+## Tests
+
+Headless tests: tests/test_runner.tscn and tests/test_undercity_runner.tscn.
