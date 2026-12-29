@@ -150,9 +150,15 @@ func has_key_ring() -> bool:
 	return has_gear("key_ring")
 
 func wet_gain_multiplier() -> float:
+	var m := 1.0
 	if has_gear("sewer_charm"):
-		return 0.5
-	return 1.0
+		m *= 0.5
+	match GameManager.difficulty:
+		"Story":
+			m *= 0.7
+		"Hard":
+			m *= 1.3
+	return m
 
 func apply_wet(amount: float) -> void:
 	var gain := amount * wet_gain_multiplier()
