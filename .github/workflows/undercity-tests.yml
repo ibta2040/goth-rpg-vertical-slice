@@ -1,0 +1,48 @@
+name: Undercity tests
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  undercity:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.8
+    env:
+      HOME: /root
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Install curl
+        run: apt-get update && apt-get install -y curl
+
+      - name: Fetch CC0 assets
+        run: bash scripts/download_assets.sh
+
+      - name: Import project
+        run: godot --headless --import
+
+      - name: Run undercity tests
+        shell: bash
+        run: |
+          set -o pipefail
+          timeout 200 godot --headless res://tests/test_undercity_runner.tscn 2>&1 | tee undercity_output.txt
+          rc=${PIPESTATUS[0]}
+          echo "GODOT_EXIT=$rc"
+          tail -40 undercity_output.txt
+          test "$rc" = "0"
+          grep -q "failed=0" undercity_output.txt
+
+      - name: Upload output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: undercity-test-output
+          path: undercity_output.txt
+          if-no-files-found: ignore
