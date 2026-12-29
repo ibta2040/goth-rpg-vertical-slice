@@ -2,9 +2,9 @@ extends Node
 ## Undercity traps and secrets: 6 trap types, hidden walls, locked doors.
 
 var trap_types: Array = ["spike", "poison_gas", "tripwire", "pit", "blade", "flame_jet"]
-var hidden_walls: Dictionary = {"prison": true, "sewers": true, "yard": true}
-var locked_doors: Dictionary = {"prison": true, "sewers": true, "yard": true}
-var treasure_rooms: Dictionary = {"prison": "prison_treasure", "sewers": "sewers_treasure", "yard": "yard_treasure"}
+var hidden_walls: Dictionary = {"prison": true, "sewers": true}
+var locked_doors: Dictionary = {"prison": true, "sewers": true}
+var treasure_rooms: Dictionary = {"prison": "prison_treasure", "sewers": "sewers_treasure"}
 
 func trigger_trap(trap_type: String, player_pos: Vector3) -> float:
 	if not trap_types.has(trap_type):
@@ -37,3 +37,9 @@ func unlock_door(part: String, has_key: bool) -> bool:
 		locked_doors[part] = false
 		return true
 	return false
+
+func unlock_door_with_key_ring(part: String) -> bool:
+	return unlock_door(part, UndercityState.has_key_ring())
+
+func can_open_door(part: String) -> bool:
+	return unlock_door_with_key_ring(part)
