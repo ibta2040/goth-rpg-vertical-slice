@@ -65,4 +65,4 @@ func _show(text: String) -> void:
 	_label.text = text
 	_label.modulate.a = 1.0
 	var tw = create_tween()
-	tw.tween_property(_label, "modulate:a", 0.0, 0.8
+	tw.tween_property(_label, "modulate:a", 0.0, 0.8)
