@@ -1,6 +1,6 @@
 extends CharacterBody3D
 
-enum EnemyType { GUARD, CUTTHROAT, CHAMPION, SKIRMISHER, ARMORED, RANGED, BOSS, SHIELD, POISONER, TEMPLE_WARDEN }
+enum EnemyType { GUARD, CUTTHROAT, CHAMPION, SKIRMISHER, ARMORED, RANGED, BOSS, SHIELD, POISONER, TEMPLE_WARDEN, HOUSE_GUARD, DUELIST, MANOR_BOSS }
 
 @export var enemy_type: EnemyType = EnemyType.GUARD
 @export var health: float = 50.0
@@ -30,6 +30,11 @@ var is_temple_warden: bool = false
 var guard_active: bool = false
 var guard_broken: bool = false
 var telegraph_active: bool = false
+var is_house_guard: bool = false
+var is_duelist: bool = false
+var is_manor_boss: bool = false
+var weak_to_parry: bool = false
+var drops_key: bool = false
 var telegraph_timer: float = 0.0
 var trophy_name: String = ""
 var telegraph_label: Label3D = null
@@ -58,12 +63,27 @@ func _ready() -> void:
 			health = 50.0; move_speed = 3.5; damage = 8.0
 		EnemyType.TEMPLE_WARDEN:
 			health = 300.0; move_speed = 2.0; damage = 20.0; attack_cooldown = 1.8
+		EnemyType.HOUSE_GUARD:
+			health = 90.0; move_speed = 2.6; damage = 16.0; attack_cooldown = 1.4
+		EnemyType.DUELIST:
+			health = 70.0; move_speed = 4.2; damage = 14.0; attack_cooldown = 1.0
+		EnemyType.MANOR_BOSS:
+			health = 320.0; move_speed = 2.2; damage = 24.0; attack_cooldown = 1.6
 	# shield/archer/poison flags
 	is_shield = (enemy_type == EnemyType.SHIELD)
 	keeps_distance = (enemy_type == EnemyType.RANGED)
 	is_poison = (enemy_type == EnemyType.POISONER)
 	applies_poison = is_poison
 	is_temple_warden = (enemy_type == EnemyType.TEMPLE_WARDEN)
+	is_house_guard = (enemy_type == EnemyType.HOUSE_GUARD)
+	is_duelist = (enemy_type == EnemyType.DUELIST)
+	is_manor_boss = (enemy_type == EnemyType.MANOR_BOSS)
+	weak_to_parry = is_duelist
+	drops_key = is_house_guard
+	if is_house_guard:
+		guard_active = true
+	if is_manor_boss:
+		trophy_name = "manor_trophy"
 	if is_shield:
 		guard_active = true
 	if is_temple_warden:
@@ -128,6 +148,9 @@ func _ready() -> void:
 			EnemyType.SHIELD: col = Color(0.7, 0.6, 0.3); scl = Vector3(1.1, 1.1, 1.1)
 			EnemyType.POISONER: col = Color(0.3, 0.6, 0.3); scl = Vector3(0.9, 0.9, 0.9)
 			EnemyType.TEMPLE_WARDEN: col = Color(0.5, 0.2, 0.5); scl = Vector3(1.6, 1.6, 1.6)
+			EnemyType.HOUSE_GUARD: col = Color(0.6, 0.6, 0.75); scl = Vector3(1.1, 1.1, 1.1)
+			EnemyType.DUELIST: col = Color(0.8, 0.7, 0.3); scl = Vector3(0.95, 0.95, 0.95)
+			EnemyType.MANOR_BOSS: col = Color(0.4, 0.1, 0.4); scl = Vector3(1.7, 1.7, 1.7)
 		model.scale = scl
 		_tint_model(model, col)
 
@@ -183,8 +206,15 @@ func _physics_process(delta: float) -> void:
 	if player == null:
 		move_and_slide()
 		return
+	# companion draw-attention: enemies target the companion while active
+	var target = player
+	for comp in get_tree().get_nodes_in_group("companions"):
+		if is_instance_valid(comp) and comp.get("ability_draw_attention") == true:
+			if global_position.distance_to(comp.global_position) < 15.0:
+				target = comp
+				break
 
-	var to_player = player.global_position - global_position
+	var to_player = target.global_position - global_position
 	var dist = to_player.length()
 	to_player = to_player.normalized()
 
@@ -265,7 +295,7 @@ func take_damage(amount: float, attacker: Node) -> void:
 	if is_dead:
 		return
 	# shield enemy must be flanked: frontal hits do little damage unless guard broken
-	if is_shield and attacker is Node3D:
+	if (is_shield or is_house_guard) and attacker is Node3D:
 		var to_attacker = (attacker.global_position - global_position).normalized()
 		var forward = -transform.basis.z
 		var frontal = to_attacker.dot(forward) > 0.5
@@ -285,13 +315,15 @@ func take_damage(amount: float, attacker: Node) -> void:
 				amount = 0.0
 		elif frontal:
 			amount *= 0.2
+	if weak_to_parry and attacker != null and attacker.get("last_perfect_block") == true:
+		amount *= 2.0
 	health -= amount
 	stagger_timer = 0.2
 	if not called_for_help and not is_dead and health <= 20.0 and enemy_type != EnemyType.BOSS:
 		called_for_help = true
 		_call_for_help()
-	if (enemy_type == EnemyType.BOSS or is_temple_warden) and boss_phase == 1:
-		var _thresh = 150.0 if is_temple_warden else 100.0
+	if (enemy_type == EnemyType.BOSS or is_temple_warden or is_manor_boss) and boss_phase == 1:
+		var _thresh = 150.0 if is_temple_warden else (160.0 if is_manor_boss else 100.0)
 		if health <= _thresh:
 			boss_phase = 2
 			move_speed *= 1.4
@@ -302,7 +334,7 @@ func take_damage(amount: float, attacker: Node) -> void:
 	lbl.text = str(int(amount))
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	add_child(lbl)
-	lbl.global_position = global_position + Vector3(0, 2, 0)
+	lbl.global_position = global_position + Vector3(0, 2.2, 0)
 	var tw = create_tween()
 	tw.tween_property(lbl, "global_position", lbl.global_position + Vector3(0, 1.5, 0), 0.6)
 	tw.tween_callback(lbl.queue_free)
@@ -334,6 +366,9 @@ func die() -> void:
 		EnemyType.RANGED: coin_amt = 12
 		EnemyType.BOSS: coin_amt = 100
 		EnemyType.TEMPLE_WARDEN: coin_amt = 200
+		EnemyType.HOUSE_GUARD: coin_amt = 18
+		EnemyType.DUELIST: coin_amt = 22
+		EnemyType.MANOR_BOSS: coin_amt = 250
 	GameManager.add_coin(coin_amt)
 	if enemy_type == EnemyType.BOSS:
 		GameManager.xp += 50
@@ -347,6 +382,23 @@ func die() -> void:
 		var game = get_tree().get_first_node_in_group("game")
 		# game node may not be grouped; try parent
 		if game == null and get_parent() and get_parent().has_method("_on_boss_defeated"):
+			get_parent()._on_boss_defeated()
+	if is_house_guard:
+		GameManager.inventory["manor_key"] = GameManager.inventory.get("manor_key", 0) + 1
+		GameManager.inventory["iron_ore"] = GameManager.inventory.get("iron_ore", 0) + 1
+		GameManager.add_coin(15)
+	if is_duelist:
+		GameManager.inventory["crystal"] = GameManager.inventory.get("crystal", 0) + 1
+	if is_poison:
+		GameManager.inventory["herb"] = GameManager.inventory.get("herb", 0) + 1
+	if is_manor_boss:
+		GameManager.xp += 120
+		GameManager.inventory["manor_trophy"] = GameManager.inventory.get("manor_trophy", 0) + 1
+		GameManager.inventory["manor_blade"] = GameManager.inventory.get("manor_blade", 0) + 1
+		GameManager.coin += 250
+		GameManager.weapon_bonus += 4
+		var g2 = get_tree().get_first_node_in_group("game")
+		if g2 == null and get_parent() and get_parent().has_method("_on_boss_defeated"):
 			get_parent()._on_boss_defeated()
 	# reputation effect: killing guards lowers Vane reputation
 	if enemy_type == EnemyType.GUARD or enemy_type == EnemyType.ARMORED:
