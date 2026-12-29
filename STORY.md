@@ -1,8 +1,5 @@
-# STORY
+# Story
 
-## Undercity
-The prison and sewers hold the truth about who sold the quarter.
-Choose: expose the warden, take his place, or burn the ledgers.
-
-## Undercity world
-Walk into the undercity from the city plaza.
+The undercity holds the old prison and sewers. The Warden keeps order
+with fear, while the Pump Beast guards the waterworks. The player
+chooses a path through the prison and faces one of three endings.
