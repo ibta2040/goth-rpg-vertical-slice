@@ -42,3 +42,11 @@ pause menu. Headless test suite: 8 checks, all pass.
 - New enemy types: Skirmisher (fast/weak), Armored (slow/tanky), Ranged (distance attacks).
 - Combat feel: attack wind-up, stagger on hit, dodge i-frames, enemy flees at low health, damage numbers + health bars.
 - Tests: 19 PASS 0 FAIL. Release v0.1 created; binaries not attached (no staging token) - see docs/BUILD.md.
+
+## v0.4 audio update (procedural sound)
+- Added Sound autoload (scripts/audio.gd): builds 10 sounds in code as 16-bit mono AudioStreamWAV at 22050 Hz. No binary audio files added.
+- Sounds: city_ambient and night_wind (2 s loops), footstep (0.06 s), sword_hit, sword_block, ui_click, quest_accepted, quest_completed, coin_pickup, door_open.
+- Sound has one ambience player and a 3-player one-shot pool; play(name) reuses the oldest player when all 3 are busy. set_night(bool) switches day/night ambience.
+- Hooks: footstep on player walking, sword_hit/sword_block in combat, ui_click on menu buttons, quest_accepted/quest_completed on quest changes, coin_pickup on money gain, door_open on entering buildings, set_night(true/false) on night/day.
+- Deleted 5 orphan .wav.import files under GoT_RPG/assets/audio.
+- Tests: 53 PASS 0 FAIL. Version stays v0.4.

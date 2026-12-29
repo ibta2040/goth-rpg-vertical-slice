@@ -50,3 +50,8 @@ pause menu. Headless test suite: 8 checks, all pass.
 - Save migration: old saves load and migrate to save_version 2.
 - Tests: 60 PASS 0 FAIL.
 - Audio files added in this pass (city_ambient, night_wind, sword_block, quest_accepted, door_open) are generated placeholder WAVs (Python wave, simple tones/noise); replace with CC0 packs later.
+
+## v0.4 audio update (procedural sound)
+- Added Sound autoload script (scripts/audio.gd): 10 sounds built in code as AudioStreamWAV (16-bit mono, 22050 Hz), 3-player one-shot pool, day/night ambience switch.
+- Deleted 5 orphan .wav.import files in assets/audio.
+- Tests: 53 PASS 0 FAIL. Version stays v0.4.
