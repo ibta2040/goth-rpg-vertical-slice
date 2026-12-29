@@ -1117,7 +1117,7 @@ func _ready() -> void:
 	du.take_damage(10.0, null)
 	var dmg_normal = base_hp - du.health
 	du.health = base_hp
-	var pl = player_scene.instantiate()
+	pl = player_scene.instantiate()
 	add_child(pl)
 	pl.last_perfect_block = true
 	du.take_damage(10.0, pl)
