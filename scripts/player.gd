@@ -29,6 +29,10 @@ var perfect_block_count: int = 0
 var last_perfect_block: bool = false
 var backstab_bonus: float = 1.5
 var last_backstab: bool = false
+var is_poisoned: bool = false
+var poisoned: bool = false
+var poison_timer: float = 0.0
+var poison_dps: float = 3.0
 var heavy_stamina_cost: float = 25.0
 var dodge_trail_enabled: bool = true
 var shake_timer: float = 0.0
@@ -111,6 +115,12 @@ func _physics_process(delta: float) -> void:
 	# stagger
 	if stagger_timer > 0:
 		stagger_timer -= delta
+	# poison tick
+	if is_poisoned:
+		poison_timer -= delta
+		health = max(0.0, health - poison_dps * delta)
+		if poison_timer <= 0.0:
+			clear_poison()
 	# dodge i-frames
 	if dodge_iframes > 0:
 		dodge_iframes -= delta
@@ -143,6 +153,7 @@ func _physics_process(delta: float) -> void:
 
 	# dodge
 	if Input.is_action_just_pressed("dodge") and stamina >= 20 and not is_dodging:
+		clear_poison()
 		is_dodging = true
 		dodge_timer = 0.4
 		dodge_iframes = 0.35
@@ -318,6 +329,20 @@ func die() -> void:
 
 func heal(amount: float) -> void:
 	health = min(max_health, health + amount)
+
+func apply_poison(duration: float, dps: float) -> void:
+	is_poisoned = true
+	poisoned = true
+	poison_timer = duration
+	poison_dps = dps
+
+func clear_poison() -> void:
+	is_poisoned = false
+	poisoned = false
+	poison_timer = 0.0
+
+func _is_parrying() -> bool:
+	return last_perfect_block
 
 func add_xp(amount: int) -> void:
 	GameManager.xp += amount
