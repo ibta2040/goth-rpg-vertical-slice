@@ -75,3 +75,13 @@ pause menu. Headless test suite: 8 checks, all pass.
 - Interiors are escapable (front-wall gaps plus corrected door toggle logic) and fast-travel points remain reachable.
 - GLB loaders check file size before loading; zero-byte placeholders removed and empty model references dropped from player/enemy scenes, so primitives are used silently.
 - Tests: 64 PASS 0 FAIL.
+
+## v0.7 update (piece 14: noble quarter and house war act)
+- Added noble_quarter district: 10 buildings, 4 enterable, bell tower landmark, gate link and bridge, FT_Noble fast travel, map entry.
+- Added house war act: 4 main quests and 4 side quests, new noble endings, keeping earlier endings.
+- Added House Guard and Duelist enemies; spawn in noble quarter and 2 bounties.
+- Added manor boss (Master of Coin): two phases, telegraphs, trophy and unique reward.
+- Added crafting system with 6 recipes at the smith.
+- Added companion draw-attention ability with HUD hint and cooldown.
+- Old saves migrate to v0.7 with clear message on failure; difficulty scaling applies in new district.
+- Tests: 82. Version bumped to v0.7.

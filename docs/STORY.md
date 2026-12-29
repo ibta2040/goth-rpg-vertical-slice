@@ -59,3 +59,8 @@ Deliver message to keep, Hunt skirmishers, Tavern rumor.
 
 ## Night event
 A skirmisher spawns at night in the alley.
+
+## Noble Quarter Act (v0.7)
+The house war continues in the noble quarter. Vane, Krell, and Morren each take a side.
+The player's choices decide which house holds the quarter at the end.
+New endings: noble_vane, noble_krell, noble_morren, noble_peace.
