@@ -182,8 +182,11 @@ func _make_building(parent: Node, bname: String, pos: Vector3, size: Vector3, en
 	floor_mi.position = Vector3(0, 0.1, 0)
 	b.add_child(floor_mi)
 	var h := 3.0
+	var gap := 1.8
+	var side_w := (size.x - gap) * 0.5
 	var walls := [
-		[Vector3(0, h / 2, -size.z / 2), Vector3(size.x, h, 0.3)],
+		[Vector3(-(gap * 0.5 + side_w * 0.5), h / 2, -size.z / 2), Vector3(side_w, h, 0.3)],
+		[Vector3(gap * 0.5 + side_w * 0.5, h / 2, -size.z / 2), Vector3(side_w, h, 0.3)],
 		[Vector3(0, h / 2, size.z / 2), Vector3(size.x, h, 0.3)],
 		[Vector3(-size.x / 2, h / 2, 0), Vector3(0.3, h, size.z)],
 		[Vector3(size.x / 2, h / 2, 0), Vector3(0.3, h, size.z)],
@@ -234,10 +237,12 @@ func _on_door_entered(body: Node, building: Node3D, door: Area3D, size: Vector3)
 	if body == null or not body.is_in_group("player") or not (body is Node3D):
 		return
 	var p: Node3D = body
-	if p.global_position.distance_to(building.global_position) < maxf(size.x, size.z) * 0.45:
-		p.global_position = building.global_position + Vector3(0, 0.6, 0)
-	else:
+	var local: Vector3 = building.to_local(p.global_position)
+	var inside: bool = absf(local.x) < size.x * 0.45 and absf(local.z) < size.z * 0.45
+	if inside:
 		p.global_position = door.global_position + Vector3(0, 0.6, -1.8)
+	else:
+		p.global_position = building.global_position + Vector3(0, 0.6, 0)
 	Sound.play("door_open")
 
 func _build_fast_travel(game: Node) -> void:
@@ -439,7 +444,7 @@ func _on_altar_choice(idx: int, _text: String, game: Node) -> void:
 	if not GameManager.make_temple_choice(choice):
 		return
 	var ending: String = "temple_bless" if choice == "bless" else "temple_claim"
-	var result := GameManager.trigger_temple_ending(ending)
+	var result: String = GameManager.trigger_temple_ending(ending)
 	if result == "":
 		return
 	if "ending_scene_applied" in game:
