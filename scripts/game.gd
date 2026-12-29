@@ -19,6 +19,8 @@ var debug_overlay: Label = null
 var debug_visible: bool = false
 var quest_target: Vector3 = Vector3.ZERO
 var has_quest_target: bool = false
+var quest_journal: Control = null
+var quest_journal_visible: bool = false
 
 func _ready() -> void:
 	add_to_group("game")
@@ -93,6 +95,7 @@ func _ready() -> void:
 	_spawn_new_main_quests()
 	_spawn_companion_quests()
 	_spawn_shield_archer()
+	_spawn_quest_journal()
 	call_deferred("_spawn_companion")
 	_setup_world_environment()
 	_setup_debug_overlay()
@@ -103,6 +106,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		debug_visible = not debug_visible
 		if debug_overlay:
 			debug_overlay.visible = debug_visible
+		return
+	if event is InputEventKey and event.pressed and event.keycode == KEY_J:
+		_toggle_quest_journal()
 		return
 	if event is InputEventKey and event.pressed and event.keycode == KEY_M:
 		var mp = get_node_or_null("MapPanel")
@@ -821,6 +827,15 @@ func _spawn_quest_triggers() -> void:
 			, CONNECT_ONE_SHOT)
 	)
 
+func _spawn_bounty_enemy(enemy_type: int, pos: Vector3) -> void:
+	var enemy_scene = load("res://scenes/enemy.tscn")
+	if enemy_scene == null:
+		return
+	var e = enemy_scene.instantiate()
+	e.enemy_type = enemy_type
+	add_child(e)
+	e.global_position = pos
+
 func _spawn_boss() -> void:
 	var enemy_scene = load("res://scenes/enemy.tscn")
 	var boss = enemy_scene.instantiate()
@@ -901,7 +916,7 @@ func _spawn_bounty_board() -> void:
 	area.body_entered.connect(func(b):
 		if b.is_in_group("player"):
 			var db = get_node("DialogueBox")
-			var choices = ["Hunt cutthroat", "Guard caravan", "Deliver letter", "Leave"]
+			var choices = ["Hunt cutthroat", "Guard caravan", "Deliver letter", "Hunt shieldbearer", "Stop poisoner", "Leave"]
 			db.show_dialogue("Bounty board: pick a job.", choices)
 			db.choice_made.connect(func(idx, _t):
 				match idx:
@@ -915,6 +930,14 @@ func _spawn_bounty_board() -> void:
 						if not GameManager.active_quests.has("Bounty: Deliver letter"):
 							GameManager.active_quests.append("Bounty: Deliver letter")
 					3:
+						if not GameManager.active_quests.has("Bounty: Hunt shieldbearer"):
+							GameManager.active_quests.append("Bounty: Hunt shieldbearer")
+							_spawn_bounty_enemy(7, Vector3(0, 0, 5))
+					4:
+						if not GameManager.active_quests.has("Bounty: Stop poisoner"):
+							GameManager.active_quests.append("Bounty: Stop poisoner")
+							_spawn_bounty_enemy(8, Vector3(4, 0, 5))
+					5:
 						pass
 			, CONNECT_ONE_SHOT)
 	)
@@ -1391,6 +1414,48 @@ func _setup_lamps() -> void:
 	dock_lamp.omni_range = 12.0
 	add_child(dock_lamp)
 	dock_lamp.global_position = Vector3(15, 3, 15)
+
+func _spawn_quest_journal() -> void:
+	var jl = Control.new()
+	jl.name = "QuestJournal"
+	jl.visible = false
+	jl.position = Vector2(20, 20)
+	add_child(jl)
+	var bg = ColorRect.new()
+	bg.color = Color(0, 0, 0, 0.6)
+	bg.size = Vector2(320, 400)
+	jl.add_child(bg)
+	var lbl = Label.new()
+	lbl.name = "QuestJournalLabel"
+	lbl.text = "Quest Journal"
+	lbl.position = Vector2(8, 8)
+	lbl.size = Vector2(304, 384)
+	jl.add_child(lbl)
+	quest_journal = jl
+
+func _toggle_quest_journal() -> void:
+	if quest_journal == null:
+		return
+	quest_journal_visible = not quest_journal_visible
+	quest_journal.visible = quest_journal_visible
+	if quest_journal_visible:
+		_refresh_quest_journal()
+
+func _refresh_quest_journal() -> void:
+	if quest_journal == null:
+		return
+	var lbl = quest_journal.get_node_or_null("QuestJournalLabel")
+	if lbl == null:
+		return
+	var txt = "QUEST JOURNAL\n\nACTIVE:\n"
+	for e in GameManager.journal_entries():
+		if e["state"] == "active":
+			txt += "- " + str(e["name"]) + "\n  Hint: " + str(e["hint"]) + "\n"
+	txt += "\nFINISHED:\n"
+	for e in GameManager.journal_entries():
+		if e["state"] == "finished":
+			txt += "- " + str(e["name"]) + "\n"
+	lbl.text = txt
 
 func _setup_debug_overlay() -> void:
 	debug_overlay = Label.new()
