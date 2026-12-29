@@ -18,33 +18,31 @@ const UNDERCITY_QUESTS: Dictionary = {
 func start_quest(quest_name: String) -> bool:
 	if not UNDERCITY_QUESTS.has(quest_name):
 		return false
-	if not GameManager.can_start_quest(quest_name):
+	if not GameManager.start_quest(quest_name):
 		return false
-	GameManager.active_quests.append(quest_name)
-	if not GameManager.undercity_quests_started.has(quest_name):
-		GameManager.undercity_quests_started.append(quest_name)
+	if not UndercityState.undercity_quests_started.has(quest_name):
+		UndercityState.undercity_quests_started.append(quest_name)
 	var q: Dictionary = UNDERCITY_QUESTS[quest_name]
 	if q.get("unlocks_ability", false):
 		GameManager.companion_ability_unlocked = true
-	Sound.play("quest_accepted")
+	UndercityState.save_state()
 	return true
 
 func finish_quest(quest_name: String) -> bool:
 	if not UNDERCITY_QUESTS.has(quest_name):
 		return false
-	if not GameManager.active_quests.has(quest_name):
+	if not GameManager.finish_quest(quest_name):
 		return false
+	if not UndercityState.undercity_quests_finished.has(quest_name):
+		UndercityState.undercity_quests_finished.append(quest_name)
 	var q: Dictionary = UNDERCITY_QUESTS[quest_name]
-	GameManager.active_quests.erase(quest_name)
-	if not GameManager.completed_quests.has(quest_name):
-		GameManager.completed_quests.append(quest_name)
-	if not GameManager.undercity_quests_finished.has(quest_name):
-		GameManager.undercity_quests_finished.append(quest_name)
 	if q.get("unlocks_ability", false):
 		GameManager.companion_ability_unlocked = true
 	if not GameManager.fast_travel_unlocked.has("Undercity"):
 		GameManager.fast_travel_unlocked.append("Undercity")
-	Sound.play("quest_completed")
+		if not UndercityState.fast_travel_unlocked.has("Undercity"):
+			UndercityState.fast_travel_unlocked.append("Undercity")
+	UndercityState.save_state()
 	return true
 
 func get_quest_line(quest_name: String, line_kind: String) -> String:
@@ -52,6 +50,11 @@ func get_quest_line(quest_name: String, line_kind: String) -> String:
 		return ""
 	var q: Dictionary = UNDERCITY_QUESTS[quest_name]
 	return str(q.get(line_kind, ""))
+
+func journal_hint(quest_name: String) -> String:
+	if not UNDERCITY_QUESTS.has(quest_name):
+		return ""
+	return str(UNDERCITY_QUESTS[quest_name].get("objective", "Finish this quest."))
 
 func main_done() -> bool:
 	for q in UNDERCITY_MAIN_QUESTS:
@@ -61,7 +64,8 @@ func main_done() -> bool:
 
 func make_choice(choice: String) -> bool:
 	if choice == "expose" or choice == "take_place" or choice == "burn":
-		GameManager.undercity_decision = choice
+		UndercityState.undercity_decision = choice
+		UndercityState.save_state()
 		return true
 	return false
 
@@ -71,11 +75,11 @@ func can_choose_ending(ending: String) -> bool:
 	if not main_done():
 		return false
 	if ending == "expose_warden":
-		return GameManager.undercity_decision == "expose"
+		return UndercityState.undercity_decision == "expose"
 	if ending == "take_warden_place":
-		return GameManager.undercity_decision == "take_place"
+		return UndercityState.undercity_decision == "take_place"
 	if ending == "burn_ledgers":
-		return GameManager.undercity_decision == "burn"
+		return UndercityState.undercity_decision == "burn"
 	return false
 
 func trigger_ending(ending: String) -> String:
@@ -84,5 +88,6 @@ func trigger_ending(ending: String) -> String:
 	GameManager.ending_choice = ending
 	GameManager.ending_scene = ending
 	GameManager.main_quest_step = 30
+	UndercityState.save_state()
 	GameManager.save_game()
 	return ending
