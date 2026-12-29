@@ -1,4 +1,4 @@
-extends Node
+extends Node3D
 ## Prison Warden boss: two phases, telegraphed heavy, trophy + reward.
 
 var boss_type: int = 20
