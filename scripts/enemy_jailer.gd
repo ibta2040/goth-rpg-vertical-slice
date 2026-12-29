@@ -78,7 +78,7 @@ func _do_patrol(delta: float) -> void:
 	if patrol_points.is_empty():
 		return
 	var target: Vector3 = patrol_points[patrol_index]
-	var dir := target - global_position
+	var dir: Vector3 = target - global_position
 	dir.y = 0.0
 	if dir.length() > 0.5:
 		global_position += dir.normalized() * speed * delta
@@ -88,7 +88,7 @@ func _do_patrol(delta: float) -> void:
 func _do_chase(delta: float) -> void:
 	if not is_instance_valid(player) or not (player is Node3D):
 		return
-	var dir := player.global_position - global_position
+	var dir: Vector3 = player.global_position - global_position
 	dir.y = 0.0
 	if dir.length() > 0.1:
 		global_position += dir.normalized() * speed * delta
@@ -116,7 +116,7 @@ func try_pull(player_pos: Vector3, enemy_pos: Vector3) -> Vector3:
 	var dist := enemy_pos.distance_to(player_pos)
 	if dist <= pull_range:
 		_pull_timer = pull_cooldown
-		var dir := (enemy_pos - player_pos).normalized()
+		var dir: Vector3 = (enemy_pos - player_pos).normalized()
 		return player_pos + dir * min(3.0, dist)
 	return player_pos
 
