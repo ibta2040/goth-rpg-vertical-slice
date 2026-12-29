@@ -22,6 +22,7 @@ GameManager="*res://scripts/game_manager.gd"
 Sound="*res://scripts/audio.gd"
 MarketTemple="*res://scripts/market_temple.gd"
 NobleQuarter="*res://scripts/noble_quarter.gd"
+Undercity="*res://scripts/undercity.gd"
 
 [display]
 
