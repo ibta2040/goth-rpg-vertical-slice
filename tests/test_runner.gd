@@ -838,6 +838,102 @@ func _ready() -> void:
 	else:
 		print("FAIL market temple old saves: old=%s rt=%s" % [old_load_ok, temple_rt])
 		failed += 1
+
+	# Test 59: old save (v1) migrates with safe defaults
+	GameManager.reset_game()
+	var old_save2 = {"coin": 7, "save_version": 1}
+	var osf2 = FileAccess.open("user://save.json", FileAccess.WRITE)
+	if osf2:
+		osf2.store_string(JSON.stringify(old_save2))
+		osf2.close()
+	GameManager.reset_game()
+	var mig_ok = GameManager.load_game() and GameManager.coin == 7
+	mig_ok = mig_ok and GameManager.fast_travel_unlocked.has("Market Temple")
+	mig_ok = mig_ok and GameManager.master_volume == 0.8
+	mig_ok = mig_ok and GameManager.temple_decision == ""
+	if mig_ok:
+		print("PASS save migration v1")
+		passed += 1
+	else:
+		print("FAIL save migration v1")
+		failed += 1
+
+	# Test 60: corrupt save starts new game with message
+	var csf = FileAccess.open("user://save.json", FileAccess.WRITE)
+	if csf:
+		csf.store_string("{not json")
+		csf.close()
+	GameManager.reset_game()
+	var corrupt_ok = not GameManager.load_game()
+	corrupt_ok = corrupt_ok and GameManager.last_load_message != ""
+	corrupt_ok = corrupt_ok and GameManager.coin == 50
+	if corrupt_ok:
+		print("PASS corrupt save fallback")
+		passed += 1
+	else:
+		print("FAIL corrupt save fallback: msg=%s" % GameManager.last_load_message)
+		failed += 1
+
+	# Test 61: no quest starts twice
+	GameManager.reset_game()
+	var qn61 = "Main: Temple quest 1"
+	var start_once = GameManager.start_temple_quest(qn61)
+	var start_twice = not GameManager.start_temple_quest(qn61)
+	if start_once and start_twice:
+		print("PASS quest no double start")
+		passed += 1
+	else:
+		print("FAIL quest no double start")
+		failed += 1
+
+	# Test 62: item-required quest cannot finish without item
+	GameManager.reset_game()
+	var iq = "Side: Temple side 1"
+	GameManager.start_temple_quest(iq)
+	GameManager.inventory["parcel"] = 0
+	var finish_no_item = not GameManager.finish_temple_quest(iq)
+	if finish_no_item:
+		print("PASS item quest guard")
+		passed += 1
+	else:
+		print("FAIL item quest guard")
+		failed += 1
+
+	# Test 63: market building interior door toggles
+	GameManager.reset_game()
+	var gesc = game_scene.instantiate()
+	add_child(gesc)
+	await get_tree().process_frame
+	MarketTemple.ensure_for_game(gesc)
+	var bld = gesc.get_node("MarketTemple/Temple")
+	var door = bld.get_node("Door")
+	var pl63 = gesc.get_node("Player")
+	door.body_entered.emit(pl63)
+	var entered = pl63.global_position.distance_to(bld.global_position) < 2.0
+	door.body_entered.emit(pl63)
+	var exited = pl63.global_position.distance_to(bld.global_position) > 4.0
+	if entered and exited:
+		print("PASS interior escape")
+		passed += 1
+	else:
+		print("FAIL interior escape: entered=%s exited=%s" % [entered, exited])
+		failed += 1
+	gesc.queue_free()
+
+	# Test 64: main quest end-to-end with save and load
+	GameManager.reset_game()
+	GameManager.start_temple_quest("Main: Temple quest 1")
+	GameManager.finish_temple_quest("Main: Temple quest 1")
+	GameManager.save_game()
+	GameManager.reset_game()
+	var e2e_ok = GameManager.load_game() and GameManager.completed_quests.has("Main: Temple quest 1")
+	if e2e_ok:
+		print("PASS main quest e2e save/load")
+		passed += 1
+	else:
+		print("FAIL main quest e2e save/load")
+		failed += 1
+
 	gmt.queue_free()
 	gft.queue_free()
 
