@@ -27,6 +27,7 @@ UndercityQuests="*res://scripts/undercity_quests.gd"
 UndercityState="*res://scripts/undercity_state.gd"
 UndercityTraps="*res://scripts/undercity_traps.gd"
 UndercityWorld="*res://scripts/undercity_world.gd"
+UndercityWetEffect="*res://scripts/undercity_wet_effect.gd"
 
 [display]
 
