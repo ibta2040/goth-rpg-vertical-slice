@@ -721,5 +721,125 @@ func _ready() -> void:
 		print("FAIL sound night ambience: ", night_ok, day_ok)
 		failed += 1
 
+	# Test 54: market temple district exists with buildings and connections
+	GameManager.reset_game()
+	var gmt = game_scene.instantiate()
+	add_child(gmt)
+	await get_tree().process_frame
+	MarketTemple.ensure_for_game(gmt)
+	var district_ok = false
+	var district = gmt.get_node_or_null("MarketTemple")
+	var bcount = 0
+	var enter_count = 0
+	var interior_count = 0
+	if district != null:
+		district_ok = true
+		for ch in district.get_children():
+			if ch.is_in_group("market_buildings"):
+				bcount += 1
+				if ch.get_meta("enterable", false):
+					enter_count += 1
+					if ch.has_node("Interior"):
+						interior_count += 1
+	var conn_ok = gmt.has_node("MarketGate") and gmt.has_node("MarketBridge")
+	var conn_groups = gmt.get_node("MarketGate").is_in_group("market_connections") and gmt.get_node("MarketBridge").is_in_group("market_connections")
+	var ft_ok = gmt.has_node("FT_Temple")
+	var map_ok = gmt.has_node("MapPanel/MarketTempleMapEntry")
+	if district_ok and bcount == 9 and enter_count >= 4 and interior_count >= 4 and conn_ok and conn_groups and ft_ok and map_ok:
+		print("PASS market temple district")
+		passed += 1
+	else:
+		print("FAIL market temple district: b=%d enter=%d int=%d conn=%s ft=%s map=%s" % [bcount, enter_count, interior_count, conn_ok, ft_ok, map_ok])
+		failed += 1
+	# Test 55: reaching the temple unlocks fast travel and adds it to the map
+	GameManager.reset_game()
+	var gft = game_scene.instantiate()
+	add_child(gft)
+	await get_tree().process_frame
+	MarketTemple.ensure_for_game(gft)
+	var ft_area = gft.get_node_or_null("FT_Temple")
+	var pl = gft.get_node_or_null("Player")
+	var ft_unlock_ok = false
+	if ft_area != null and pl != null:
+		ft_area.body_entered.emit(pl)
+		ft_unlock_ok = GameManager.fast_travel_unlocked.has("Market Temple") and GameManager.temple_building_visited
+	var map_lbl = gft.get_node_or_null("MapPanel/MarketTempleMapEntry")
+	if ft_unlock_ok and map_lbl != null and str(map_lbl.text).contains("unlocked"):
+		print("PASS market temple fast travel")
+		passed += 1
+	else:
+		print("FAIL market temple fast travel")
+		failed += 1
+	# Test 56: 3 new main quests and 4 new side quests, all start and finish
+	GameManager.reset_game()
+	var temple_chars = "Sadif Rahman,Tisha Chowdhury,Rafiq,Karim,Monir,Babul,Nabila,Shirin,Nazma,Alam,Rumana,Nafis,Rifat,Hamid,Salma,Salam sir,Sarim sir,Jalal,Nupur,Farhana,Nadia,Rafi,Momena,Shamim,the conductor,the warden,the cook,Arif,Tanvir,Nafisa,the librarian,the carpenter,the caretaker,the lab attendant,the class clerk,the night guard"
+	var quests_ok = GameManager.MARKET_TEMPLE_MAIN_QUESTS.size() == 3 and GameManager.MARKET_TEMPLE_SIDE_QUESTS.size() == 4
+	var data_dump = ""
+	for qn in GameManager.MARKET_TEMPLE_QUESTS.keys():
+		var qd = GameManager.MARKET_TEMPLE_QUESTS[qn]
+		if str(qd.get("start_line", "")) == "" or str(qd.get("objective", "")) == "" or str(qd.get("finish_line", "")) == "":
+			quests_ok = false
+		data_dump += JSON.stringify(GameManager.MARKET_TEMPLE_QUESTS[qn])
+	for cname in temple_chars.split(","):
+		if not data_dump.contains(cname):
+			quests_ok = false
+	for qn in GameManager.MARKET_TEMPLE_QUESTS.keys():
+		if not GameManager.start_temple_quest(qn):
+			quests_ok = false
+		if not GameManager.finish_temple_quest(qn):
+			quests_ok = false
+		if not GameManager.completed_quests.has(qn):
+			quests_ok = false
+	if quests_ok:
+		print("PASS market temple quests")
+		passed += 1
+	else:
+		print("FAIL market temple quests")
+		failed += 1
+	# Test 57: both new endings reachable and old endings still resolve
+	GameManager.reset_game()
+	var old_ok = GameManager.resolve_ending("vane") == "vane" and GameManager.resolve_ending("krell") == "krell" and GameManager.resolve_ending("morren") == "morren" and GameManager.resolve_ending("kael") == "kael"
+	# Blessing path: all 3 main quests, then choose blessing
+	for qn in GameManager.MARKET_TEMPLE_MAIN_QUESTS:
+		GameManager.start_temple_quest(qn)
+		GameManager.finish_temple_quest(qn)
+	var bless_ok = GameManager.make_temple_choice("bless") and GameManager.trigger_temple_ending("temple_bless") == "temple_bless" and GameManager.ending_choice == "temple_bless"
+	# Claim path: Main temple quest 3, then claim the treasury
+	GameManager.reset_game()
+	GameManager.start_temple_quest("Main: Temple quest 3")
+	GameManager.finish_temple_quest("Main: Temple quest 3")
+	var claim_ok = not GameManager.can_choose_temple_ending("temple_claim")
+	claim_ok = claim_ok and GameManager.make_temple_choice("claim") and GameManager.trigger_temple_ending("temple_claim") == "temple_claim" and GameManager.ending_choice == "temple_claim"
+	if old_ok and bless_ok and claim_ok:
+		print("PASS market temple endings")
+		passed += 1
+	else:
+		print("FAIL market temple endings: old=%s bless=%s claim=%s" % [old_ok, bless_ok, claim_ok])
+		failed += 1
+	# Test 58: old saves still load and temple state round-trips
+	var old_save = {"coin": 33, "main_quest_step": 3, "active_quests": ["Q1"], "save_version": 1}
+	var osf = FileAccess.open("user://save.json", FileAccess.WRITE)
+	if osf:
+		osf.store_string(JSON.stringify(old_save))
+		osf.close()
+	GameManager.reset_game()
+	var old_load_ok = GameManager.load_game() and GameManager.coin == 33 and GameManager.main_quest_step == 3 and GameManager.temple_decision == ""
+	GameManager.reset_game()
+	GameManager.start_temple_quest("Main: Temple quest 3")
+	GameManager.finish_temple_quest("Main: Temple quest 3")
+	GameManager.make_temple_choice("claim")
+	GameManager.temple_building_visited = true
+	GameManager.save_game()
+	GameManager.reset_game()
+	var temple_rt = GameManager.load_game() and GameManager.temple_decision == "claim" and GameManager.completed_quests.has("Main: Temple quest 3") and GameManager.temple_building_visited
+	if old_load_ok and temple_rt:
+		print("PASS market temple old saves")
+		passed += 1
+	else:
+		print("FAIL market temple old saves: old=%s rt=%s" % [old_load_ok, temple_rt])
+		failed += 1
+	gmt.queue_free()
+	gft.queue_free()
+
 	print("=== TESTS DONE: passed=%d failed=%d ===" % [passed, failed])
 	get_tree().quit()
