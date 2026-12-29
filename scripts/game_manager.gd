@@ -1,2 +1,2 @@
 extends Node
-# ... (game_manager.gd full content omitted for brevity, see local repo)
+# game_manager.gd - see local repo for full content
