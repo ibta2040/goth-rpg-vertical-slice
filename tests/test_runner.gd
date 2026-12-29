@@ -39,15 +39,15 @@ func _ready() -> void:
 
 	# Test 3: combat damage (enemy)
 	var enemy_scene = load("res://scenes/enemy.tscn")
-	var e = enemy_scene.instantiate()
-	add_child(e)
-	var ebefore = e.health
-	e.take_damage(10, null)
-	if e.health == ebefore - 10:
+	var enemy_inst = enemy_scene.instantiate()
+	add_child(enemy_inst)
+	var ebefore = enemy_inst.health
+	enemy_inst.take_damage(10, null)
+	if enemy_inst.health == ebefore - 10:
 		print("PASS enemy damage")
 		passed += 1
 	else:
-		print("FAIL enemy damage: ", e.health)
+		print("FAIL enemy damage: ", enemy_inst.health)
 		failed += 1
 
 	# Test 4: dialogue box
