@@ -110,6 +110,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and event.keycode == KEY_J:
 		_toggle_quest_journal()
 		return
+	if event is InputEventKey and event.pressed and event.keycode == KEY_C:
+		_activate_companion_ability()
+		return
 	if event is InputEventKey and event.pressed and event.keycode == KEY_M:
 		var mp = get_node_or_null("MapPanel")
 		if mp:
@@ -916,7 +919,7 @@ func _spawn_bounty_board() -> void:
 	area.body_entered.connect(func(b):
 		if b.is_in_group("player"):
 			var db = get_node("DialogueBox")
-			var choices = ["Hunt cutthroat", "Guard caravan", "Deliver letter", "Hunt shieldbearer", "Stop poisoner", "Leave"]
+			var choices = ["Hunt cutthroat", "Guard caravan", "Deliver letter", "Hunt shieldbearer", "Stop poisoner", "Hunt house guard", "Duel the duelist", "Leave"]
 			db.show_dialogue("Bounty board: pick a job.", choices)
 			db.choice_made.connect(func(idx, _t):
 				match idx:
@@ -938,6 +941,14 @@ func _spawn_bounty_board() -> void:
 							GameManager.active_quests.append("Bounty: Stop poisoner")
 							_spawn_bounty_enemy(8, Vector3(4, 0, 5))
 					5:
+						if not GameManager.active_quests.has("Bounty: Hunt house guard"):
+							GameManager.active_quests.append("Bounty: Hunt house guard")
+							_spawn_bounty_enemy(10, Vector3(2, 0, 5))
+					6:
+						if not GameManager.active_quests.has("Bounty: Duel the duelist"):
+							GameManager.active_quests.append("Bounty: Duel the duelist")
+							_spawn_bounty_enemy(11, Vector3(6, 0, 5))
+					7:
 						pass
 			, CONNECT_ONE_SHOT)
 	)
@@ -1103,7 +1114,7 @@ func _spawn_smith() -> void:
 
 func _open_smith() -> void:
 	var db = get_node("DialogueBox")
-	var choices = ["Buy iron sword +5 damage (80 coin)", "Buy steel armor +5 defence (100 coin)", "Leave"]
+	var choices = ["Buy iron sword +5 damage (80 coin)", "Buy steel armor +5 defence (100 coin)", "Craft: iron sword (2 iron_ore)", "Craft: steel blade (4 iron_ore + 1 crystal)", "Craft: kite shield (3 iron_ore + 2 wood)", "Craft: healing potion (2 herb)", "Craft: stamina potion (1 herb + 1 crystal)", "Craft: lucky charm (2 crystal + 1 gold_dust)", "Leave"]
 	db.show_dialogue("Smith: Steel and iron for a price.", choices)
 	db.choice_made.connect(func(idx, _t):
 		match idx:
@@ -1124,6 +1135,36 @@ func _open_smith() -> void:
 				else:
 					_show_msg("Not enough coin.")
 			2:
+				if GameManager.craft_item("iron_sword"):
+					_show_msg("Crafted iron sword.")
+				else:
+					_show_msg("Not enough materials.")
+			3:
+				if GameManager.craft_item("steel_blade"):
+					_show_msg("Crafted steel blade.")
+				else:
+					_show_msg("Not enough materials.")
+			4:
+				if GameManager.craft_item("kite_shield"):
+					_show_msg("Crafted kite shield.")
+				else:
+					_show_msg("Not enough materials.")
+			5:
+				if GameManager.craft_item("healing_potion"):
+					_show_msg("Crafted healing potion.")
+				else:
+					_show_msg("Not enough materials.")
+			6:
+				if GameManager.craft_item("stamina_potion"):
+					_show_msg("Crafted stamina potion.")
+				else:
+					_show_msg("Not enough materials.")
+			7:
+				if GameManager.craft_item("lucky_charm"):
+					_show_msg("Crafted lucky charm.")
+				else:
+					_show_msg("Not enough materials.")
+			8:
 				pass
 		GameManager.save_game()
 	, CONNECT_ONE_SHOT)
@@ -1469,6 +1510,7 @@ func _setup_debug_overlay() -> void:
 		hud.add_child(debug_overlay)
 	else:
 		add_child(debug_overlay)
+
 	# ensure debug overlay is a Control-compatible? Label is Control, ok
 
 func _unhandled_input_debug(event: InputEvent) -> void:
@@ -1479,3 +1521,11 @@ func _unhandled_input_debug(event: InputEvent) -> void:
 
 func can_spawn_enemy() -> bool:
 	return get_tree().get_nodes_in_group("enemies").size() < max_enemies
+
+func _activate_companion_ability() -> void:
+	for c in get_tree().get_nodes_in_group("companions"):
+		if is_instance_valid(c) and c.has_method("trigger_ability"):
+			c.trigger_ability()
+			var db = get_node_or_null("DialogueBox")
+			if db and db.has_method("show_dialogue"):
+				db.show_dialogue("Companion draws enemy attention.")
