@@ -1,0 +1,31 @@
+name: Restore game manager
+
+on:
+  push:
+    paths:
+      - '.github/workflows/gm-restore.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restore game_manager.gd from v0.7
+        run: |
+          set -e
+          git config user.name ibta2040
+          git config user.email ibta2040@gmail.com
+          git show v0.7:scripts/game_manager.gd > scripts/game_manager.gd
+          wc -c scripts/game_manager.gd
+          test "$(wc -c < scripts/game_manager.gd)" -gt 20000
+          if git diff --quiet; then echo "nothing to restore"; exit 0; fi
+          git add scripts/game_manager.gd
+          git commit -m "restore game_manager.gd from v0.7"
+          git push
