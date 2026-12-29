@@ -45,7 +45,8 @@ var wanted_timer: float = 0.0
 var main_quest_step: int = 0
 var ending_choice: String = ""
 var save_version: int = 2
-var game_version: String = "v0.5"
+var game_version: String = "v0.6"
+var difficulty: String = "Normal"
 var last_load_message: String = ""
 var companion_name: String = "Lyra"
 var companion_quest_step: int = 0
@@ -160,6 +161,7 @@ func load_settings() -> void:
 		music_volume = cfg.get_value("audio", "music", 0.8)
 		sfx_volume = cfg.get_value("audio", "sfx", 0.8)
 		mouse_sensitivity = cfg.get_value("input", "sensitivity", 1.0)
+		difficulty = cfg.get_value("game", "difficulty", "Normal")
 	set_volume(master_volume)
 	set_music_volume(music_volume)
 	set_sfx_volume(sfx_volume)
@@ -170,6 +172,7 @@ func save_settings() -> void:
 	cfg.set_value("audio", "music", music_volume)
 	cfg.set_value("audio", "sfx", sfx_volume)
 	cfg.set_value("input", "sensitivity", mouse_sensitivity)
+	cfg.set_value("game", "difficulty", difficulty)
 	cfg.save(SETTINGS_PATH)
 
 func add_coin(amount: int) -> void:
@@ -193,6 +196,44 @@ func decay_wanted(delta: float) -> void:
 		if wanted_timer <= 0.0:
 			wanted_level = max(0, wanted_level - 1)
 			wanted_timer = 30.0 if wanted_level > 0 else 0.0
+
+func set_difficulty(d: String) -> bool:
+	if d == "Story" or d == "Normal" or d == "Hard":
+		difficulty = d
+		return true
+	return false
+
+func difficulty_multiplier(damage: bool) -> float:
+	if difficulty == "Story":
+		return 0.7
+	if difficulty == "Hard":
+		return 1.3
+	return 1.0
+
+func quest_hint(quest_name: String) -> String:
+	if MARKET_TEMPLE_QUESTS.has(quest_name):
+		return str(MARKET_TEMPLE_QUESTS[quest_name].get("objective", "Finish this quest."))
+	if quest_name.begins_with("Bounty:"):
+		return "Hunt the target and claim the reward."
+	if quest_name.begins_with("Timed:"):
+		return "Reach the keep before time runs out."
+	if quest_name.begins_with("Side:"):
+		return "Follow the quest marker to the next step."
+	if quest_name.begins_with("Main:"):
+		return "Follow the main road to the next step."
+	if quest_name == "":
+		return ""
+	return "Talk to the quest giver to continue."
+
+func journal_entries() -> Array:
+	var entries: Array = []
+	for q in active_quests:
+		entries.append({"name": str(q), "state": "active", "hint": quest_hint(str(q))})
+	for q in completed_quests:
+		entries.append({"name": str(q), "state": "finished", "hint": quest_hint(str(q))})
+	for q in failed_quests:
+		entries.append({"name": str(q), "state": "failed", "hint": quest_hint(str(q))})
+	return entries
 
 func can_start_quest(quest_name: String) -> bool:
 	if quest_name == "":
@@ -333,6 +374,7 @@ func save_game() -> void:
 		"music_volume": music_volume,
 		"sfx_volume": sfx_volume,
 		"mouse_sensitivity": mouse_sensitivity,
+		"difficulty": difficulty,
 		"game_version": game_version,
 		"save_version": save_version
 	}
@@ -385,8 +427,10 @@ func _migrate_old_save(d: Dictionary) -> void:
 		sfx_volume = 0.8
 	if not d.has("mouse_sensitivity"):
 		mouse_sensitivity = 1.0
+	if not d.has("difficulty"):
+		difficulty = "Normal"
 	save_version = 2
-	game_version = "v0.5"
+	game_version = "v0.6"
 
 func load_game() -> bool:
 	last_load_message = ""
@@ -408,7 +452,7 @@ func load_game() -> bool:
 	var old_version: int = 1
 	if d.has("save_version"):
 		old_version = int(d["save_version"])
-	var known = ["player_name", "health", "max_health", "stamina", "max_stamina", "level", "xp", "coin", "inventory", "active_quests", "completed_quests", "failed_quests", "fast_travel_unlocked", "reputation", "wanted_level", "main_quest_step", "ending_choice", "weapon_bonus", "armor_bonus", "weapon_level", "armor_level", "timed_quest_active", "timed_quest_timer", "temple_quests_started", "temple_quests_finished", "temple_decision", "temple_building_visited", "master_volume", "music_volume", "sfx_volume", "mouse_sensitivity"]
+	var known = ["player_name", "health", "max_health", "stamina", "max_stamina", "level", "xp", "coin", "inventory", "active_quests", "completed_quests", "failed_quests", "fast_travel_unlocked", "reputation", "wanted_level", "main_quest_step", "ending_choice", "weapon_bonus", "armor_bonus", "weapon_level", "armor_level", "timed_quest_active", "timed_quest_timer", "temple_quests_started", "temple_quests_finished", "temple_decision", "temple_building_visited", "master_volume", "music_volume", "sfx_volume", "mouse_sensitivity", "difficulty"]
 	for k in known:
 		if d.has(k):
 			set(k, d[k])
@@ -417,7 +461,7 @@ func load_game() -> bool:
 		print("Old save loaded; migrated to v0.5 (save_version 2).")
 	else:
 		save_version = 2
-		game_version = "v0.5"
+		game_version = "v0.6"
 	_apply_saved_audio()
 	return true
 
@@ -450,6 +494,7 @@ func save_slot(slot: int) -> void:
 		"music_volume": music_volume,
 		"sfx_volume": sfx_volume,
 		"mouse_sensitivity": mouse_sensitivity,
+		"difficulty": difficulty,
 		"game_version": game_version,
 		"save_version": save_version
 	}
@@ -482,7 +527,7 @@ func load_slot(slot: int) -> bool:
 	var old_version: int = 1
 	if d.has("save_version"):
 		old_version = int(d["save_version"])
-	var known = ["player_name", "health", "max_health", "stamina", "max_stamina", "level", "xp", "coin", "inventory", "active_quests", "completed_quests", "failed_quests", "main_quest_step", "ending_choice", "companion_quest_step", "ending_scene", "temple_quests_started", "temple_quests_finished", "temple_decision", "temple_building_visited", "fast_travel_unlocked", "master_volume", "music_volume", "sfx_volume", "mouse_sensitivity"]
+	var known = ["player_name", "health", "max_health", "stamina", "max_stamina", "level", "xp", "coin", "inventory", "active_quests", "completed_quests", "failed_quests", "main_quest_step", "ending_choice", "companion_quest_step", "ending_scene", "temple_quests_started", "temple_quests_finished", "temple_decision", "temple_building_visited", "fast_travel_unlocked", "master_volume", "music_volume", "sfx_volume", "mouse_sensitivity", "difficulty"]
 	for k in known:
 		if d.has(k):
 			set(k, d[k])
@@ -490,7 +535,7 @@ func load_slot(slot: int) -> bool:
 		_migrate_old_save(d)
 	else:
 		save_version = 2
-		game_version = "v0.5"
+		game_version = "v0.6"
 	_apply_saved_audio()
 	return true
 
