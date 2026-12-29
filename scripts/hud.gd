@@ -9,6 +9,13 @@ func _ready() -> void:
 	var players = get_tree().get_nodes_in_group("player")
 	if players.size() > 0:
 		player = players[0]
+	# companion ability hint label
+	if not has_node("CompanionHint"):
+		var ch = Label.new()
+		ch.name = "CompanionHint"
+		ch.position = Vector2(10, 120)
+		ch.text = ""
+		add_child(ch)
 
 func _process(_delta: float) -> void:
 	# quest arrow points at current objective
@@ -32,6 +39,20 @@ func _process(_delta: float) -> void:
 		tw.tween_property($CoinLabel, "modulate", Color(1.0, 0.9, 0.2), 0.1)
 		tw.tween_property($CoinLabel, "modulate", Color(1.0, 1.0, 1.0), 0.4)
 	$WantedLabel.text = "Wanted: %d" % GameManager.wanted_level
+	var chl = get_node_or_null("CompanionHint")
+	if chl:
+		if GameManager.companion_ability_unlocked:
+			var cd = 0.0
+			var comps = get_tree().get_nodes_in_group("companions")
+			if comps.size() > 0:
+				cd = comps[0].get("ability_cooldown")
+			if cd > 0.0:
+				chl.text = "C: Lyra attention (cd %.0fs)" % cd
+			else:
+				chl.text = "C: Lyra draw attention"
+			chl.visible = true
+		else:
+			chl.visible = false
 	if GameManager.active_quests.size() > 0:
 		$QuestLabel.text = "Quest: %s" % str(GameManager.active_quests[0])
 	else:

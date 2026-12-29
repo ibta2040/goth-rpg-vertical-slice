@@ -12,9 +12,15 @@ var is_dead: bool = false
 var is_companion: bool = true
 var companion_name: String = "Lyra"
 var quest_step: int = 0
+var ability_unlocked: bool = false
+var ability_cooldown: float = 0.0
+var ability_active: float = 0.0
+var ability_draw_attention: bool = false
 
 func _ready() -> void:
 	add_to_group("companions")
+	if GameManager.companion_ability_unlocked:
+		ability_unlocked = true
 
 func _physics_process(delta: float) -> void:
 	if is_dead:
@@ -45,6 +51,24 @@ func _physics_process(delta: float) -> void:
 						attack_timer = 1.0
 						break
 	move_and_slide()
+
+func trigger_ability() -> bool:
+	if not ability_unlocked:
+		return false
+	if ability_cooldown > 0.0:
+		return false
+	ability_active = 4.0
+	ability_cooldown = 12.0
+	ability_draw_attention = true
+	return true
+
+func _process(delta: float) -> void:
+	if ability_cooldown > 0.0:
+		ability_cooldown -= delta
+	if ability_active > 0.0:
+		ability_active -= delta
+		if ability_active <= 0.0:
+			ability_draw_attention = false
 
 func take_damage(amount: float, attacker: Node) -> void:
 	if is_dead:
