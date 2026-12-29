@@ -16,7 +16,7 @@ func _process(_delta: float) -> void:
 				"sprint": p.sprint_speed,
 			})
 		var base: Dictionary = get_meta(key)
-		var in_sewers := p.global_position.y < -30.0
+		var in_sewers: bool = p.global_position.y < -30.0
 		var mult := 1.0
 		if in_sewers:
 			mult = UndercityState.speed_multiplier()
