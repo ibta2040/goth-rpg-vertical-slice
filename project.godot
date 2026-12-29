@@ -29,6 +29,9 @@ UndercityTraps="*res://scripts/undercity_traps.gd"
 UndercityWorld="*res://scripts/undercity_world.gd"
 UndercityWetEffect="*res://scripts/undercity_wet_effect.gd"
 UndercityFastTravel="*res://scripts/undercity_fast_travel.gd"
+UndercityLoot="*res://scripts/undercity_loot.gd"
+UndercityCombatFeel="*res://scripts/undercity_combat_feel.gd"
+UndercityMap="*res://scripts/undercity_map.gd"
 
 [display]
 
