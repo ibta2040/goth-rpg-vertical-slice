@@ -59,6 +59,14 @@ pause menu. Headless test suite: 8 checks, all pass.
 - Deleted leftover binary GoT_RPG/assets/audio/sword_block.wav.
 - Tests: 58 PASS 0 FAIL. Version stays v0.4.
 
+## v0.6 update (piece 13: richer combat and quest flow)
+- Added Shieldbearer (guard breaks on heavy/parry) and Poisoner (DoT cleared by dodge) enemy types.
+- Added Temple Warden boss: two phases, telegraphed attacks, trophy drop and unique reward.
+- Added quest journal (key J) listing active/finished quests with next-step hints.
+- Added difficulty option (Story/Normal/Hard) scaling enemy damage and health; saved with profile.
+- Spawned new enemies in market_temple district and two bounties.
+- Tests: 72 PASS 0 FAIL. Version bumped to v0.6.
+
 ## v0.5 update (piece 12c: save migration, soft-lock fixes, art fallback)
 - Bumped save_version to 2 and game_version to v0.5.
 - Old saves (save_version 1 or missing) load with safe defaults for district, quest list, endings, and audio settings; migration runs once.
