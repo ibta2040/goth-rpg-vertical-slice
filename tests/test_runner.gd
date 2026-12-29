@@ -204,8 +204,8 @@ func _ready() -> void:
 	add_child(g3)
 	await get_tree().process_frame
 	var sb_count = 0
-	for child in g3.get_children():
-		if child is StaticBody3D:
+	for child3 in g3.get_children():
+		if child3 is StaticBody3D:
 			sb_count += 1
 	if sb_count >= 10:
 		print("PASS second district interiors")
@@ -390,8 +390,8 @@ func _ready() -> void:
 	add_child(g6)
 	await get_tree().process_frame
 	var has_slum = false
-	for child in g6.get_children():
-		if child is MeshInstance3D:
+	for child6 in g6.get_children():
+		if child6 is MeshInstance3D:
 			has_slum = true
 			break
 	if has_slum:
@@ -685,7 +685,7 @@ func _ready() -> void:
 	# Test 52: one-shot pool never exceeds 3 players and reuses the oldest
 	Sound.stop_all_one_shots()
 	var pool_ok = Sound.one_shot_players.size() == 3
-	for i in range(6):
+	for i2 in range(6):
 		Sound.play("ui_click")
 	if Sound.one_shot_players.size() > 3:
 		pool_ok = false
@@ -783,12 +783,12 @@ func _ready() -> void:
 	for cname in temple_chars.split(","):
 		if not data_dump.contains(cname):
 			quests_ok = false
-	for qn in GameManager.MARKET_TEMPLE_QUESTS.keys():
-		if not GameManager.start_temple_quest(qn):
+	for qn2 in GameManager.MARKET_TEMPLE_QUESTS.keys():
+		if not GameManager.start_temple_quest(qn2):
 			quests_ok = false
-		if not GameManager.finish_temple_quest(qn):
+		if not GameManager.finish_temple_quest(qn2):
 			quests_ok = false
-		if not GameManager.completed_quests.has(qn):
+		if not GameManager.completed_quests.has(qn2):
 			quests_ok = false
 	if quests_ok:
 		print("PASS market temple quests")
@@ -800,9 +800,9 @@ func _ready() -> void:
 	GameManager.reset_game()
 	var old_ok = GameManager.resolve_ending("vane") == "vane" and GameManager.resolve_ending("krell") == "krell" and GameManager.resolve_ending("morren") == "morren" and GameManager.resolve_ending("kael") == "kael"
 	# Blessing path: all 3 main quests, then choose blessing
-	for qn in GameManager.MARKET_TEMPLE_MAIN_QUESTS:
-		GameManager.start_temple_quest(qn)
-		GameManager.finish_temple_quest(qn)
+	for qn3 in GameManager.MARKET_TEMPLE_MAIN_QUESTS:
+		GameManager.start_temple_quest(qn3)
+		GameManager.finish_temple_quest(qn3)
 	var bless_ok = GameManager.make_temple_choice("bless") and GameManager.trigger_temple_ending("temple_bless") == "temple_bless" and GameManager.ending_choice == "temple_bless"
 	# Claim path: Main temple quest 3, then claim the treasury
 	GameManager.reset_game()
@@ -1198,8 +1198,8 @@ func _ready() -> void:
 	GameManager.start_noble_quest("Main: Noble quest 1")
 	var je2 = GameManager.journal_entries()
 	var found = false
-	for e in je2:
-		if str(e["name"]).begins_with("Main: Noble"):
+	for jentry in je2:
+		if str(jentry["name"]).begins_with("Main: Noble"):
 			found = true
 	if found:
 		print("PASS journal noble quest")
