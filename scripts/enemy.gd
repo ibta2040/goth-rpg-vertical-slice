@@ -1,6 +1,6 @@
 extends CharacterBody3D
 
-enum EnemyType { GUARD, CUTTHROAT, CHAMPION, SKIRMISHER, ARMORED, RANGED, BOSS, SHIELD }
+enum EnemyType { GUARD, CUTTHROAT, CHAMPION, SKIRMISHER, ARMORED, RANGED, BOSS, SHIELD, POISONER, TEMPLE_WARDEN }
 
 @export var enemy_type: EnemyType = EnemyType.GUARD
 @export var health: float = 50.0
@@ -24,6 +24,15 @@ var pending_damage: bool = false
 var boss_phase: int = 1
 var is_shield: bool = false
 var keeps_distance: bool = false
+var is_poison: bool = false
+var applies_poison: bool = false
+var is_temple_warden: bool = false
+var guard_active: bool = false
+var guard_broken: bool = false
+var telegraph_active: bool = false
+var telegraph_timer: float = 0.0
+var trophy_name: String = ""
+var telegraph_label: Label3D = null
 var _anim_player: AnimationPlayer = null
 
 func _ready() -> void:
@@ -45,9 +54,30 @@ func _ready() -> void:
 			health = 200.0; move_speed = 2.0; damage = 25.0
 		EnemyType.SHIELD:
 			health = 120.0; move_speed = 2.0; damage = 15.0
-	# shield/archer flags
+		EnemyType.POISONER:
+			health = 50.0; move_speed = 3.5; damage = 8.0
+		EnemyType.TEMPLE_WARDEN:
+			health = 300.0; move_speed = 2.0; damage = 20.0; attack_cooldown = 1.8
+	# shield/archer/poison flags
 	is_shield = (enemy_type == EnemyType.SHIELD)
 	keeps_distance = (enemy_type == EnemyType.RANGED)
+	is_poison = (enemy_type == EnemyType.POISONER)
+	applies_poison = is_poison
+	is_temple_warden = (enemy_type == EnemyType.TEMPLE_WARDEN)
+	if is_shield:
+		guard_active = true
+	if is_temple_warden:
+		trophy_name = "warden_trophy"
+	# difficulty scaling (enemy damage and health only)
+	var _dmult := 1.0
+	var _hmult := 1.0
+	match GameManager.difficulty:
+		"Story":
+			_dmult = 0.7; _hmult = 0.7
+		"Hard":
+			_dmult = 1.3; _hmult = 1.3
+	damage *= _dmult
+	health *= _hmult
 	# patrol guard spoken line
 	if is_patrol_guard:
 		var garea = Area3D.new()
@@ -96,6 +126,8 @@ func _ready() -> void:
 			EnemyType.RANGED: col = Color(0.4, 0.4, 0.7); scl = Vector3.ONE
 			EnemyType.BOSS: col = Color(0.2, 0.2, 0.2); scl = Vector3(1.5, 1.5, 1.5)
 			EnemyType.SHIELD: col = Color(0.7, 0.6, 0.3); scl = Vector3(1.1, 1.1, 1.1)
+			EnemyType.POISONER: col = Color(0.3, 0.6, 0.3); scl = Vector3(0.9, 0.9, 0.9)
+			EnemyType.TEMPLE_WARDEN: col = Color(0.5, 0.2, 0.5); scl = Vector3(1.6, 1.6, 1.6)
 		model.scale = scl
 		_tint_model(model, col)
 
@@ -111,6 +143,15 @@ func _process(_delta: float) -> void:
 	if health_label:
 		health_label.text = "HP %d" % int(health)
 		health_label.global_position = global_position + Vector3(0, 2.2, 0)
+	if is_temple_warden:
+		if telegraph_label == null:
+			telegraph_label = Label3D.new()
+			telegraph_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			telegraph_label.font_size = 48
+			telegraph_label.modulate = Color(1.0, 0.2, 0.2)
+			add_child(telegraph_label)
+		telegraph_label.text = "!" if telegraph_active else ""
+		telegraph_label.global_position = global_position + Vector3(0, 3.0, 0)
 
 func _physics_process(delta: float) -> void:
 	if is_dead:
@@ -132,6 +173,7 @@ func _physics_process(delta: float) -> void:
 		if windup_timer <= 0 and pending_damage:
 			_deal_damage()
 			pending_damage = false
+			telegraph_active = false
 
 	# find player
 	if player == null:
@@ -196,9 +238,11 @@ func _physics_process(delta: float) -> void:
 				velocity.x = 0
 				velocity.z = 0
 				if attack_timer <= 0 and windup_timer <= 0:
-					windup_timer = 0.4
+					windup_timer = 0.8 if is_temple_warden else 0.4
 					attack_timer = attack_cooldown
 					pending_damage = true
+					if is_temple_warden:
+						telegraph_active = true
 	else:
 		velocity.x = 0
 		velocity.z = 0
@@ -214,25 +258,45 @@ func _deal_damage() -> void:
 		else:
 			if global_position.distance_to(player.global_position) <= attack_range + 0.5:
 				player.take_damage(damage, self)
+				if applies_poison and player.has_method("apply_poison"):
+					player.apply_poison(4.0, 3.0)
 
 func take_damage(amount: float, attacker: Node) -> void:
 	if is_dead:
 		return
-	# shield enemy must be flanked: frontal hits do little damage
+	# shield enemy must be flanked: frontal hits do little damage unless guard broken
 	if is_shield and attacker is Node3D:
 		var to_attacker = (attacker.global_position - global_position).normalized()
 		var forward = -transform.basis.z
-		if to_attacker.dot(forward) > 0.5:
+		var frontal = to_attacker.dot(forward) > 0.5
+		if frontal and guard_active:
+			# heavy attack or parry breaks the guard
+			var heavy = amount >= 25.0
+			var parry = false
+			if attacker.has_method("_is_parrying"):
+				parry = attacker._is_parrying()
+			if attacker.get("last_perfect_block") == true:
+				parry = true
+			if heavy or parry:
+				guard_active = false
+				guard_broken = true
+				stagger_timer = 0.6
+			else:
+				amount = 0.0
+		elif frontal:
 			amount *= 0.2
 	health -= amount
 	stagger_timer = 0.2
 	if not called_for_help and not is_dead and health <= 20.0 and enemy_type != EnemyType.BOSS:
 		called_for_help = true
 		_call_for_help()
-	if enemy_type == EnemyType.BOSS and boss_phase == 1 and health <= 100.0:
-		boss_phase = 2
-		move_speed *= 1.5
-		damage *= 1.5
+	if (enemy_type == EnemyType.BOSS or is_temple_warden) and boss_phase == 1:
+		var _thresh = 150.0 if is_temple_warden else 100.0
+		if health <= _thresh:
+			boss_phase = 2
+			move_speed *= 1.4
+			damage *= 1.4
+			telegraph_active = false
 	# damage number
 	var lbl = Label3D.new()
 	lbl.text = str(int(amount))
@@ -269,10 +333,17 @@ func die() -> void:
 		EnemyType.ARMORED: coin_amt = 25
 		EnemyType.RANGED: coin_amt = 12
 		EnemyType.BOSS: coin_amt = 100
+		EnemyType.TEMPLE_WARDEN: coin_amt = 200
 	GameManager.add_coin(coin_amt)
 	if enemy_type == EnemyType.BOSS:
 		GameManager.xp += 50
 		GameManager.inventory["boss_trophy"] = GameManager.inventory.get("boss_trophy", 0) + 1
+	if is_temple_warden:
+		GameManager.xp += 100
+		GameManager.inventory["warden_trophy"] = GameManager.inventory.get("warden_trophy", 0) + 1
+		GameManager.inventory["warden_blade"] = GameManager.inventory.get("warden_blade", 0) + 1
+		GameManager.coin += 200
+		GameManager.weapon_bonus += 3
 		var game = get_tree().get_first_node_in_group("game")
 		# game node may not be grouped; try parent
 		if game == null and get_parent() and get_parent().has_method("_on_boss_defeated"):
@@ -301,6 +372,14 @@ func _tint_model(node: Node, color: Color) -> void:
 		mi.material_override = mat
 	for c in node.get_children():
 		_tint_model(c, color)
+
+func break_guard() -> void:
+	guard_active = false
+	guard_broken = true
+	stagger_timer = 0.6
+
+func is_guard_broken() -> bool:
+	return guard_broken
 
 func _update_anim() -> void:
 	if _anim_player == null:
