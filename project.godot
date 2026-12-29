@@ -32,6 +32,7 @@ UndercityFastTravel="*res://scripts/undercity_fast_travel.gd"
 UndercityLoot="*res://scripts/undercity_loot.gd"
 UndercityCombatFeel="*res://scripts/undercity_combat_feel.gd"
 UndercityMap="*res://scripts/undercity_map.gd"
+UndercityHUD="*res://scripts/undercity_hud.gd"
 
 [display]
 
