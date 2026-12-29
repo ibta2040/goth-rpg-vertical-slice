@@ -24,6 +24,7 @@ MarketTemple="*res://scripts/market_temple.gd"
 NobleQuarter="*res://scripts/noble_quarter.gd"
 Undercity="*res://scripts/undercity.gd"
 UndercityQuests="*res://scripts/undercity_quests.gd"
+UndercityState="*res://scripts/undercity_state.gd"
 
 [display]
 
