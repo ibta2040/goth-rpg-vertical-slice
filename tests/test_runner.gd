@@ -496,7 +496,7 @@ func _ready() -> void:
 	add_child(player_front)
 	player_front.global_position = shield_e.global_position + Vector3(0, 0, -2)
 	var before_sh = shield_e.health
-	shield_e.take_damage(50.0, player_front)
+	shield_e.take_damage(10.0, player_front)
 	var frontal_damage = before_sh - shield_e.health
 	# from behind
 	var player_back = player_scene.instantiate()
