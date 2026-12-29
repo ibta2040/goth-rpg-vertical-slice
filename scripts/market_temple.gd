@@ -47,6 +47,7 @@ func _attach_to_game(game: Node) -> void:
 	_build_fast_travel(game)
 	_build_quest_triggers(game)
 	_build_ending_altar(game)
+	_spawn_market_enemies(game)
 	_add_map_entry(game)
 
 func _expand_player_bounds() -> void:
@@ -333,6 +334,26 @@ func _update_map_entry(game: Node) -> void:
 			lbl.text = "Market Temple: fast travel unlocked"
 		else:
 			lbl.text = "Market Temple: not reached"
+
+func _spawn_market_enemies(game: Node) -> void:
+	var enemy_scene = load("res://scenes/enemy.tscn")
+	if enemy_scene == null:
+		return
+	# Shieldbearer guarding the market gate
+	var sh = enemy_scene.instantiate()
+	sh.enemy_type = 7 # SHIELD
+	game.add_child(sh)
+	sh.global_position = Vector3(-18, 0, 58)
+	# Poisoner in the alley
+	var po = enemy_scene.instantiate()
+	po.enemy_type = 8 # POISONER
+	game.add_child(po)
+	po.global_position = Vector3(18, 0, 58)
+	# Temple Warden boss near the altar
+	var w = enemy_scene.instantiate()
+	w.enemy_type = 9 # TEMPLE_WARDEN
+	game.add_child(w)
+	w.global_position = Vector3(0, 0, 65)
 
 func _say(game: Node, text: String) -> void:
 	var db = game.get_node_or_null("DialogueBox")
