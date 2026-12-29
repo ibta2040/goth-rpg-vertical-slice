@@ -44,8 +44,9 @@ var wanted_timer: float = 0.0
 # Main quest progress
 var main_quest_step: int = 0
 var ending_choice: String = ""
-var save_version: int = 1
-var game_version: String = "v0.3"
+var save_version: int = 2
+var game_version: String = "v0.5"
+var last_load_message: String = ""
 var companion_name: String = "Lyra"
 var companion_quest_step: int = 0
 var ending_scene: String = ""
@@ -92,6 +93,7 @@ const MARKET_TEMPLE_QUESTS: Dictionary = {
 		"objective": "Deliver the parcel to the carpenter at the workshop.",
 		"finish_line": "The carpenter: A new wheel is ready. Rumana, Nafis, Rifat and Hamid can collect the cart at noon.",
 		"characters": ["Rumana", "Nafis", "Rifat", "Hamid", "the carpenter"],
+		"requires_item": "parcel",
 	},
 	"Side: Temple side 2": {
 		"type": "side",
@@ -110,6 +112,7 @@ const MARKET_TEMPLE_QUESTS: Dictionary = {
 		"objective": "Bring the attendance roll to the class clerk at the library.",
 		"finish_line": "The class clerk: The roll is complete. Tell Arif, Momena, Shamim and the lab attendant that the class can start.",
 		"characters": ["the lab attendant", "the class clerk", "Arif", "Momena", "Shamim"],
+		"requires_item": "attendance_roll",
 	},
 	"Side: Temple side 4": {
 		"type": "side",
@@ -191,14 +194,41 @@ func decay_wanted(delta: float) -> void:
 			wanted_level = max(0, wanted_level - 1)
 			wanted_timer = 30.0 if wanted_level > 0 else 0.0
 
+func can_start_quest(quest_name: String) -> bool:
+	if quest_name == "":
+		return false
+	if active_quests.has(quest_name) or completed_quests.has(quest_name) or failed_quests.has(quest_name):
+		return false
+	return true
+
+func start_quest(quest_name: String) -> bool:
+	if not can_start_quest(quest_name):
+		return false
+	active_quests.append(quest_name)
+	Sound.play("quest_accepted")
+	return true
+
+func finish_quest(quest_name: String) -> bool:
+	if not active_quests.has(quest_name):
+		return false
+	active_quests.erase(quest_name)
+	if not completed_quests.has(quest_name):
+		completed_quests.append(quest_name)
+	Sound.play("quest_completed")
+	return true
+
 func start_temple_quest(quest_name: String) -> bool:
 	if not MARKET_TEMPLE_QUESTS.has(quest_name):
 		return false
-	if active_quests.has(quest_name) or completed_quests.has(quest_name):
+	if not can_start_quest(quest_name):
 		return false
 	active_quests.append(quest_name)
 	if not temple_quests_started.has(quest_name):
 		temple_quests_started.append(quest_name)
+	var q: Dictionary = MARKET_TEMPLE_QUESTS[quest_name]
+	var req: String = str(q.get("requires_item", ""))
+	if req != "":
+		inventory[req] = int(inventory.get(req, 0)) + 1
 	Sound.play("quest_accepted")
 	return true
 
@@ -207,6 +237,12 @@ func finish_temple_quest(quest_name: String) -> bool:
 		return false
 	if not active_quests.has(quest_name):
 		return false
+	var q: Dictionary = MARKET_TEMPLE_QUESTS[quest_name]
+	var req: String = str(q.get("requires_item", ""))
+	if req != "" and int(inventory.get(req, 0)) < 1:
+		return false
+	if req != "":
+		inventory[req] = int(inventory.get(req, 0)) - 1
 	active_quests.erase(quest_name)
 	if not completed_quests.has(quest_name):
 		completed_quests.append(quest_name)
@@ -293,6 +329,11 @@ func save_game() -> void:
 		"temple_quests_finished": temple_quests_finished,
 		"temple_decision": temple_decision,
 		"temple_building_visited": temple_building_visited,
+		"master_volume": master_volume,
+		"music_volume": music_volume,
+		"sfx_volume": sfx_volume,
+		"mouse_sensitivity": mouse_sensitivity,
+		"game_version": game_version,
 		"save_version": save_version
 	}
 	var f = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -300,35 +341,84 @@ func save_game() -> void:
 		f.store_string(JSON.stringify(data))
 		f.close()
 
+func _bad_save() -> bool:
+	last_load_message = "Save file could not be read. A new game was started."
+	print(last_load_message)
+	reset_game()
+	return false
+
+func _apply_saved_audio() -> void:
+	set_volume(clampf(master_volume, 0.0, 1.0))
+	set_music_volume(clampf(music_volume, 0.0, 1.0))
+	set_sfx_volume(clampf(sfx_volume, 0.0, 1.0))
+
+func _migrate_old_save(d: Dictionary) -> void:
+	if not d.has("fast_travel_unlocked"):
+		fast_travel_unlocked = ["Castle Gate", "Docks", "Market Temple"]
+	else:
+		for place in ["Castle Gate", "Docks", "Market Temple"]:
+			if not fast_travel_unlocked.has(place):
+				fast_travel_unlocked.append(place)
+	if not d.has("temple_building_visited"):
+		temple_building_visited = true
+	if not d.has("active_quests"):
+		active_quests = []
+	if not d.has("completed_quests"):
+		completed_quests = []
+	if not d.has("failed_quests"):
+		failed_quests = []
+	if not d.has("temple_quests_started"):
+		temple_quests_started = []
+	if not d.has("temple_quests_finished"):
+		temple_quests_finished = []
+	if not d.has("ending_choice"):
+		ending_choice = ""
+	if not d.has("ending_scene"):
+		ending_scene = ""
+	if not d.has("temple_decision"):
+		temple_decision = ""
+	if not d.has("master_volume"):
+		master_volume = 0.8
+	if not d.has("music_volume"):
+		music_volume = 0.8
+	if not d.has("sfx_volume"):
+		sfx_volume = 0.8
+	if not d.has("mouse_sensitivity"):
+		mouse_sensitivity = 1.0
+	save_version = 2
+	game_version = "v0.5"
+
 func load_game() -> bool:
+	last_load_message = ""
 	if not FileAccess.file_exists(SAVE_PATH):
 		return false
 	var f = FileAccess.open(SAVE_PATH, FileAccess.READ)
 	if not f:
-		return false
+		return _bad_save()
 	var txt = f.get_as_text()
 	f.close()
 	var json = JSON.new()
 	var err = json.parse(txt)
 	if err != OK:
-		print("Save file invalid; resetting.")
-		reset_game()
-		return false
+		return _bad_save()
 	var d = json.data
 	if typeof(d) != TYPE_DICTIONARY:
-		print("Save file invalid; resetting.")
-		reset_game()
-		return false
-	# known keys only, with type tolerance
-	var known = ["player_name", "health", "max_health", "stamina", "max_stamina", "level", "xp", "coin", "inventory", "active_quests", "completed_quests", "failed_quests", "fast_travel_unlocked", "reputation", "wanted_level", "main_quest_step", "ending_choice", "weapon_bonus", "armor_bonus", "weapon_level", "armor_level", "timed_quest_active", "timed_quest_timer", "temple_quests_started", "temple_quests_finished", "temple_decision", "temple_building_visited"]
+		return _bad_save()
+	reset_game()
+	var old_version: int = 1
+	if d.has("save_version"):
+		old_version = int(d["save_version"])
+	var known = ["player_name", "health", "max_health", "stamina", "max_stamina", "level", "xp", "coin", "inventory", "active_quests", "completed_quests", "failed_quests", "fast_travel_unlocked", "reputation", "wanted_level", "main_quest_step", "ending_choice", "weapon_bonus", "armor_bonus", "weapon_level", "armor_level", "timed_quest_active", "timed_quest_timer", "temple_quests_started", "temple_quests_finished", "temple_decision", "temple_building_visited", "master_volume", "music_volume", "sfx_volume", "mouse_sensitivity"]
 	for k in known:
 		if d.has(k):
 			set(k, d[k])
-	# version migration: old saves without save_version are accepted
-	if d.has("save_version"):
-		save_version = int(d["save_version"])
+	if old_version < 2:
+		_migrate_old_save(d)
+		print("Old save loaded; migrated to v0.5 (save_version 2).")
 	else:
-		print("Old save loaded; migrated.")
+		save_version = 2
+		game_version = "v0.5"
+	_apply_saved_audio()
 	return true
 
 func save_slot(slot: int) -> void:
@@ -356,6 +446,11 @@ func save_slot(slot: int) -> void:
 		"temple_quests_finished": temple_quests_finished,
 		"temple_decision": temple_decision,
 		"temple_building_visited": temple_building_visited,
+		"master_volume": master_volume,
+		"music_volume": music_volume,
+		"sfx_volume": sfx_volume,
+		"mouse_sensitivity": mouse_sensitivity,
+		"game_version": game_version,
 		"save_version": save_version
 	}
 	var f = FileAccess.open(path, FileAccess.WRITE)
@@ -366,6 +461,7 @@ func save_slot(slot: int) -> void:
 		save_slots[slot - 1] = true
 
 func load_slot(slot: int) -> bool:
+	last_load_message = ""
 	if slot < 1 or slot > 3:
 		return false
 	var path = "user://save_slot_%d.json" % slot
@@ -373,21 +469,29 @@ func load_slot(slot: int) -> bool:
 		return false
 	var f = FileAccess.open(path, FileAccess.READ)
 	if not f:
-		return false
+		return _bad_save()
 	var txt = f.get_as_text()
 	f.close()
 	var json = JSON.new()
 	if json.parse(txt) != OK:
-		return false
+		return _bad_save()
 	var d = json.data
 	if typeof(d) != TYPE_DICTIONARY:
-		return false
-	var known = ["player_name", "health", "max_health", "stamina", "max_stamina", "level", "xp", "coin", "inventory", "active_quests", "completed_quests", "failed_quests", "main_quest_step", "ending_choice", "companion_quest_step", "ending_scene", "temple_quests_started", "temple_quests_finished", "temple_decision", "temple_building_visited"]
+		return _bad_save()
+	reset_game()
+	var old_version: int = 1
+	if d.has("save_version"):
+		old_version = int(d["save_version"])
+	var known = ["player_name", "health", "max_health", "stamina", "max_stamina", "level", "xp", "coin", "inventory", "active_quests", "completed_quests", "failed_quests", "main_quest_step", "ending_choice", "companion_quest_step", "ending_scene", "temple_quests_started", "temple_quests_finished", "temple_decision", "temple_building_visited", "fast_travel_unlocked", "master_volume", "music_volume", "sfx_volume", "mouse_sensitivity"]
 	for k in known:
 		if d.has(k):
 			set(k, d[k])
-	if d.has("save_version"):
-		save_version = int(d["save_version"])
+	if old_version < 2:
+		_migrate_old_save(d)
+	else:
+		save_version = 2
+		game_version = "v0.5"
+	_apply_saved_audio()
 	return true
 
 func slot_exists(slot: int) -> bool:
@@ -426,3 +530,4 @@ func reset_game() -> void:
 	temple_quests_finished = []
 	temple_decision = ""
 	temple_building_visited = false
+	save_version = 2
