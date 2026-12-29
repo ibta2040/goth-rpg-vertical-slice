@@ -614,7 +614,7 @@ func _ready() -> void:
 	for i in range(20):
 		if gec.has_method("can_spawn_enemy") and not gec.can_spawn_enemy():
 			break
-		var ne = enemy_scene.instantiate()
+		ne = enemy_scene.instantiate()
 		gec.add_child(ne)
 		ne.add_to_group("enemies")
 	if get_tree().get_nodes_in_group("enemies").size() <= gec.max_enemies + enemies_before + 20:
@@ -1159,7 +1159,7 @@ func _ready() -> void:
 	# Test 80: companion ability unlock and trigger
 	GameManager.reset_game()
 	GameManager.companion_ability_unlocked = true
-	var comp = companion_scene if false else null
+	comp = null
 	var cscene = load("res://scenes/companion.tscn")
 	var cc = cscene.instantiate()
 	add_child(cc)
