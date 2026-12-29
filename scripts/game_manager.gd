@@ -51,6 +51,81 @@ var companion_quest_step: int = 0
 var ending_scene: String = ""
 var save_slots: Array = [false, false, false]
 
+# Market Temple quarter state
+const MARKET_TEMPLE_MAIN_QUESTS: Array = ["Main: Temple quest 1", "Main: Temple quest 2", "Main: Temple quest 3"]
+const MARKET_TEMPLE_SIDE_QUESTS: Array = ["Side: Temple side 1", "Side: Temple side 2", "Side: Temple side 3", "Side: Temple side 4"]
+const MARKET_TEMPLE_ENDINGS: Array = ["temple_bless", "temple_claim"]
+const OLD_ENDINGS: Array = ["vane", "krell", "morren", "kael"]
+const MARKET_TEMPLE_QUESTS: Dictionary = {
+	"Main: Temple quest 1": {
+		"type": "main",
+		"giver": "Sadif Rahman",
+		"finisher": "the warden",
+		"start_line": "Sadif Rahman: The temple relic is gone. Tisha Chowdhury saw it last near the shrine, and Jalal and Nupur guard the gate. Ask the warden where the relic went.",
+		"objective": "Find the warden at the temple and ask about the missing relic.",
+		"finish_line": "The warden: The relic is safe in the vault. Tisha Chowdhury and Jalal can rest easy now.",
+		"characters": ["Sadif Rahman", "Tisha Chowdhury", "the warden", "Jalal", "Nupur"],
+	},
+	"Main: Temple quest 2": {
+		"type": "main",
+		"giver": "Rafiq",
+		"finisher": "the cook",
+		"start_line": "Rafiq: Karim and Monir saw a stranger at the market. Babul and the cook heard him ask about the offering box. Farhana, Nadia and Rafi are watching the stalls.",
+		"objective": "Question the cook at the market hall about the stranger.",
+		"finish_line": "The cook: The stranger paid with temple coin. Karim, Monir, Babul, Farhana, Nadia and Rafi all saw him leave for the temple.",
+		"characters": ["Rafiq", "Karim", "Monir", "Babul", "the cook", "Farhana", "Nadia", "Rafi"],
+	},
+	"Main: Temple quest 3": {
+		"type": "main",
+		"giver": "Nabila",
+		"finisher": "the librarian",
+		"start_line": "Nabila: Shirin and Nazma say the vault seal is broken. Alam and Sarim sir wait by the library. Speak to the librarian and Salam sir.",
+		"objective": "Enter the temple vault with the librarian.",
+		"finish_line": "The librarian: The vault is open and the seal is whole. Tell Nabila, Shirin, Nazma, Alam, Sarim sir and Salam sir the relic is safe.",
+		"characters": ["Nabila", "Shirin", "Nazma", "Alam", "Sarim sir", "the librarian", "Salam sir"],
+	},
+	"Side: Temple side 1": {
+		"type": "side",
+		"giver": "Rumana",
+		"finisher": "the carpenter",
+		"start_line": "Rumana: Nafis and Rifat broke a cart wheel near the carpenter. Hamid says the carpenter can fix it if you bring this parcel.",
+		"objective": "Deliver the parcel to the carpenter at the workshop.",
+		"finish_line": "The carpenter: A new wheel is ready. Rumana, Nafis, Rifat and Hamid can collect the cart at noon.",
+		"characters": ["Rumana", "Nafis", "Rifat", "Hamid", "the carpenter"],
+	},
+	"Side: Temple side 2": {
+		"type": "side",
+		"giver": "Salma",
+		"finisher": "the caretaker",
+		"start_line": "Salma: The shrine steps are dirty. Salam sir asked Tanvir and Nafisa to help, and the caretaker has the brooms. Please help the caretaker.",
+		"objective": "Help the caretaker clean the shrine steps.",
+		"finish_line": "The caretaker: The steps are clean. Salma, Salam sir, Tanvir and Nafisa will be pleased.",
+		"characters": ["Salma", "Salam sir", "Tanvir", "Nafisa", "the caretaker"],
+	},
+	"Side: Temple side 3": {
+		"type": "side",
+		"giver": "the lab attendant",
+		"finisher": "the class clerk",
+		"start_line": "The lab attendant: Arif and Momena lost the attendance roll, and Shamim needs it for the class. Bring it to the class clerk.",
+		"objective": "Bring the attendance roll to the class clerk at the library.",
+		"finish_line": "The class clerk: The roll is complete. Tell Arif, Momena, Shamim and the lab attendant that the class can start.",
+		"characters": ["the lab attendant", "the class clerk", "Arif", "Momena", "Shamim"],
+	},
+	"Side: Temple side 4": {
+		"type": "side",
+		"giver": "the night guard",
+		"finisher": "the conductor",
+		"start_line": "The night guard: The market lane is dark. Walk with the conductor and check the lamps. The warden asked me to keep the gate safe.",
+		"objective": "Walk the market lane with the conductor.",
+		"finish_line": "The conductor: The lane is safe and the lamps burn. The night guard and the warden can rest.",
+		"characters": ["the night guard", "the conductor", "the warden"],
+	},
+}
+var temple_quests_started: Array = []
+var temple_quests_finished: Array = []
+var temple_decision: String = ""
+var temple_building_visited: bool = false
+
 # Settings file path
 const SETTINGS_PATH := "user://settings.cfg"
 const SAVE_PATH := "user://save.json"
@@ -116,6 +191,79 @@ func decay_wanted(delta: float) -> void:
 			wanted_level = max(0, wanted_level - 1)
 			wanted_timer = 30.0 if wanted_level > 0 else 0.0
 
+func start_temple_quest(quest_name: String) -> bool:
+	if not MARKET_TEMPLE_QUESTS.has(quest_name):
+		return false
+	if active_quests.has(quest_name) or completed_quests.has(quest_name):
+		return false
+	active_quests.append(quest_name)
+	if not temple_quests_started.has(quest_name):
+		temple_quests_started.append(quest_name)
+	Sound.play("quest_accepted")
+	return true
+
+func finish_temple_quest(quest_name: String) -> bool:
+	if not MARKET_TEMPLE_QUESTS.has(quest_name):
+		return false
+	if not active_quests.has(quest_name):
+		return false
+	active_quests.erase(quest_name)
+	if not completed_quests.has(quest_name):
+		completed_quests.append(quest_name)
+	if not temple_quests_finished.has(quest_name):
+		temple_quests_finished.append(quest_name)
+	Sound.play("quest_completed")
+	return true
+
+func get_temple_quest_line(quest_name: String, line_kind: String) -> String:
+	if not MARKET_TEMPLE_QUESTS.has(quest_name):
+		return ""
+	var q: Dictionary = MARKET_TEMPLE_QUESTS[quest_name]
+	return str(q.get(line_kind, ""))
+
+func temple_main_done() -> bool:
+	for q in MARKET_TEMPLE_MAIN_QUESTS:
+		if not completed_quests.has(q):
+			return false
+	return true
+
+func make_temple_choice(choice: String) -> bool:
+	if choice == "bless":
+		if not temple_main_done():
+			return false
+	elif choice == "claim":
+		if not completed_quests.has("Main: Temple quest 3"):
+			return false
+	else:
+		return false
+	temple_decision = choice
+	return true
+
+func can_choose_temple_ending(ending: String) -> bool:
+	if ending == "temple_bless":
+		return temple_main_done() and temple_decision == "bless"
+	if ending == "temple_claim":
+		return completed_quests.has("Main: Temple quest 3") and temple_decision == "claim"
+	return false
+
+func trigger_temple_ending(ending: String) -> String:
+	if not can_choose_temple_ending(ending):
+		return ""
+	ending_choice = ending
+	ending_scene = ending
+	main_quest_step = 12
+	save_game()
+	return ending
+
+func resolve_ending(choice: String) -> String:
+	if OLD_ENDINGS.has(choice):
+		return choice
+	if MARKET_TEMPLE_ENDINGS.has(choice):
+		if can_choose_temple_ending(choice):
+			return choice
+		return ""
+	return ""
+
 func save_game() -> void:
 	var data = {
 		"player_name": player_name,
@@ -141,6 +289,10 @@ func save_game() -> void:
 		"weapon_level": weapon_level,
 		"armor_level": armor_level,
 		"ending_choice": ending_choice,
+		"temple_quests_started": temple_quests_started,
+		"temple_quests_finished": temple_quests_finished,
+		"temple_decision": temple_decision,
+		"temple_building_visited": temple_building_visited,
 		"save_version": save_version
 	}
 	var f = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -168,7 +320,7 @@ func load_game() -> bool:
 		reset_game()
 		return false
 	# known keys only, with type tolerance
-	var known = ["player_name", "health", "max_health", "stamina", "max_stamina", "level", "xp", "coin", "inventory", "active_quests", "completed_quests", "failed_quests", "fast_travel_unlocked", "reputation", "wanted_level", "main_quest_step", "ending_choice", "weapon_bonus", "armor_bonus", "weapon_level", "armor_level", "timed_quest_active", "timed_quest_timer"]
+	var known = ["player_name", "health", "max_health", "stamina", "max_stamina", "level", "xp", "coin", "inventory", "active_quests", "completed_quests", "failed_quests", "fast_travel_unlocked", "reputation", "wanted_level", "main_quest_step", "ending_choice", "weapon_bonus", "armor_bonus", "weapon_level", "armor_level", "timed_quest_active", "timed_quest_timer", "temple_quests_started", "temple_quests_finished", "temple_decision", "temple_building_visited"]
 	for k in known:
 		if d.has(k):
 			set(k, d[k])
@@ -200,6 +352,10 @@ func save_slot(slot: int) -> void:
 		"ending_choice": ending_choice,
 		"companion_quest_step": companion_quest_step,
 		"ending_scene": ending_scene,
+		"temple_quests_started": temple_quests_started,
+		"temple_quests_finished": temple_quests_finished,
+		"temple_decision": temple_decision,
+		"temple_building_visited": temple_building_visited,
 		"save_version": save_version
 	}
 	var f = FileAccess.open(path, FileAccess.WRITE)
@@ -226,7 +382,7 @@ func load_slot(slot: int) -> bool:
 	var d = json.data
 	if typeof(d) != TYPE_DICTIONARY:
 		return false
-	var known = ["player_name", "health", "max_health", "stamina", "max_stamina", "level", "xp", "coin", "inventory", "active_quests", "completed_quests", "failed_quests", "main_quest_step", "ending_choice", "companion_quest_step", "ending_scene"]
+	var known = ["player_name", "health", "max_health", "stamina", "max_stamina", "level", "xp", "coin", "inventory", "active_quests", "completed_quests", "failed_quests", "main_quest_step", "ending_choice", "companion_quest_step", "ending_scene", "temple_quests_started", "temple_quests_finished", "temple_decision", "temple_building_visited"]
 	for k in known:
 		if d.has(k):
 			set(k, d[k])
@@ -266,3 +422,7 @@ func reset_game() -> void:
 	armor_bonus = 0
 	weapon_level = 0
 	armor_level = 0
+	temple_quests_started = []
+	temple_quests_finished = []
+	temple_decision = ""
+	temple_building_visited = false
