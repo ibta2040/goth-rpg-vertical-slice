@@ -156,14 +156,23 @@ func _build_quest_triggers(game: Node) -> void:
 
 func _spawn_undercity_enemies(game: Node) -> void:
 	var enemy_scene = load("res://scenes/enemy.tscn")
-	if enemy_scene == null:
-		return
-	var types := [13, 14, 15]
-	for i in range(types.size()):
-		var e = enemy_scene.instantiate()
-		e.enemy_type = types[i]
-		game.add_child(e)
-		e.global_position = Vector3(28 + i * 2, -6, 2 + i * 2)
+	if enemy_scene != null:
+		var types := [13, 14, 15]
+		for i in range(types.size()):
+			var e = enemy_scene.instantiate()
+			e.enemy_type = types[i]
+			game.add_child(e)
+			e.global_position = Vector3(28 + i * 2, -6, 2 + i * 2)
+	var cb = load("res://scripts/enemy_crossbow_jailer.gd")
+	if cb:
+		var c = cb.new()
+		game.add_child(c)
+		c.global_position = Vector3(32, -6, 8)
+	var ch = load("res://scripts/enemy_chain_brute.gd")
+	if ch:
+		var b = ch.new()
+		game.add_child(b)
+		b.global_position = Vector3(36, -6, 12)
 
 func _add_map_entry(game: Node) -> void:
 	var mp = game.get_node_or_null("MapPanel")
