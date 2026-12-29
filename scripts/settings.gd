@@ -1,49 +1,36 @@
 extends Control
 
+@onready var volume_slider: HSlider = $VBoxContainer/VolumeSlider
+@onready var music_slider: HSlider = $VBoxContainer/MusicSlider
+@onready var sfx_slider: HSlider = $VBoxContainer/SFXSlider
+@onready var sens_slider: HSlider = $VBoxContainer/SensSlider
+@onready var difficulty_option: OptionButton = $VBoxContainer/DifficultyOption
+
 func _ready() -> void:
-	$VBox/VolSlider.value = GameManager.master_volume
-	if has_node("VBox/MusicSlider"):
-		$VBox/MusicSlider.value = GameManager.music_volume
-	if has_node("VBox/SfxSlider"):
-		$VBox/SfxSlider.value = GameManager.sfx_volume
-	$VBox/SensSlider.value = GameManager.mouse_sensitivity
-	$VBox/VolSlider.value_changed.connect(_on_vol)
-	if has_node("VBox/MusicSlider"):
-		$VBox/MusicSlider.value_changed.connect(_on_music)
-	if has_node("VBox/SfxSlider"):
-		$VBox/SfxSlider.value_changed.connect(_on_sfx)
-	$VBox/SensSlider.value_changed.connect(_on_sens)
-	if has_node("VBox/FullscreenBtn"):
-		$VBox/FullscreenBtn.pressed.connect(_on_fullscreen)
-	$VBox/BackBtn.pressed.connect(_on_back)
-	if has_node("VBox/KeyList"):
-		$VBox/KeyList.text = "WASD move, Shift sprint, Space jump, Ctrl dodge, LMB light, RMB heavy, Q block, T lock, E interact, Esc pause, M map"
+	volume_slider.value = GameManager.master_volume
+	music_slider.value = GameManager.music_volume
+	sfx_slider.value = GameManager.sfx_volume
+	sens_slider.value = GameManager.mouse_sensitivity
+	volume_slider.value_changed.connect(func(v): GameManager.set_volume(v))
+	music_slider.value_changed.connect(func(v): GameManager.set_music_volume(v))
+	sfx_slider.value_changed.connect(func(v): GameManager.set_sfx_volume(v))
+	sens_slider.value_changed.connect(func(v): GameManager.mouse_sensitivity = v)
+	if difficulty_option:
+		difficulty_option.clear()
+		difficulty_option.add_item("Story")
+		difficulty_option.add_item("Normal")
+		difficulty_option.add_item("Hard")
+		var idx = ["Story", "Normal", "Hard"].find(GameManager.difficulty)
+		if idx >= 0:
+			difficulty_option.selected = idx
+		difficulty_option.item_selected.connect(_on_difficulty_selected)
 
-func _on_vol(v: float) -> void:
-	GameManager.set_volume(v)
+func _on_difficulty_selected(i: int) -> void:
+	var opts = ["Story", "Normal", "Hard"]
+	if i >= 0 and i < opts.size():
+		GameManager.set_difficulty(opts[i])
+		GameManager.save_settings()
 
-func _on_music(v: float) -> void:
-	GameManager.set_music_volume(v)
-
-func _on_sfx(v: float) -> void:
-	GameManager.set_sfx_volume(v)
-
-func _on_sens(v: float) -> void:
-	GameManager.mouse_sensitivity = v
-
-func _on_fullscreen() -> void:
-	Sound.play("ui_click")
-	var mode = DisplayServer.window_get_mode()
-	if mode == DisplayServer.WINDOW_MODE_FULLSCREEN:
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-	else:
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-
-func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause"):
-		get_tree().paused = not get_tree().paused
-
-func _on_back() -> void:
-	Sound.play("ui_click")
+func _on_back_pressed() -> void:
 	GameManager.save_settings()
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
