@@ -614,7 +614,7 @@ func _ready() -> void:
 	for i in range(20):
 		if gec.has_method("can_spawn_enemy") and not gec.can_spawn_enemy():
 			break
-		ne = enemy_scene.instantiate()
+		var ne = enemy_scene.instantiate()
 		gec.add_child(ne)
 		ne.add_to_group("enemies")
 	if get_tree().get_nodes_in_group("enemies").size() <= gec.max_enemies + enemies_before + 20:
