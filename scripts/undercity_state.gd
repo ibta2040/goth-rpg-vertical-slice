@@ -1,6 +1,10 @@
 extends Node
 ## Undercity state, save and migration. Self-contained; no game_manager edits.
 
+const SAVE_PATH := "user://undercity.json"
+const SAVE_VERSION := 3
+const KNOWN_VERSIONS := [1, 2, 3]
+
 var undercity_quests_started: Array = []
 var undercity_quests_finished: Array = []
 var undercity_decision: String = ""
@@ -9,13 +13,24 @@ var fast_travel_unlocked: Array = []
 var wet_status: float = 0.0
 var cold_status: float = 0.0
 var gear: Array = []
-var save_version: int = 3
+var save_version: int = SAVE_VERSION
 var last_load_message: String = ""
-
-const SAVE_PATH := "user://undercity_save.json"
 
 func _ready() -> void:
 	load_state()
+
+func _normalize_gear(item: String) -> String:
+	var t := item.strip_edges().to_lower()
+	match t:
+		"chain", "chain_weapon", "weapon_chain":
+			return "chain_weapon"
+		"lantern":
+			return "lantern"
+		"key", "keys", "key_ring", "keyring":
+			return "key_ring"
+		"charm", "sewer_charm":
+			return "sewer_charm"
+	return t
 
 func load_state() -> bool:
 	last_load_message = ""
@@ -32,11 +47,17 @@ func load_state() -> bool:
 	var d = json.data
 	if typeof(d) != TYPE_DICTIONARY:
 		return _bad_save()
+	var file_version := int(d.get("save_version", 1))
+	if not KNOWN_VERSIONS.has(file_version):
+		last_load_message = "Undercity save is from an unknown version (v%d). A new undercity game was started." % file_version
+		print(last_load_message)
+		reset_state()
+		return false
 	_apply_dict(d)
-	if int(d.get("save_version", 1)) < 3:
+	if file_version < SAVE_VERSION:
 		_migrate(d)
 		print("Undercity save migrated to v0.8.")
-	save_version = 3
+	save_version = SAVE_VERSION
 	return true
 
 func _apply_dict(d: Dictionary) -> void:
@@ -47,7 +68,10 @@ func _apply_dict(d: Dictionary) -> void:
 	fast_travel_unlocked = d.get("fast_travel_unlocked", [])
 	wet_status = float(d.get("wet_status", 0.0))
 	cold_status = float(d.get("cold_status", 0.0))
-	gear = d.get("gear", [])
+	var raw_gear = d.get("gear", [])
+	gear = []
+	for g in raw_gear:
+		add_gear(str(g))
 
 func _migrate(d: Dictionary) -> void:
 	if not d.has("undercity_quests_started"):
@@ -82,7 +106,7 @@ func reset_state() -> void:
 	wet_status = 0.0
 	cold_status = 0.0
 	gear = []
-	save_version = 3
+	save_version = SAVE_VERSION
 
 func save_state() -> void:
 	var data = {
@@ -102,21 +126,54 @@ func save_state() -> void:
 		f.close()
 
 func has_gear(item: String) -> bool:
-	return gear.has(item)
+	return gear.has(_normalize_gear(item))
 
 func add_gear(item: String) -> void:
-	if not gear.has(item):
-		gear.append(item)
+	var key := _normalize_gear(item)
+	if not gear.has(key):
+		gear.append(key)
 	save_state()
 
+func remove_gear(item: String) -> void:
+	gear.erase(_normalize_gear(item))
+	save_state()
+
+func gear_damage_bonus() -> float:
+	if has_gear("chain_weapon"):
+		return 5.0
+	return 0.0
+
+func has_lantern() -> bool:
+	return has_gear("lantern")
+
+func has_key_ring() -> bool:
+	return has_gear("key_ring")
+
+func wet_gain_multiplier() -> float:
+	if has_gear("sewer_charm"):
+		return 0.5
+	return 1.0
+
 func apply_wet(amount: float) -> void:
-	wet_status = clampf(wet_status + amount, 0.0, 100.0)
+	var gain := amount * wet_gain_multiplier()
+	wet_status = clampf(wet_status + gain, 0.0, 100.0)
 	if has_gear("lantern"):
 		wet_status = clampf(wet_status - 10.0, 0.0, 100.0)
-	if has_gear("sewer_charm"):
-		wet_status = clampf(wet_status - 15.0, 0.0, 100.0)
 
 func apply_cold(amount: float) -> void:
 	cold_status = clampf(cold_status + amount, 0.0, 100.0)
 	if has_gear("sewer_charm"):
 		cold_status = clampf(cold_status - 20.0, 0.0, 100.0)
+
+func reset_wet() -> void:
+	wet_status = 0.0
+	save_state()
+
+func reset_cold() -> void:
+	cold_status = 0.0
+	save_state()
+
+func speed_multiplier() -> float:
+	if wet_status >= 30.0:
+		return 0.85
+	return 1.0
