@@ -5,11 +5,28 @@ const Y_OFFSET := -60.0
 var door_node: Area3D = null
 var ladder_node: Area3D = null
 
+var jailer_spawns: Array = []
+var rat_swarm_spawns: Array = []
+var brute_spawns: Array = []
+var warden_spawn: Marker3D = null
+var pump_beast_spawn: Marker3D = null
+var spawned_enemies: Array = []
+var enemies: Array = []
+
+var lantern_light: OmniLight3D = null
+var wet_warning: Label3D = null
+
 func _ready() -> void:
 	build_sewers()
 	build_prison()
 	build_city_door()
 	build_sewer_ladder()
+	spawn_enemies()
+	set_process(true)
+
+func _process(delta: float) -> void:
+	_update_lantern()
+	refresh_wet_warning()
 
 func _make_box(parent: Node, pos: Vector3, size: Vector3, color: Color) -> StaticBody3D:
 	var body := StaticBody3D.new()
@@ -29,6 +46,14 @@ func _make_box(parent: Node, pos: Vector3, size: Vector3, color: Color) -> Stati
 	body.add_child(col)
 	parent.add_child(body)
 	return body
+
+func _add_marker(parent: Node, name: String, pos: Vector3, list: Array) -> Marker3D:
+	var m := Marker3D.new()
+	m.name = name
+	m.position = pos
+	parent.add_child(m)
+	list.append(m)
+	return m
 
 func build_sewers() -> void:
 	var root := Node3D.new()
@@ -64,6 +89,15 @@ func build_sewers() -> void:
 	var pm := Marker3D.new()
 	pm.name = "PumpBeastSpawn"
 	pump.add_child(pm)
+	pump_beast_spawn = pm
+
+	_add_marker(root, "JailerSpawn0", Vector3(-8, 0, 5), jailer_spawns)
+	_add_marker(root, "JailerSpawn1", Vector3(0, 0, 15), jailer_spawns)
+	_add_marker(root, "JailerSpawn2", Vector3(8, 0, 25), jailer_spawns)
+	_add_marker(root, "RatSwarmSpawn0", Vector3(-6, 0, 35), rat_swarm_spawns)
+	_add_marker(root, "RatSwarmSpawn1", Vector3(6, 0, 45), rat_swarm_spawns)
+	_add_marker(root, "BruteSpawn0", Vector3(-4, 0, 55), brute_spawns)
+	_add_marker(root, "BruteSpawn1", Vector3(4, 0, 65), brute_spawns)
 
 func build_prison() -> void:
 	var root := Node3D.new()
@@ -93,6 +127,7 @@ func build_prison() -> void:
 	warden_marker.name = "WardenSpawn"
 	warden_marker.position = Vector3(12, 0, 12)
 	root.add_child(warden_marker)
+	warden_spawn = warden_marker
 
 func build_city_door() -> void:
 	door_node = Area3D.new()
@@ -123,6 +158,100 @@ func build_sewer_ladder() -> void:
 	col.shape = box
 	ladder_node.add_child(col)
 	add_child(ladder_node)
+
+func _safe_spawn_position(pos: Vector3) -> Vector3:
+	for p in get_tree().get_nodes_in_group("player"):
+		if p is Node3D and p.global_position.distance_to(pos) < 2.0:
+			return pos + Vector3(5.0, 0.0, 5.0)
+	return pos
+
+func spawn_enemies() -> void:
+	spawned_enemies.clear()
+	enemies.clear()
+	var specs = [
+		["res://scripts/enemy_jailer.gd", jailer_spawns],
+		["res://scripts/enemy_rat_swarm.gd", rat_swarm_spawns],
+		["res://scripts/enemy_sewer_brute.gd", brute_spawns],
+	]
+	for spec in specs:
+		var path = spec[0]
+		var markers = spec[1]
+		for m in markers:
+			var script = load(path)
+			if script == null:
+				continue
+			var e = script.new()
+			if m is Marker3D:
+				e.global_position = _safe_spawn_position(m.global_position)
+			add_child(e)
+			spawned_enemies.append(e)
+			enemies.append(e)
+	if warden_spawn:
+		var ws = load("res://scripts/boss_prison_warden.gd")
+		if ws:
+			var w = ws.new()
+			w.global_position = _safe_spawn_position(warden_spawn.global_position)
+			add_child(w)
+			spawned_enemies.append(w)
+			enemies.append(w)
+	if pump_beast_spawn:
+		var ps = load("res://scripts/boss_pump_beast.gd")
+		if ps:
+			var b = ps.new()
+			b.global_position = _safe_spawn_position(pump_beast_spawn.global_position)
+			add_child(b)
+			spawned_enemies.append(b)
+			enemies.append(b)
+
+func get_spawn_count(kind: String) -> int:
+	match kind:
+		"jailer":
+			return jailer_spawns.size()
+		"rat", "rat_swarm":
+			return rat_swarm_spawns.size()
+		"brute":
+			return brute_spawns.size()
+		"warden":
+			return 1 if warden_spawn else 0
+		"pump_beast":
+			return 1 if pump_beast_spawn else 0
+	return 0
+
+func get_enemy_count() -> int:
+	return spawned_enemies.size()
+
+func refresh_gear() -> void:
+	if UndercityState.has_lantern():
+		if lantern_light == null:
+			lantern_light = OmniLight3D.new()
+			lantern_light.name = "LanternLight"
+			lantern_light.light_color = Color(1.0, 0.9, 0.6)
+			lantern_light.omni_range = 10.0
+			add_child(lantern_light)
+	else:
+		if lantern_light:
+			lantern_light.queue_free()
+			lantern_light = null
+
+func _update_lantern() -> void:
+	refresh_gear()
+	if lantern_light:
+		for p in get_tree().get_nodes_in_group("player"):
+			if p is Node3D:
+				lantern_light.global_position = p.global_position + Vector3(0, 1.5, 0)
+
+func refresh_wet_warning() -> void:
+	if UndercityState.wet_status >= 60.0:
+		if wet_warning == null:
+			wet_warning = Label3D.new()
+			wet_warning.name = "WetWarning"
+			wet_warning.text = "Wet: movement slowed"
+			wet_warning.position = Vector3(0, Y_OFFSET + 3.0, 0)
+			add_child(wet_warning)
+	else:
+		if wet_warning:
+			wet_warning.queue_free()
+			wet_warning = null
 
 func teleport_player_to_undercity(player: Node3D) -> void:
 	if player:
