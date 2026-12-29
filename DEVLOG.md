@@ -9,3 +9,14 @@
 - Wet status ticks in sewers, slows, warns, resets in city.
 - Quests use GameManager start/finish, journal hints, 3 endings.
 - UndercityState saves to user://undercity.json with version field.
+
+## Piece 18 - Undercity playable place
+
+- Wet slow wired via UndercityWetEffect autoload.
+- Fast travel between city door and sewer ladder with fade and label.
+- Map markers for rooms, pump room, boss rooms, fast travel, player dot.
+- Loot table and two crafting recipes with real effects.
+- Combat feel: hit flash, freeze, damage numbers capped.
+- New enemies: crossbow jailer, chain brute.
+- Difficulty scaling for enemy health, damage, wet gain; shown in HUD.
+- Tests extended with 30+ new checks.
