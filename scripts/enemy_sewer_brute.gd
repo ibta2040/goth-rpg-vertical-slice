@@ -65,7 +65,7 @@ func _player_in_range(r: float) -> bool:
 func _do_chase(delta: float) -> void:
 	if not is_instance_valid(player) or not (player is Node3D):
 		return
-	var dir := player.global_position - global_position
+	var dir: Vector3 = player.global_position - global_position
 	dir.y = 0.0
 	if dir.length() > 0.1:
 		global_position += dir.normalized() * speed * delta
@@ -100,7 +100,7 @@ func can_hit(player_pos: Vector3, enemy_pos: Vector3, dodging: bool, parrying: b
 		return false
 	if dodging:
 		return false
-	var dist := enemy_pos.distance_to(player_pos)
+	var dist: float = enemy_pos.distance_to(player_pos)
 	return dist <= slam_range
 
 func is_parryable() -> bool:
