@@ -1,17 +1,11 @@
-# DEVLOG
+# Devlog
 
-## v0.8 - Undercity district (piece 15)
-- Added prison + sewers undercity district.
-- Added Jailer, Rat Swarm, Sewer Brute enemies.
-- Added Prison Warden and Pump Beast bosses.
-- Added gear: chain weapon, lantern, key ring, sewer charm.
-- Added wet/cold status.
-- Added 6 trap types, hidden walls, locked doors.
-- Added undercity tests.
+## Piece 17 - Undercity playable
 
-## Piece 16 - Undercity world
-- Runtime-built undercity geometry below the city.
-- City door and sewer ladder travel.
-- Enemies and bosses spawned.
-- Wet/cold status wired.
-- Traps and secrets placed.
+- Enemy state machines for jailer, rat swarm, sewer brute.
+- UndercityWorld spawns 3 jailers, 2 rat swarms, 2 brutes, Warden, Pump Beast.
+- Bosses have two phases, telegraphs, trophies and rewards.
+- Gear effects: chain damage, lantern light, key ring doors, charm wet gain.
+- Wet status ticks in sewers, slows, warns, resets in city.
+- Quests use GameManager start/finish, journal hints, 3 endings.
+- UndercityState saves to user://undercity.json with version field.
