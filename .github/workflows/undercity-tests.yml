@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   undercity:
@@ -46,3 +46,24 @@ jobs:
           name: undercity-test-output
           path: undercity_output.txt
           if-no-files-found: ignore
+
+      - name: Post output as commit comment
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, os
+          text = open('undercity_output.txt').read() if os.path.exists('undercity_output.txt') else 'no output'
+          body = text[-6000:]
+          data = json.dumps({"body": "```\n" + body + "\n```"}).encode()
+          req = urllib.request.Request(
+            "https://api.github.com/repos/ibta2040/goth-rpg-vertical-slice/commits/%s/comments" % os.environ['GITHUB_SHA'],
+            data=data,
+            headers={"Authorization": "Bearer " + os.environ['GH_TOKEN'], "Accept": "application/vnd.github+json", "Content-Type": "application/json"},
+            method="POST")
+          try:
+            urllib.request.urlopen(req)
+          except Exception as e:
+            print("comment failed:", e)
+          PY
