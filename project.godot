@@ -45,6 +45,7 @@ RecentEvents="*res://scripts/recent_events.gd"
 HarbourQuests="*res://scripts/harbour_quests.gd"
 HarbourWorld="*res://scripts/harbour_world.gd"
 WantedGuard="*res://scripts/wanted_guard.gd"
+SiegeNight="*res://scripts/siege_night.gd"
 
 [display]
 
