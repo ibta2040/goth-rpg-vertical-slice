@@ -3,7 +3,7 @@ extends Node
 
 const MAX_ACTIVE: int = 12
 
-var district_caps: Dictionary = {
+var caps_by_district: Dictionary = {
 	"city_plaza": 8,
 	"docks": 10,
 	"market": 10,
@@ -22,10 +22,10 @@ var district_caps: Dictionary = {
 }
 
 func district_caps() -> Array:
-	return district_caps.keys()
+	return caps_by_district.keys()
 
 func district_count() -> int:
-	return district_caps.size()
+	return caps_by_district.size()
 
 func cap_active_for(district: String, enemies: Array) -> Array:
 	var limit: int = cap_for(district)
@@ -43,8 +43,8 @@ func max_cap() -> int:
 	return MAX_ACTIVE
 
 func cap_for(district: String) -> int:
-	if district_caps.has(district):
-		return int(district_caps[district])
+	if caps_by_district.has(district):
+		return int(caps_by_district[district])
 	return MAX_ACTIVE
 
 func can_spawn(district: String, current_count: int) -> bool:
