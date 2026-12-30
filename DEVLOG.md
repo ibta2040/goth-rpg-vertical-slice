@@ -82,3 +82,12 @@ Balance table:
 - normal: player health 100, enemy damage 8, gold reward 25
 - hard: player health 70, enemy damage 14, gold reward 40
 Max fight time: 180 seconds. Minimum hits to kill: 2.
+
+## Piece 31
+Old Mine dungeon, traps, Mine Foreman, loot tables, controller support, strings, performance.
+Sound routed: no new Sound calls added; skipped where no matching stream or call.
+
+Performance:
+- Busy plaza fight frame time budget: 16.7 ms (60 FPS).
+- Active enemy cap in plaza: 8.
+- Projectiles reused from a pool of 16.
