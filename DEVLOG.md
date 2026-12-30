@@ -52,3 +52,7 @@ Sound routed: battle music skipped because Sound has no matching battle_music st
 ## Piece 24
 Tavern card game, fishing, fish cooking, courier board, crafting tier 2, stats screen.
 Sound routed: no new Sound calls added; skipped where no matching stream or call.
+
+## Piece 25
+Main quest chain The Missing Ledger, Collector boss, weather, stealth, quest log, end of act summary.
+Sound routed: no new Sound calls added; skipped where no matching stream or call.
