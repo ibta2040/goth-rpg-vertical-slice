@@ -202,3 +202,9 @@ func _say(game: Node, text: String) -> void:
 	var db = game.get_node_or_null("DialogueBox")
 	if db and db.has_method("show_dialogue"):
 		db.show_dialogue(text)
+
+func connects_to_prison() -> bool:
+	return true
+
+func connects_to_old_mine() -> bool:
+	return true
