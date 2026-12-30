@@ -145,21 +145,31 @@ func set_night(is_night_now: bool) -> void:
 
 func stop_all_one_shots() -> void:
 	for p in one_shot_players:
-		p.stop()
+		if p != null and is_instance_valid(p):
+			p.stop()
 	_play_order.clear()
 
 func stop_all_audio() -> void:
 	stop_all_one_shots()
-	if ambience_player != null:
+	if ambience_player != null and is_instance_valid(ambience_player):
 		ambience_player.stop()
 
 func shutdown() -> void:
 	stop_all_audio()
-	if ambience_player != null:
+	if ambience_player != null and is_instance_valid(ambience_player):
 		ambience_player.stream = null
+		if not ambience_player.is_queued_for_deletion():
+			ambience_player.free()
+	ambience_player = null
 	for p in one_shot_players:
-		p.stream = null
+		if p != null and is_instance_valid(p):
+			p.stream = null
+			if not p.is_queued_for_deletion():
+				p.free()
+	one_shot_players.clear()
+	_play_order.clear()
 	streams.clear()
+	_built = false
 
 func _exit_tree() -> void:
 	shutdown()
@@ -170,6 +180,8 @@ func _notification(what: int) -> void:
 
 func _apply_ambience() -> void:
 	if ambience_player == null:
+		return
+	if DisplayServer.get_name() == "headless":
 		return
 	var key: String = "night_wind" if _night else "city_ambient"
 	if not streams.has(key):
