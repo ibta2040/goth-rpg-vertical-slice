@@ -156,6 +156,7 @@ func _ready() -> void:
 	chk(FileAccess.file_exists("user://controller_remap.json"), "remap file")
 	chk(ControllerRemap.reset_remap(), "remap reset")
 	chk(ControllerRemap.button_for("jump") == "A", "remap fallback")
+	Sound.shutdown()
 	print("passed=%d failed=%d" % [passed, failed])
 	if failed > 0:
 		get_tree().quit(1)
