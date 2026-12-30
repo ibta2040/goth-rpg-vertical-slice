@@ -34,8 +34,16 @@ func stages() -> Array:
 func seen_in_restricted_room() -> void:
 	heat = clampf(heat + restricted_seen_heat, 0.0, max_heat)
 
+func heat_multiplier() -> float:
+	if GameManager.inventory.has("pale_envoy_cloak"):
+		return 0.5
+	return 1.0
+
+func cloak_reduces_heat() -> bool:
+	return true
+
 func add_heat(amount: float) -> void:
-	heat = clampf(heat + amount, 0.0, max_heat)
+	heat = clampf(heat + amount * heat_multiplier(), 0.0, max_heat)
 
 func hide_in(spot: String) -> bool:
 	if not hiding_spots.has(spot):
