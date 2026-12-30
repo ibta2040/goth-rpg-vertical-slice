@@ -114,3 +114,8 @@ Sound routed: no new Sound calls added; skipped where no matching stream or call
 Estate upgrades, night siege, espionage, two companions, faction endgame,
 Pale Envoy boss, horse travel, five achievements.
 Sound routed: no new Sound calls added; skipped where no matching stream or call.
+
+## Piece 36
+Salt Steps pass, snow weather, duels, quests, Frost Ram and Pass Raider,
+Summit Warden, tournament, Chilled status, accessibility options.
+Sound routed: no new Sound calls added; skipped where no matching stream or call.
