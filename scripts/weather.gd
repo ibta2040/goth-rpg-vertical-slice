@@ -5,7 +5,7 @@ const WEATHER_KINDS: Array = ["clear", "rain", "fog", "snow", "ash", "storm"]
 const FLASH_TIME: float = 0.2
 
 var weather: String = "clear"
-enabled: bool = true
+var enabled: bool = true
 var time_of_day: float = 12.0
 var flash_timer: float = 0.0
 var lightning_strikes: int = 0
