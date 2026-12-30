@@ -97,3 +97,9 @@ Prison and sewers district, six prison rooms, three sewer tunnels,
 two grates and a lever, four main and four side quests, trustee
 and crawler enemies with elites, Turnkey boss, escape heat.
 Sound routed: no new Sound calls added; skipped where no matching stream or call.
+
+## Piece 33
+Kiln quarter, five rooms, travel door, four main and three side quests,
+Ash Hound and Kiln Smith enemies with elites, Kilnmaster Vul three-phase boss,
+crafting tier 3 with coal recipes and kiln vendor stock, Burn status.
+Sound routed: no new Sound calls added; skipped where no matching stream or call.
