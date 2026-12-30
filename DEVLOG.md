@@ -91,3 +91,9 @@ Performance:
 - Busy plaza fight frame time budget: 16.7 ms (60 FPS).
 - Active enemy cap in plaza: 8.
 - Projectiles reused from a pool of 16.
+
+## Piece 32
+Prison and sewers district, six prison rooms, three sewer tunnels,
+two grates and a lever, four main and four side quests, trustee
+and crawler enemies with elites, Turnkey boss, escape heat.
+Sound routed: no new Sound calls added; skipped where no matching stream or call.
