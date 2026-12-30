@@ -75,6 +75,9 @@ Palace district, main quests, Regent boss, endgame, new game plus, accessibility
 ## Piece 30
 Open world events, elite enemies, companions, shop restock, journey page, photo mode, balance (v2.3).
 
+## Piece 31
+Old Mine dungeon, traps, Mine Foreman, loot tables, controller support, strings, performance (v2.4).
+
 ## Open it in Godot
 
 1. Install Godot 4.8 (stable).
@@ -86,10 +89,10 @@ Open world events, elite enemies, companions, shop restock, journey page, photo 
 Headless tests: tests/test_runner.tscn, tests/test_undercity_runner.tscn,
 tests/test_piece19_runner.tscn, tests/test_piece20_runner.tscn,
 tests/test_piece21_runner.tscn, tests/test_piece22_runner.tscn,
-tests/test_piece23_runner.tscn, tests/test_piece24_runner.tscn,
-tests/test_piece25_runner.tscn,
+tests/test_piece23_runner.tscn, tests/test_piece24_runner.tscn, tests/test_piece25_runner.tscn,
 tests/test_piece26_runner.tscn,
 tests/test_piece27_runner.tscn,
 tests/test_piece28_runner.tscn,
 tests/test_piece29_runner.tscn,
-tests/test_piece30_runner.tscn.
+tests/test_piece30_runner.tscn,
+tests/test_piece31_runner.tscn.
