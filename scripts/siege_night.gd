@@ -139,6 +139,7 @@ func _make_glow() -> void:
 	light.name = "SiegeGateGlow"
 	light.light_color = Color(1.0, 0.1, 0.1)
 	light.omni_range = 12.0
+	add_child(light)
 	gate_glow = light
 
 func play_battle_music() -> void:
@@ -160,7 +161,7 @@ func choose_target(candidates: Array) -> Variant:
 		if c is Dictionary:
 			is_enemy = bool(c.get("is_enemy", false))
 		elif c is Node:
-			if c.has_method("is_enemy"):
+			if c is Node and c.has_method("is_enemy"):
 				is_enemy = bool(c.call("is_enemy"))
 			elif "is_enemy" in c:
 				is_enemy = bool(c.is_enemy)
