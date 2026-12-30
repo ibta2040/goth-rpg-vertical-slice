@@ -151,7 +151,7 @@ func _ready() -> void:
 	chk(ControllerRemap.open_screen(), "remap opens")
 	chk(ControllerRemap.is_screen_open(), "remap state")
 	chk(ControllerRemap.listen_for("jump"), "remap listens")
-	chk(ControllerRemap.remap("jump", "Y"), "remap saves")
+	chk(ControllerRemap.remap_action("jump", "Y"), "remap saves")
 	chk(ControllerRemap.button_for("jump") == "Y", "remap value")
 	chk(FileAccess.file_exists("user://controller_remap.json"), "remap file")
 	chk(ControllerRemap.reset_remap(), "remap reset")
