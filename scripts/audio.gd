@@ -111,6 +111,8 @@ func is_night() -> bool:
 ## the oldest one is reused.
 func play(sound_name: String) -> void:
 	ensure_built()
+	if DisplayServer.get_name() == "headless":
+		return
 	if not streams.has(sound_name):
 		return
 	if one_shot_players.is_empty():
