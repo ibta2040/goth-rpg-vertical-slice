@@ -50,3 +50,7 @@ new game plus and accessibility.
 ## Piece 30
 The open world after the end: events, elites, companions,
 shop restock, journey page, photo mode and balance.
+
+## Piece 31
+The Old Mine dungeon: rooms, traps, Foreman, loot tables,
+controller support, strings and performance.
