@@ -15,7 +15,7 @@ func _process(delta: float) -> void:
 			continue
 		if not Input.is_action_just_pressed("interact"):
 			continue
-		if _enemy_near(p):
+		if enemies_near(p.global_position, 6.0):
 			_show("Enemies nearby")
 			continue
 		var door = UndercityWorld.door_node
@@ -25,11 +25,22 @@ func _process(delta: float) -> void:
 		elif ladder and p.global_position.distance_to(ladder.global_position) <= 3.0:
 			_travel(p, false)
 
-func _enemy_near(p: Node3D) -> bool:
-	for e in get_tree().get_nodes_in_group("enemy"):
-		if e is Node3D and e.global_position.distance_to(p.global_position) <= 6.0:
-			return true
+func enemies_near(point: Vector3, radius: float) -> bool:
+	for group_name in ["enemy", "enemies"]:
+		for e in get_tree().get_nodes_in_group(group_name):
+			if not is_instance_valid(e) or not (e is Node3D):
+				continue
+			var dead := false
+			if "is_dead" in e:
+				dead = bool(e.is_dead)
+			if dead:
+				continue
+			if e.global_position.distance_to(point) <= radius:
+				return true
 	return false
+
+func _enemy_near(p: Node3D) -> bool:
+	return enemies_near(p.global_position, 6.0)
 
 func _ui() -> void:
 	if _layer:
