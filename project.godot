@@ -43,6 +43,8 @@ EnemyManager="*res://scripts/enemy_manager.gd"
 Crime="*res://scripts/crime.gd"
 RecentEvents="*res://scripts/recent_events.gd"
 HarbourQuests="*res://scripts/harbour_quests.gd"
+HarbourWorld="*res://scripts/harbour_world.gd"
+WantedGuard="*res://scripts/wanted_guard.gd"
 
 [display]
 
