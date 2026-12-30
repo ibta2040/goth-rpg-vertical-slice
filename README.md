@@ -42,6 +42,12 @@ Piece 19 turns Market Day into a real event: shared map data, fast travel
 enemy lock, 10+ market stalls, festival timer and crowd, festival quests
 and gear, a pickpocket enemy, a companion follower, and sound routing.
 
+## Piece 21
+Harbour quarter, crime system, companion growth, recent events.
+
+## Piece 22
+Harbour world, travel, quest wiring, enemy spawns, guard chase, companion gear, sound hooks.
+
 ## Open it in Godot
 
 1. Install Godot 4.8 (stable).
@@ -50,6 +56,6 @@ and gear, a pickpocket enemy, a companion follower, and sound routing.
 
 ## Tests
 
-Headless tests: tests/test_runner.tscn and tests/test_undercity_runner.tscn.Piece 20: reputation, arena, quick save, settings, balance pass.
-
-Piece 21: harbour quarter, crime system, companion growth, recent events.
+Headless tests: tests/test_runner.tscn, tests/test_undercity_runner.tscn,
+tests/test_piece19_runner.tscn, tests/test_piece20_runner.tscn,
+tests/test_piece21_runner.tscn, tests/test_piece22_runner.tscn.
