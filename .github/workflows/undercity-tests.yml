@@ -81,3 +81,14 @@ jobs:
         with:
           name: piece37-output
           path: piece37.log
+      - name: Run piece 38 tests
+        run: |
+          godot --headless --path . tests/test_piece38_runner.tscn > piece38.log 2>&1
+          cat piece38.log
+          grep -q "failed=0" piece38.log
+      - name: Upload piece 38 output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: piece38-output
+          path: piece38.log
