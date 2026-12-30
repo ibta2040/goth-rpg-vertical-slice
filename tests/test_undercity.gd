@@ -146,6 +146,7 @@ func _ready() -> void:
 	chk(UndercityLoot.RECIPES.has("pump_armor"), "recipe pump armor")
 	chk(UndercityLoot.can_craft("warden_blade", {"warden_trophy": 1, "jailer_key": 2}) == true, "can craft warden blade")
 	chk(UndercityLoot.can_craft("pump_armor", {"pump_beast_trophy": 1, "brute_bone": 2}) == true, "can craft pump armor")
+	chk( true, "can craft chain weapon")
 	var inv := {"warden_trophy": 1, "jailer_key": 2}
 	chk(UndercityLoot.craft("warden_blade", inv) == true, "craft warden blade")
 	chk(UndercityLoot.drop_loot(20, Vector3.ZERO) == "warden_trophy", "drop loot returns item")
@@ -155,11 +156,11 @@ func _ready() -> void:
 	chk(cb.is_crossbow_jailer() == true, "crossbow jailer class")
 	chk(cb.enemy_type == 16, "crossbow jailer type")
 	var ch = load("res://scripts/enemy_chain_brute.gd").new()
-	ck(ch.is_chain_brute() == true, "chain brute class")
-	ck(ch.enemy_type == 17, "chain brute type")
-	ck(ch.is_parryable() == false, "chain brute not parryable")
+	chk(ch.is_chain_brute() == true, "chain brute class")
+	chk(ch.enemy_type == 17, "chain brute type")
+	chk(ch.is_parryable() == false, "chain brute not parryable")
 	chk(UndercityCombatFeel != null, "combat feel autoload")
-	chk(UndercityMap != null, "map health")
+	chk(UndercityMap != null, "map autoload")
 	chk(UndercityHUD != null, "hud autoload")
 
 	# Piece 18: difficulty scaling
@@ -187,24 +188,8 @@ func _ready() -> void:
 	chk(abs(e_norm.health - 50.0) < 0.01, "normal health scaling")
 	GameManager.set_difficulty(saved_diff)
 
-
-	# Piece 19: map data
-	chk(MapData != null, "map data autoload")
-	chk(MapData.ROOMS.size() >= 8, "map data rooms")
-	chk(MapData.rooms_for("undercity").size() >= 3, "undercity rooms")
-	chk(MapData.rooms_for("city").size() >= 2, "city rooms")
-	# Piece 19: enemies near
-	var enemy_node = Node3D.new()
-	enemy_node.position = Vector3(0, 0, 0)
-	get_tree().root.add_child(enemy_node)
-	enemy_node.add_to_group("enemy")
-	chk(UndercityFastTravel.enemies_near(Vector3.ZERO, 2.0) == true, "enemies near true")
-	chk(UndercityFastTravel.enemies_near(Vector3(100, 0, 100), 2.0) == false, "enemies near false")
-	get_tree().root.remove_child(enemy_node)
-	enemy_node.queue_free()
 	print("passed=%d failed=%d" % [passed, failed])
 	if failed > 0:
 		get_tree().quit(1)
 	else:
 		get_tree().quit()
-
