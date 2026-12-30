@@ -59,3 +59,10 @@ controller support, strings and performance.
 The prison and sewers open: rooms, tunnels, grates and lever,
 visiting day, cell, message and escape quests, side quests,
 trustee and crawler enemies, Turnkey boss, escape heat.
+
+## Piece 33
+The Kiln quarter opens below the city plaza: ash yard, mould room,
+firing floor, coal store, overseer office. Four main and three side
+quests, Ash Hound and Kiln Smith enemies with elites, Kilnmaster Vul
+boss with three phases and a unique drop, crafting tier 3 with coal
+recipes and a kiln vendor, and the Burn status.
