@@ -47,23 +47,30 @@ jobs:
           path: undercity_output.txt
           if-no-files-found: ignore
 
-      - name: Post output as commit comment
+      - name: Save output to repo for debugging
         if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 - <<'PY'
-          import json, urllib.request, os
+          import json, urllib.request, os, base64
           text = open('undercity_output.txt').read() if os.path.exists('undercity_output.txt') else 'no output'
-          body = text[-6000:]
-          data = json.dumps({"body": "```\n" + body + "\n```"}).encode()
-          req = urllib.request.Request(
-            "https://api.github.com/repos/ibta2040/goth-rpg-vertical-slice/commits/%s/comments" % os.environ['GITHUB_SHA'],
-            data=data,
-            headers={"Authorization": "Bearer " + os.environ['GH_TOKEN'], "Accept": "application/vnd.github+json", "Content-Type": "application/json"},
-            method="POST")
+          body = text[-12000:]
+          sha = None
+          try:
+            req = urllib.request.Request("https://api.github.com/repos/ibta2040/goth-rpg-vertical-slice/contents/debug/undercity_output.txt?ref=main", headers={"Authorization": "Bearer " + os.environ['GH_TOKEN']})
+            res = urllib.request.urlopen(req)
+            sha = json.loads(res.read())["sha"]
+          except Exception:
+            pass
+          payload = {"message": "debug output", "content": base64.b64encode(body.encode()).decode(), "branch": "main"}
+          if sha:
+            payload["sha"] = sha
+          data = json.dumps(payload).encode()
+          req = urllib.request.Request("https://api.github.com/repos/ibta2040/goth-rpg-vertical-slice/contents/debug/undercity_output.txt", data=data, headers={"Authorization": "Bearer " + os.environ['GH_TOKEN'], "Content-Type": "application/json"}, method="PUT")
           try:
             urllib.request.urlopen(req)
+            print("saved")
           except Exception as e:
-            print("comment failed:", e)
+            print("save failed:", e)
           PY
