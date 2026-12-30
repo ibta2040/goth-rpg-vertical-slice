@@ -71,6 +71,12 @@ RivercampEnemies="*res://scripts/rivercamp_enemies.gd"
 RivercampBoss="*res://scripts/rivercamp_boss.gd"
 RivercampGear="*res://scripts/rivercamp_gear.gd"
 RivercampCompanion="*res://scripts/rivercamp_companion.gd"
+HouseWar="*res://scripts/house_war.gd"
+Act3Quests="*res://scripts/act3_quests.gd"
+PlazaSiege="*res://scripts/plaza_siege.gd"
+GateWarden="*res://scripts/gate_warden.gd"
+SaveMigration="*res://scripts/save_migration.gd"
+AudioMixer="*res://scripts/audio_mixer.gd"
 
 [display]
 
