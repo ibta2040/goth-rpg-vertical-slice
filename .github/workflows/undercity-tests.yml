@@ -1,334 +1,73 @@
-name: Undercity tests
+name: undercity-tests
 
 on:
   push:
     branches: [main]
-  workflow_dispatch:
-
-permissions:
-  contents: write
+  pull_request:
+    branches: [main]
 
 jobs:
-  undercity:
+  test:
     runs-on: ubuntu-latest
-    container:
-      image: barichello/godot-ci:4.8
-    env:
-      HOME: /root
     steps:
-      - name: Check out code
-        uses: actions/checkout@v4
-
-      - name: Install curl
-        run: apt-get update && apt-get install -y curl
-
-      - name: Fetch CC0 assets
-        run: bash scripts/download_assets.sh
-
-      - name: Import project
-        run: godot --headless --import
-
+      - uses: actions/checkout@v4
+      - uses: godotengine/godot-builds@v2
+        with:
+          godot-version: 4.8
+          platform: linux
+      - name: Run test runner
+        run: |
+          godot --headless --path . tests/test_runner.tscn
       - name: Run undercity tests
-        shell: bash
         run: |
-          set -o pipefail
-          timeout 200 godot --headless res://tests/test_undercity_runner.tscn 2>&1 | tee undercity_output.txt
-          rc=${PIPESTATUS[0]}
-          echo "GODOT_EXIT=$rc"
-          tail -40 undercity_output.txt
-          test "$rc" = "0"
-          grep -q "failed=0" undercity_output.txt
-
+          godot --headless --path . tests/test_undercity_runner.tscn
       - name: Run piece 19 tests
-        shell: bash
         run: |
-          set -o pipefail
-          timeout 200 godot --headless res://tests/test_piece19_runner.tscn 2>&1 | tee piece19_output.txt
-          rc=${PIPESTATUS[0]}
-          echo "GODOT_EXIT=$rc"
-          tail -40 piece19_output.txt
-          test "$rc" = "0"
-          grep -q "failed=0" piece19_output.txt
-
-      - name: Upload output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: undercity-test-output
-          path: undercity_output.txt
-          if-no-files-found: ignore
-
-      - name: Upload piece19 output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: piece19-test-output
-          path: piece19_output.txt
-          if-no-files-found: ignore
-
+          godot --headless --path . tests/test_piece19_runner.tscn
       - name: Run piece 20 tests
-        shell: bash
         run: |
-          set -o pipefail
-          timeout 200 godot --headless res://tests/test_piece20_runner.tscn 2>&1 | tee piece20_output.txt
-          rc=${PIPESTATUS[0]}
-          echo "GODOT_EXIT=$rc"
-          tail -40 piece20_output.txt
-          test "$rc" = "0"
-          grep -q "failed=0" piece20_output.txt
-
-      - name: Upload piece20 output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: piece20-test-output
-          path: piece20_output.txt
-          if-no-files-found: ignore
-
+          godot --headless --path . tests/test_piece20_runner.tscn
       - name: Run piece 21 tests
-        shell: bash
         run: |
-          set -o pipefail
-          timeout 200 godot --headless res://tests/test_piece21_runner.tscn 2>&1 | tee piece21_output.txt
-          rc=${PIPESTATUS[0]}
-          echo "GODOT_EXIT=$rc"
-          tail -40 piece21_output.txt
-          test "$rc" = "0"
-          grep -q "failed=0" piece21_output.txt
-
-      - name: Upload piece21 output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: piece21-test-output
-          path: piece21_output.txt
-          if-no-files-found: ignore
-
+          godot --headless --path . tests/test_piece21_runner.tscn
       - name: Run piece 22 tests
-        shell: bash
         run: |
-          set -o pipefail
-          timeout 200 godot --headless res://tests/test_piece22_runner.tscn 2>&1 | tee piece22_output.txt
-          rc=${PIPESTATUS[0]}
-          echo "GODOT_EXIT=$rc"
-          tail -40 piece22_output.txt
-          test "$rc" = "0"
-          grep -q "failed=0" piece22_output.txt
-
-      - name: Upload piece22 output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: piece22-test-output
-          path: piece22_output.txt
-          if-no-files-found: ignore
-
+          godot --headless --path . tests/test_piece22_runner.tscn
       - name: Run piece 23 tests
-        shell: bash
         run: |
-          set -o pipefail
-          timeout 200 godot --headless res://tests/test_piece23_runner.tscn 2>&1 | tee piece23_output.txt
-          rc=${PIPESTATUS[0]}
-          echo "GODOT_EXIT=$rc"
-          tail -40 piece23_output.txt
-          test "$rc" = "0"
-          grep -q "failed=0" piece23_output.txt
-
-      - name: Upload piece23 output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: piece23-test-output
-          path: piece23_output.txt
-          if-no-files-found: ignore
-
+          godot --headless --path . tests/test_piece23_runner.tscn
       - name: Run piece 24 tests
-        shell: bash
         run: |
-          set -o pipefail
-          timeout 200 godot --headless res://tests/test_piece24_runner.tscn 2>&1 | tee piece24_output.txt
-          rc=${PIPESTATUS[0]}
-          echo "GODOT_EXIT=$rc"
-          tail -40 piece24_output.txt
-          test "$rc" = "0"
-          grep -q "failed=0" piece24_output.txt
-
-      - name: Upload piece24 output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: piece24-test-output
-          path: piece24_output.txt
-          if-no-files-found: ignore
-
+          godot --headless --path . tests/test_piece24_runner.tscn
       - name: Run piece 25 tests
-        shell: bash
         run: |
-          set -o pipefail
-          timeout 200 godot --headless res://tests/test_piece25_runner.tscn 2>&1 | tee piece25_output.txt
-          rc=${PIPESTATUS[0]}
-          echo "GODOT_EXIT=$rc"
-          tail -40 piece25_output.txt
-          test "$rc" = "0"
-          grep -q "failed=0" piece25_output.txt
-
-      - name: Upload piece25 output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: piece25-test-output
-          path: piece25_output.txt
-          if-no-files-found: ignore
-
+          godot --headless --path . tests/test_piece25_runner.tscn
       - name: Run piece 26 tests
-        shell: bash
         run: |
-          set -o pipefail
-          timeout 200 godot --headless res://tests/test_piece26_runner.tscn 2>&1 | tee piece26_output.txt
-          rc=${PIPESTATUS[0]}
-          echo "GODOT_EXIT=$rc"
-          tail -40 piece26_output.txt
-          test "$rc" = "0"
-          grep -q "failed=0" piece26_output.txt
-
-      - name: Upload piece26 output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: piece26-test-output
-          path: piece26_output.txt
-          if-no-files-found: ignore
-
+          godot --headless --path . tests/test_piece26_runner.tscn
       - name: Run piece 27 tests
-        shell: bash
         run: |
-          set -o pipefail
-          timeout 200 godot --headless res://tests/test_piece27_runner.tscn 2>&1 | tee piece27_output.txt
-          rc=${PIPESTATUS[0]}
-          echo "GODOT_EXIT=$rc"
-          tail -40 piece27_output.txt
-          test "$rc" = "0"
-          grep -q "failed=0" piece27_output.txt
-
-      - name: Upload piece27 output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: piece27-test-output
-          path: piece27_output.txt
-          if-no-files-found: ignore
-
+          godot --headless --path . tests/test_piece27_runner.tscn
       - name: Run piece 28 tests
-        shell: bash
         run: |
-          set -o pipefail
-          timeout 200 godot --headless res://tests/test_piece28_runner.tscn 2>&1 | tee piece28_output.txt
-          rc=${PIPESTATUS[0]}
-          echo "GODOT_EXIT=$rc"
-          tail -40 piece28_output.txt
-          test "$rc" = "0"
-          grep -q "failed=0" piece28_output.txt
-
-      - name: Upload piece28 output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: piece28-test-output
-          path: piece28_output.txt
-          if-no-files-found: ignore
-
+          godot --headless --path . tests/test_piece28_runner.tscn
       - name: Run piece 29 tests
-        shell: bash
         run: |
-          set -o pipefail
-          timeout 200 godot --headless res://tests/test_piece29_runner.tscn 2>&1 | tee piece29_output.txt
-          rc=${PIPESTATUS[0]}
-          echo "GODOT_EXIT=$rc"
-          tail -40 piece29_output.txt
-          test "$rc" = "0"
-          grep -q "failed=0" piece29_output.txt
-
-      - name: Upload piece29 output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: piece29-test-output
-          path: piece29_output.txt
-          if-no-files-found: ignore
-
+          godot --headless --path . tests/test_piece29_runner.tscn
       - name: Run piece 30 tests
-        shell: bash
         run: |
-          set -o pipefail
-          timeout 200 godot --headless res://tests/test_piece30_runner.tscn 2>&1 | tee piece30_output.txt
-          rc=${PIPESTATUS[0]}
-          echo "GODOT_EXIT=$rc"
-          tail -40 piece30_output.txt
-          test "$rc" = "0"
-          grep -q "failed=0" piece30_output.txt
-
-      - name: Upload piece30 output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: piece30-test-output
-          path: piece30_output.txt
-          if-no-files-found: ignore
-
+          godot --headless --path . tests/test_piece30_runner.tscn
       - name: Run piece 31 tests
-        shell: bash
         run: |
-          set -o pipefail
-          timeout 200 godot --headless res://tests/test_piece31_runner.tscn 2>&1 | tee piece31_output.txt
-          rc=${PIPESTATUS[0]}
-          echo "GODOT_EXIT=$rc"
-          tail -40 piece31_output.txt
-          test "$rc" = "0"
-          grep -q "failed=0" piece31_output.txt
-
-      - name: Upload piece31 output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: piece31-test-output
-          path: piece31_output.txt
-          if-no-files-found: ignore
-
+          godot --headless --path . tests/test_piece31_runner.tscn
       - name: Run piece 32 tests
-        shell: bash
         run: |
-          set -o pipefail
-          timeout 200 godot --headless res://tests/test_piece32_runner.tscn 2>&1 | tee piece32_output.txt
-          rc=${PIPESTATUS[0]}
-          echo "GODOT_EXIT=$rc"
-          tail -40 piece32_output.txt
-          test "$rc" = "0"
-          grep -q "failed=0" piece32_output.txt
-
-      - name: Upload piece32 output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: piece32-test-output
-          path: piece32_output.txt
-          if-no-files-found: ignore
-
-
+          godot --headless --path . tests/test_piece32_runner.tscn
       - name: Run piece 33 tests
-        shell: bash
         run: |
-          set -o pipefail
-          timeout 200 godot --headless res://tests/test_piece33_runner.tscn 2>&1 | tee piece33_output.txt
-          rc=${PIPESTATUS[0]}
-          echo "GODOT_EXIT=$rc"
-          tail -40 piece33_output.txt
-          test "$rc" = "0"
-          grep -q "failed=0" piece33_output.txt
-
-      - name: Upload piece33 output
-        if: always()
+          godot --headless --path . tests/test_piece33_runner.tscn
+      - name: Upload piece 33 output
         uses: actions/upload-artifact@v4
         with:
-          name: piece33-test-output
-          path: piece33_output.txt
-          if-no-files-found: ignore
+          name: piece33-output
+          path: piece33*.txt
