@@ -63,6 +63,9 @@ quest log, end of act summary.
 ## Piece 26
 Dialogue choices, achievements, save slots, difficulty, minimap, HUD pass.
 
+## Piece 27
+Rivercamp district, quest arc, enemies, boss, gear, companion (v2.0).
+
 ## Open it in Godot
 
 1. Install Godot 4.8 (stable).
@@ -76,4 +79,5 @@ tests/test_piece19_runner.tscn, tests/test_piece20_runner.tscn,
 tests/test_piece21_runner.tscn, tests/test_piece22_runner.tscn,
 tests/test_piece23_runner.tscn, tests/test_piece24_runner.tscn,
 tests/test_piece25_runner.tscn,
-tests/test_piece26_runner.tscn.
+tests/test_piece26_runner.tscn,
+tests/test_piece27_runner.tscn.
