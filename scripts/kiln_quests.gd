@@ -1,164 +1,153 @@
 extends Node
-## Kiln quarter quests.
+## Kiln quests.
 
-const MAIN_QUESTS: Array = [
-	"Main: Fire in the kiln",
-	"Main: Mould and metal",
-	"Main: Coal run",
-	"Main: Kilnmaster's choice",
+const QUESTS: Array = [
+	{"name": "Main: Fire in the kiln", "type": "main", "steps": 3, "reward_gold": 20, "reward_item": "kiln_core", "journal": "Fire in the kiln", "choice": false, "fail_step": 1},
+	{"name": "Main: Mould and metal", "type": "main", "steps": 3, "reward_gold": 25, "reward_item": "ash_charm", "journal": "Mould and metal", "choice": false, "fail_step": 2},
+	{"name": "Main: Coal run", "type": "main", "steps": 2, "reward_gold": 15, "reward_item": "coal", "journal": "Coal run", "choice": false, "fail_step": 1},
+	{"name": "Main: Kilnmaster's choice", "type": "main", "steps": 3, "reward_gold": 40, "reward_item": "kilnmaster_vul_hammer", "journal": "Kilnmaster's choice", "choice": true, "fail_step": 2},
+	{"name": "Side: Ash hound hunt", "type": "side", "steps": 2, "reward_gold": 12, "reward_item": "ash_charm", "journal": "Ash hound hunt", "choice": false, "fail_step": 1},
+	{"name": "Side: Coal delivery", "type": "side", "steps": 2, "reward_gold": 8, "reward_item": "coal", "journal": "Coal delivery", "choice": false, "fail_step": 1},
+	{"name": "Side: Overseer's ledger", "type": "side", "steps": 3, "reward_gold": 18, "reward_item": "ledger_page", "journal": "Overseer's ledger", "choice": false, "fail_step": 2},
 ]
 
-const SIDE_QUESTS: Array = [
-	"Side: Ash hound hunt",
-	"Side: Coal delivery",
-	"Side: Overseer's ledger",
-]
-
-const QUESTS: Dictionary = {
-	"Main: Fire in the kiln": {"type": "main", "fail_step": 2, "end_state": "lit", "reward_gold": 0, "reward_item": "", "giver": "the kiln overseer", "finisher": "the ash worker"},
-	"Main: Mould and metal": {"type": "main", "fail_step": 2, "end_state": "cast", "reward_gold": 0, "reward_item": "", "giver": "the mould maker", "finisher": "the kiln smith"},
-	"Main: Coal run": {"type": "main", "fail_step": 2, "end_state": "delivered", "reward_gold": 0, "reward_item": "", "giver": "the coal hauler", "finisher": "the fireman"},
-	"Main: Kilnmaster's choice": {"type": "main", "fail_step": 3, "end_state": "decided", "reward_gold": 0, "reward_item": "kiln_key", "giver": "Kilnmaster Vul", "finisher": "the player", "choice": true},
-	"Side: Ash hound hunt": {"type": "side", "fail_step": 1, "end_state": "hunted", "reward_gold": 12, "reward_item": "ash_charm", "giver": "the guard", "finisher": "the hunter"},
-	"Side: Coal delivery": {"type": "side", "fail_step": 1, "end_state": "delivered", "reward_gold": 8, "reward_item": "coal", "giver": "the coal hauler", "finisher": "the overseer"},
-	"Side: Overseer's ledger": {"type": "side", "fail_step": 1, "end_state": "found", "reward_gold": 15, "reward_item": "ledger_page", "giver": "the clerk", "finisher": "the overseer"},
-}
-
-var started: Array = []
-var finished: Array = []
+var active: Dictionary = {}
 var failed: Dictionary = {}
-var quest_steps: Dictionary = {}
-var choice_made: String = ""
-
-const CHOICE_OPTIONS: Array = ["spare", "slay", "mercy", "execute", "free", "kill", "burn", "release"]
+var choice: String = ""
 
 func quest_count() -> int:
 	return QUESTS.size()
 
 func main_count() -> int:
-	return MAIN_QUESTS.size()
+	var c: int = 0
+	for q in QUESTS:
+		if q["type"] == "main":
+			c += 1
+	return c
 
 func side_count() -> int:
-	return SIDE_QUESTS.size()
+	var c: int = 0
+	for q in QUESTS:
+		if q["type"] == "side":
+			c += 1
+	return c
 
 func has_quest(name: String) -> bool:
-	return QUESTS.has(name)
+	for q in QUESTS:
+		if q["name"] == name:
+			return true
+	return false
+
+func _quest(name: String) -> Dictionary:
+	for q in QUESTS:
+		if q["name"] == name:
+			return q
+	return {}
 
 func is_main(name: String) -> bool:
-	return MAIN_QUESTS.has(name)
+	var q: Dictionary = _quest(name)
+	if q.is_empty():
+		return false
+	return q.get("type", "") == "main"
 
 func is_side(name: String) -> bool:
-	return SIDE_QUESTS.has(name)
+	var q: Dictionary = _quest(name)
+	if q.is_empty():
+		return false
+	return q.get("type", "") == "side"
 
-func quest_list() -> Array:
-	return QUESTS.keys()
-
-func main_quests() -> Array:
-	return MAIN_QUESTS.duplicate()
-
-func side_quests() -> Array:
-	return SIDE_QUESTS.duplicate()
+func fail_step_index(name: String) -> int:
+	var q: Dictionary = _quest(name)
+	if q.is_empty():
+		return 0
+	return int(q.get("fail_step", 1))
 
 func start_quest(name: String) -> bool:
-	if not QUESTS.has(name):
+	if not has_quest(name):
 		return false
-	if started.has(name):
-		return false
-	started.append(name)
-	quest_steps[name] = 1
-	return true
-
-func advance_quest(name: String, step: int) -> bool:
-	if not started.has(name):
-		return false
-	quest_steps[name] = step
+	active[name] = 1
+	failed.erase(name)
 	return true
 
 func current_step(name: String) -> int:
-	return int(quest_steps.get(name, 0))
+	return int(active.get(name, 0))
 
-func fail_step_index(name: String) -> int:
-	if not QUESTS.has(name):
-		return 0
-	return int(QUESTS[name].get("fail_step", 1))
-
-func fail_quest(name: String, step: int) -> bool:
-	if not started.has(name):
+func advance_quest(name: String) -> bool:
+	if not active.has(name):
 		return false
-	if step != fail_step_index(name):
-		return false
-	failed[name] = true
-	return true
-
-func is_failed(name: String) -> bool:
-	return bool(failed.get(name, false))
+	var q: Dictionary = _quest(name)
+	var steps: int = int(q.get("steps", 1))
+	if int(active[name]) < steps:
+		active[name] = int(active[name]) + 1
+		return true
+	return false
 
 func finish_quest(name: String) -> bool:
-	if not started.has(name):
+	if not has_quest(name):
 		return false
-	if is_failed(name):
-		return false
-	if not finished.has(name):
-		finished.append(name)
+	active[name] = int(_quest(name).get("steps", 1))
+	failed.erase(name)
 	return true
+
+func fail_quest(name: String, step: int) -> bool:
+	if not has_quest(name):
+		return false
+	if int(active.get(name, 0)) == 0:
+		active[name] = 1
+	if int(active[name]) == step:
+		failed[name] = true
+		return true
+	return false
+
+func is_failed(name: String) -> bool:
+	return failed.has(name)
 
 func end_state(name: String) -> String:
-	if not QUESTS.has(name):
-		return ""
-	if is_failed(name):
+	if failed.has(name):
 		return "failed"
-	if finished.has(name):
-		return str(QUESTS[name].get("end_state", "done"))
-	return "active"
+	if int(active.get(name, 0)) >= int(_quest(name).get("steps", 1)):
+		return "complete"
+	if active.has(name):
+		return "in_progress"
+	return "not_started"
 
 func reward_gold(name: String) -> int:
-	if not QUESTS.has(name):
+	var q: Dictionary = _quest(name)
+	if q.is_empty():
 		return 0
-	return int(QUESTS[name].get("reward_gold", 0))
+	return int(q.get("reward_gold", 0))
 
 func reward_item(name: String) -> String:
-	if not QUESTS.has(name):
+	var q: Dictionary = _quest(name)
+	if q.is_empty():
 		return ""
-	return str(QUESTS[name].get("reward_item", ""))
+	return str(q.get("reward_item", ""))
 
 func journal_entry(name: String) -> String:
-	if not QUESTS.has(name):
+	var q: Dictionary = _quest(name)
+	if q.is_empty():
 		return ""
-	return "journal_" + name.to_lower().replace(" ", "_").replace(":", "")
+	return str(q.get("journal", ""))
 
 func is_choice_quest(name: String) -> bool:
-	if not QUESTS.has(name):
+	var q: Dictionary = _quest(name)
+	if q.is_empty():
 		return false
-	return bool(QUESTS[name].get("choice", false))
+	return bool(q.get("choice", false))
 
-func has_choice(name: String) -> bool:
-	return is_choice_quest(name)
-
-func choice_options() -> Array:
-	return CHOICE_OPTIONS.duplicate()
-
-func make_choice(choice: String) -> bool:
-	var c := choice.strip_edges().to_lower()
-	if not CHOICE_OPTIONS.has(c):
-		return false
-	choice_made = c
-	return true
-
-func choice_result() -> String:
-	return choice_made
+func make_choice(outcome: String) -> bool:
+	if outcome == "spare" or outcome == "slay":
+		choice = outcome
+		return true
+	return false
 
 func choice_outcome() -> String:
-	return choice_made
-
-func chosen_outcome() -> String:
-	return choice_made
+	return choice
 
 func two_outcomes() -> Array:
 	return ["spare", "slay"]
 
 func reset() -> void:
-	started.clear()
-	finished.clear()
+	active.clear()
 	failed.clear()
-	quest_steps.clear()
-	choice_made = ""
+	choice = ""
