@@ -24,6 +24,25 @@ Goal: solve the main quest chain, choose a side, and claim the Iron Seat.
 Start a new game from the main menu. Move with WASD, talk to
 Lord Vane at the castle gate to begin. Use E to interact, Esc to pause.
 
+## Controls
+
+| Action | Key |
+| --- | --- |
+| Move | W A S D |
+| Sprint | Shift |
+| Jump | Space |
+| Dodge | Ctrl |
+| Light attack | Left mouse |
+| Heavy attack | Right mouse |
+| Block | Q |
+| Lock on | T |
+| Interact / talk / shop | E |
+| Journal | J |
+| Map | M |
+| Pause and save menu | Esc |
+| Quick save | F5 |
+| Quick load | F9 |
+
 ## Undercity (v0.9)
 
 Prison and sewers district below the city. It adds 4 main and 4 side
@@ -96,6 +115,12 @@ market day festival, guild contracts, Blinded status (v2.7).
 Estate upgrades, night siege event, espionage, two companions, faction endgame,
 Pale Envoy boss, horse travel, five achievements (v2.8).
 
+## Piece 40
+Performance modes (low, medium, high), pause and save menu flow with overwrite
+confirm, first-time tutorial, quest compass strip, shop trade and barter with
+daily restock timer, weather and time effect pass, travel link checks, quest
+sweep tests (v3.3).
+
 ## Open it in Godot
 
 1. Install Godot 4.8 (stable).
@@ -116,5 +141,7 @@ tests/test_piece30_runner.tscn,
 tests/test_piece31_runner.tscn,
 tests/test_piece32_runner.tscn,
 tests/test_piece33_runner.tscn,
-tests/test_piece34_runner.tscn,
-tests/test_piece35_runner.tscn.
+tests/test_piece34_runner.tscn, tests/test_piece35_runner.tscn,
+tests/test_piece36_runner.tscn, tests/test_piece37_runner.tscn,
+tests/test_piece38_runner.tscn, tests/test_piece39_runner.tscn,
+tests/test_piece40_runner.tscn.
