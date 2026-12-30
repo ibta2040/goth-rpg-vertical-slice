@@ -15,3 +15,6 @@ The world reacts to the player through reputation and arena fights.
 
 ## Piece 21
 The harbour opens and crime has consequences.
+
+## Piece 22
+The harbour becomes a real place with travel, quests, enemies, guards, companion gear and sound.
