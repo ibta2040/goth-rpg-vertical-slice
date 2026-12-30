@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   undercity:
     runs-on: ubuntu-latest
@@ -36,6 +39,17 @@ jobs:
           test "$rc" = "0"
           grep -q "failed=0" undercity_output.txt
 
+      - name: Run piece 19 tests
+        shell: bash
+        run: |
+          set -o pipefail
+          timeout 200 godot --headless res://tests/test_piece19_runner.tscn 2>&1 | tee piece19_output.txt
+          rc=${PIPESTATUS[0]}
+          echo "GODOT_EXIT=$rc"
+          tail -40 piece19_output.txt
+          test "$rc" = "0"
+          grep -q "failed=0" piece19_output.txt
+
       - name: Upload output
         if: always()
         uses: actions/upload-artifact@v4
@@ -43,3 +57,31 @@ jobs:
           name: undercity-test-output
           path: undercity_output.txt
           if-no-files-found: ignore
+
+      - name: Save output to repo for debugging
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, os, base64
+          text = open('undercity_output.txt').read() if os.path.exists('undercity_output.txt') else 'no output'
+          body = text[-12000:]
+          sha = None
+          try:
+            req = urllib.request.Request("https://api.github.com/repos/ibta2040/goth-rpg-vertical-slice/contents/debug/undercity_output.txt?ref=main", headers={"Authorization": "Bearer " + os.environ['GH_TOKEN']})
+            res = urllib.request.urlopen(req)
+            sha = json.loads(res.read())["sha"]
+          except Exception:
+            pass
+          payload = {"message": "debug output", "content": base64.b64encode(body.encode()).decode(), "branch": "main"}
+          if sha:
+            payload["sha"] = sha
+          data = json.dumps(payload).encode()
+          req = urllib.request.Request("https://api.github.com/repos/ibta2040/goth-rpg-vertical-slice/contents/debug/undercity_output.txt", data=data, headers={"Authorization": "Bearer " + os.environ['GH_TOKEN'], "Content-Type": "application/json"}, method="PUT")
+          try:
+            urllib.request.urlopen(req)
+            print("saved")
+          except Exception as e:
+            print("save failed:", e)
+          PY
