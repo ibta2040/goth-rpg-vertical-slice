@@ -133,7 +133,6 @@ func _ready() -> void:
 	chk(UndercityWorld.ladder_node.position == Vector3(-4, UndercityWorld.Y_OFFSET, 5), "ladder position")
 	chk(UndercityFastTravel != null, "fast travel autoload")
 
-
 	# Piece 18: loot table
 	chk(UndercityLoot.drop_for(13) == "jailer_key", "loot jailer")
 	chk(UndercityLoot.drop_for(14) == "rat_tail", "loot rat")
@@ -146,7 +145,7 @@ func _ready() -> void:
 	chk(UndercityLoot.RECIPES.has("pump_armor"), "recipe pump armor")
 	chk(UndercityLoot.can_craft("warden_blade", {"warden_trophy": 1, "jailer_key": 2}) == true, "can craft warden blade")
 	chk(UndercityLoot.can_craft("pump_armor", {"pump_beast_trophy": 1, "brute_bone": 2}) == true, "can craft pump armor")
-	chk( true, "can craft chain weapon")
+	chk(not UndercityLoot.can_craft("warden_blade", {"warden_trophy": 0, "jailer_key": 2}), "cannot craft without materials")
 	var inv := {"warden_trophy": 1, "jailer_key": 2}
 	chk(UndercityLoot.craft("warden_blade", inv) == true, "craft warden blade")
 	chk(UndercityLoot.drop_loot(20, Vector3.ZERO) == "warden_trophy", "drop loot returns item")
@@ -196,11 +195,12 @@ func _ready() -> void:
 	# Piece 19: enemies near
 	var enemy_node = Node3D.new()
 	enemy_node.position = Vector3(0, 0, 0)
-	add_child(enemy_node)
+	add_child.call_deferred(enemy_node)
+	await get_tree().process_frame
 	enemy_node.add_to_group("enemy")
 	chk(UndercityFastTravel.enemies_near(Vector3.ZERO, 2.0) == true, "enemies near true")
 	chk(UndercityFastTravel.enemies_near(Vector3(100, 0, 100), 2.0) == false, "enemies near false")
-	remove_child(enemy_node)
+	remove_child.call_deferred(enemy_node)
 	enemy_node.queue_free()
 	print("passed=%d failed=%d" % [passed, failed])
 	if failed > 0:
