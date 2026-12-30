@@ -82,6 +82,11 @@ Old Mine dungeon, traps, Mine Foreman, loot tables, controller support, strings,
 Prison and sewers district, visiting day and escape quests, side quests,
 prison trustee and sewer crawler enemies, Turnkey boss, escape heat (v2.5).
 
+## Piece 33
+Kiln quarter below the city plaza, five rooms, four main and three side quests,
+Ash Hound and Kiln Smith enemies with elites, Kilnmaster Vul boss, crafting
+tier 3 with coal recipes and a kiln vendor, Burn status (v2.6).
+
 ## Open it in Godot
 
 1. Install Godot 4.8 (stable).
@@ -93,11 +98,12 @@ prison trustee and sewer crawler enemies, Turnkey boss, escape heat (v2.5).
 Headless tests: tests/test_runner.tscn, tests/test_undercity_runner.tscn,
 tests/test_piece19_runner.tscn, tests/test_piece20_runner.tscn,
 tests/test_piece21_runner.tscn, tests/test_piece22_runner.tscn,
-tests/test_piece23_runner.tscn, tests/test_piece24_runner.tscn, tests/test_piece25_runner.tscn,
-tests/test_piece26_runner.tscn,
+tests/test_piece23_runner.tscn, tests/test_piece24_runner.tscn,
+tests/test_piece25_runner.tscn, tests/test_piece26_runner.tscn,
 tests/test_piece27_runner.tscn,
 tests/test_piece28_runner.tscn,
 tests/test_piece29_runner.tscn,
 tests/test_piece30_runner.tscn,
 tests/test_piece31_runner.tscn,
-tests/test_piece32_runner.tscn.
+tests/test_piece32_runner.tscn,
+tests/test_piece33_runner.tscn.
