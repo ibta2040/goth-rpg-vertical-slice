@@ -124,7 +124,13 @@ func _ready() -> void:
 	chk(StatsScreen.get_stats().get("sieges_won", 0) == 1, "stats sieges")
 	chk(StatsScreen.get_stats().get("play_time", 0.0) == 12.5, "stats time")
 	StatsScreen.save_stats()
-	StatsScreen.reset_stats()
+	StatsScreen.kills = 0
+	StatsScreen.quests_done = 0
+	StatsScreen.gold_earned = 0
+	StatsScreen.fish_caught = 0
+	StatsScreen.card_wins = 0
+	StatsScreen.sieges_won = 0
+	StatsScreen.play_time = 0.0
 	chk(StatsScreen.load_stats() == true, "stats load")
 	chk(StatsScreen.get_stats().get("kills", 0) == 2, "stats survive load")
 	chk(StatsScreen.journal_page().length() > 0, "journal page")
