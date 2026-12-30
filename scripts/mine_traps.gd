@@ -19,7 +19,7 @@ func has_trap(name: String) -> bool:
 func warning(trap: String) -> String:
 	var key: String = "trap_" + trap + "_warning"
 	if MineStrings and MineStrings.has(key):
-		return MineStrings.get(key)
+		return MineStrings.value(key)
 	return key
 
 func damage(trap: String) -> float:
