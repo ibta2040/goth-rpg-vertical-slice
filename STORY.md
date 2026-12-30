@@ -42,3 +42,7 @@ A new river district with its own arc, enemies, boss, gear and companion.
 ## Piece 28
 The house war and third act: factions, act 3 quests, plaza siege,
 Gate Warden, save migration and audio mixer.
+
+## Piece 29
+The palace and the end: district, quests, Regent, endgame,
+new game plus and accessibility.
