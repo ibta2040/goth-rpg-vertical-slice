@@ -68,3 +68,7 @@ Sound routed: no new Sound calls added; skipped where no matching stream or call
 ## Piece 28
 House war, act 3 quests, plaza siege, Gate Warden, save migration, audio mixer.
 Sound routed: no new Sound calls added; skipped where no matching stream or call.
+
+## Piece 29
+Palace district, main quests, Regent boss, endgame, new game plus, accessibility.
+Sound routed: no new Sound calls added; skipped where no matching stream or call.
