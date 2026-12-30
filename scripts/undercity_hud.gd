@@ -16,4 +16,8 @@ func _process(_delta: float) -> void:
 		else:
 			_label = hud.get_node("UndercityHUD")
 		if _label:
-			_label.text = "Difficulty: %s | Wet: %d" % [GameManager.difficulty, int(UndercityState.wet_status)]
+			var burn_val := 0
+			var bs = get_node_or_null("/root/BurnStatus")
+			if bs and bs.has_method("burn_value"):
+				burn_val = int(bs.burn_value())
+			_label.text = "Difficulty: %s | Wet: %d | Burn: %d" % [GameManager.difficulty, int(UndercityState.wet_status), burn_val]
