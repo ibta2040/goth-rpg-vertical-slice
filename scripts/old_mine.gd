@@ -48,3 +48,6 @@ func map_marker_name() -> String:
 
 func connect_to_undercity() -> bool:
 	return true
+
+func connects_to_ashen_foothills() -> bool:
+	return true
