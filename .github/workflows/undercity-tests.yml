@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   undercity:
@@ -65,16 +65,3 @@ jobs:
           name: piece19-test-output
           path: piece19_output.txt
           if-no-files-found: ignore
-
-      - name: Commit debug output
-        if: always()
-        run: |
-          mkdir -p debug
-          cp undercity_output.txt debug/undercity_output.txt 2>/dev/null || true
-          cp piece19_output.txt debug/piece19_output.txt 2>/dev/null || true
-          git config user.email "actions@github.com"
-          git config user.name "github-actions"
-          git add debug/undercity_output.txt debug/piece19_output.txt 2>/dev/null || true
-          FAILMSG=$(grep "FAIL:" undercity_output.txt | head -1 || true)
-          git commit -m "debug: $FAILMSG" || true
-          git push origin HEAD:main || true
