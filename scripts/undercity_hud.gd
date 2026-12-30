@@ -20,4 +20,8 @@ func _process(_delta: float) -> void:
 			var bs = get_node_or_null("/root/BurnStatus")
 			if bs and bs.has_method("burn_value"):
 				burn_val = int(bs.burn_value())
-			_label.text = "Difficulty: %s | Wet: %d | Burn: %d" % [GameManager.difficulty, int(UndercityState.wet_status), burn_val]
+			var blind_val := 0
+			var bs2 = get_node_or_null("/root/BlindedStatus")
+			if bs2 and bs2.has_method("blind_value"):
+				blind_val = int(bs2.blind_value())
+			_label.text = "Difficulty: %s | Wet: %d | Burn: %d | Blinded: %d" % [GameManager.difficulty, int(UndercityState.wet_status), burn_val, blind_val]
