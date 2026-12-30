@@ -31,8 +31,5 @@ func keys() -> Array:
 func has(key: String) -> bool:
 	return STRINGS.has(key)
 
-func get(key: String) -> String:
-	return str(STRINGS.get(key, key))
-
 func value(key: String) -> String:
-	return get(key)
+	return str(STRINGS.get(key, key))
