@@ -89,6 +89,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		GameManager.save_settings()
 		get_tree().paused = not get_tree().paused
+	# quick save / load
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_F5:
+			if not _in_menu():
+				GameManager.save_game()
+				_show_quick_note("Saved")
+		elif event.keycode == KEY_F9:
+			if not _in_menu():
+				GameManager.load_game()
+				_show_quick_note("Loaded")
 
 func _physics_process(delta: float) -> void:
 	# gravity
@@ -353,6 +363,25 @@ func add_xp(amount: int) -> void:
 		max_stamina += 10
 		health = max_health
 		stamina = max_stamina
+
+func _in_menu() -> bool:
+	var scene = get_tree().current_scene
+	if scene == null:
+		return true
+	var path = scene.scene_file_path
+	if path.find("menu") >= 0:
+		return true
+	return get_tree().paused
+
+func _show_quick_note(text: String) -> void:
+	var lbl = Label3D.new()
+	lbl.text = text
+	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	add_child(lbl)
+	lbl.global_position = global_position + Vector3(0, 2.5, 0)
+	var tw = create_tween()
+	tw.tween_property(lbl, "global_position", lbl.global_position + Vector3(0, 1.0, 0), 1.0)
+	tw.tween_callback(lbl.queue_free)
 
 func _find_anim_player(n: Node) -> AnimationPlayer:
 	if n is AnimationPlayer:
