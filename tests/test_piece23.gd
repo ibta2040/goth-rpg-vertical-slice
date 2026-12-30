@@ -139,7 +139,7 @@ func _ready() -> void:
 	if FileAccess.file_exists(UndercityState.SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(UndercityState.SAVE_PATH))
 	UndercityState.reset_state()
-	chk(UndercityState.load_state() == true, "undercity clean save loads")
+	chk(UndercityState.load_state() == false, "undercity clean save returns default")
 	chk(UndercityState.arena_tier == 1, "clean arena tier")
 	chk(UndercityState.arena_tier2_unlocked == false, "clean arena unlock")
 
