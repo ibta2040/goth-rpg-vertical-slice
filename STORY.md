@@ -66,3 +66,11 @@ firing floor, coal store, overseer office. Four main and three side
 quests, Ash Hound and Kiln Smith enemies with elites, Kilnmaster Vul
 boss with three phases and a unique drop, crafting tier 3 with coal
 recipes and a kiln vendor, and the Burn status.
+
+## Piece 34
+Lantern Row, the merchant and festival quarter: gate arch, lamp market,
+spice row, money changers, puppet stage, back alley. Market day festival
+once a week with stalls, prices down by a fifth, three rare vendors and
+a festival quest. Four main and four side quests, Lamp Thief and Row
+Enforcer enemies with elites, Lantern Broker boss with three phases and a
+hidden-chest lamp drop, guild contracts board, and the Blinded status.
