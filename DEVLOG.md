@@ -36,3 +36,6 @@
 - Settings: pause menu music/sound volume and screen-flash toggle, saved and applied.
 - Balance: cap 12 live enemies per district (undercity 12, others 8-10), clear enemies beyond 40 units.
 - Enemy manager: scripts/enemy_manager.gd.
+
+## Piece 21
+Harbour quarter, crime system, companion growth, recent events.
