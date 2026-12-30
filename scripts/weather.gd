@@ -1,5 +1,5 @@
 extends Node
-## Weather: rain, fog, clear.
+## Weather: rain, fog, snow, ash, clear.
 
 var weather: String = "clear"
 var enabled: bool = true
@@ -9,11 +9,14 @@ func set_weather(kind: String) -> void:
 	if not enabled:
 		weather = "clear"
 		return
-	if kind == "snow" or kind == "rain" or kind == "fog" or kind == "clear":
+	if kind == "snow" or kind == "rain" or kind == "fog" or kind == "ash" or kind == "clear":
 		weather = kind
 
 func is_snow() -> bool:
 	return weather == "snow"
+
+func is_ash() -> bool:
+	return weather == "ash"
 
 func is_fog() -> bool:
 	return weather == "fog"
@@ -42,6 +45,8 @@ func light_level() -> float:
 		return 0.85
 	if weather == "snow":
 		return 0.9
+	if weather == "ash":
+		return 0.75
 	return 1.0
 
 func guard_sight_multiplier() -> float:
@@ -49,6 +54,8 @@ func guard_sight_multiplier() -> float:
 		return 0.85
 	if weather == "snow":
 		return 0.9
+	if weather == "ash":
+		return 0.8
 	return 1.0
 
 func is_rain() -> bool:
