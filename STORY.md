@@ -35,3 +35,6 @@ a quest log, and an end of act summary.
 ## Piece 26
 Player control and small rewards: dialogue choices, achievements,
 save slots, difficulty, minimap, and HUD pass.
+
+## Piece 27
+A new river district with its own arc, enemies, boss, gear and companion.
