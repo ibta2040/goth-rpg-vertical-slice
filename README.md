@@ -60,6 +60,9 @@ stats screen.
 Main quest chain The Missing Ledger, Collector boss, weather, stealth,
 quest log, end of act summary.
 
+## Piece 26
+Dialogue choices, achievements, save slots, difficulty, minimap, HUD pass.
+
 ## Open it in Godot
 
 1. Install Godot 4.8 (stable).
@@ -71,4 +74,6 @@ quest log, end of act summary.
 Headless tests: tests/test_runner.tscn, tests/test_undercity_runner.tscn,
 tests/test_piece19_runner.tscn, tests/test_piece20_runner.tscn,
 tests/test_piece21_runner.tscn, tests/test_piece22_runner.tscn,
-tests/test_piece23_runner.tscn, tests/test_piece24_runner.tscn, tests/test_piece25_runner.tscn.
+tests/test_piece23_runner.tscn, tests/test_piece24_runner.tscn,
+tests/test_piece25_runner.tscn,
+tests/test_piece26_runner.tscn.
