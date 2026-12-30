@@ -182,25 +182,25 @@ func spawn_enemies() -> void:
 			if script == null:
 				continue
 			var e = script.new()
+			add_child(e)
 			if m is Marker3D:
 				e.global_position = _safe_spawn_position(m.global_position)
-			add_child(e)
 			spawned_enemies.append(e)
 			enemies.append(e)
 	if warden_spawn:
 		var ws = load("res://scripts/boss_prison_warden.gd")
 		if ws:
 			var w = ws.new()
-			w.global_position = _safe_spawn_position(warden_spawn.global_position)
 			add_child(w)
+			w.global_position = _safe_spawn_position(warden_spawn.global_position)
 			spawned_enemies.append(w)
 			enemies.append(w)
 	if pump_beast_spawn:
 		var ps = load("res://scripts/boss_pump_beast.gd")
 		if ps:
 			var b = ps.new()
-			b.global_position = _safe_spawn_position(pump_beast_spawn.global_position)
 			add_child(b)
+			b.global_position = _safe_spawn_position(pump_beast_spawn.global_position)
 			spawned_enemies.append(b)
 			enemies.append(b)
 
