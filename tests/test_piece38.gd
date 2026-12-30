@@ -158,6 +158,7 @@ func _ready() -> void:
 	chk(StatsScreen.play_time_minutes() == 1, "play minutes")
 	chk(StatsScreen.format_play_time() == "0:01:05", "time format")
 	chk(StatsScreen.play_time_text().contains("Play time:"), "time text")
+	Sound.shutdown()
 	print("passed=%d failed=%d" % [passed, failed])
 	if failed > 0:
 		get_tree().quit(1)
