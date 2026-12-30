@@ -38,3 +38,7 @@ save slots, difficulty, minimap, and HUD pass.
 
 ## Piece 27
 A new river district with its own arc, enemies, boss, gear and companion.
+
+## Piece 28
+The house war and third act: factions, act 3 quests, plaza siege,
+Gate Warden, save migration and audio mixer.
