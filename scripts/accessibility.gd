@@ -2,6 +2,7 @@ extends Node
 ## Accessibility settings.
 
 var text_size: int = 1
+var enemy_windup_slow: bool = false
 var star_pattern: bool = false
 var wanted_star_pattern: bool = false
 var hold_to_act: bool = false
@@ -17,6 +18,22 @@ func has_three_text_sizes() -> bool:
 func set_text_size(value: int) -> void:
 	text_size = clamp(value, 0, 2)
 	save_state()
+
+func text_size_step() -> int:
+	return 1
+
+func step_text_size() -> void:
+	set_text_size(text_size + 1)
+
+func set_enemy_windup_slow(value: bool) -> void:
+	enemy_windup_slow = value
+	save_state()
+
+func slows_enemy_windup() -> bool:
+	return enemy_windup_slow
+
+func enemy_windup_slow_enabled() -> bool:
+	return enemy_windup_slow
 
 func set_star_pattern(value: bool) -> void:
 	star_pattern = value
@@ -39,6 +56,7 @@ func save_state() -> void:
 	if f:
 		f.store_string(JSON.stringify({
 			"text_size": text_size,
+			"enemy_windup_slow": enemy_windup_slow,
 			"star_pattern": star_pattern,
 			"wanted_star_pattern": wanted_star_pattern,
 			"hold_to_act": hold_to_act,
@@ -61,6 +79,7 @@ func load_state() -> bool:
 	if typeof(d) != TYPE_DICTIONARY:
 		return false
 	text_size = int(d.get("text_size", text_size))
+	enemy_windup_slow = bool(d.get("enemy_windup_slow", enemy_windup_slow))
 	star_pattern = bool(d.get("star_pattern", star_pattern))
 	wanted_star_pattern = bool(d.get("wanted_star_pattern", wanted_star_pattern))
 	hold_to_act = bool(d.get("hold_to_act", hold_to_act))
