@@ -95,3 +95,17 @@ A three round tournament runs once a week in the arena with a trophy
 and a saved best round. The Chilled status slows movement and stamina,
 cleared by fire or a warm drink, shown on the HUD. Text size step and
 enemy wind-up slow options save in settings.
+
+## Piece 37
+The Ashen Foothills open beyond the Salt Steps and the Old Mine: ruin field,
+lava vent, ash bridge, crater rim, old shrine and gate, with ash weather.
+Bounty board tier 2 adds five named bounties with repeat counts and rank.
+The Ashen arc has four main and four side quests, one with two outcomes.
+Ash Wraiths blink and take extra damage while Chilled; Cinder Hounds leave
+burning trails. The Ashen Matriarch guards the summit in three phases and
+drops an ember that grants fire resistance. The Scorched status burns over
+time and water clears it. Combat gains a finisher under twenty percent
+health and dodge roll stamina cost and cooldown. Crafting tier 4 adds four
+smith recipes. Quality of life adds a HUD quest tracker with distance, a
+named fast travel menu, an autosave every five minutes, and a saved
+controller remap screen.
