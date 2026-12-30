@@ -133,3 +133,10 @@ Glass Archer and Drowned Sailor, Lighthouse Keeper, Soaked status,
 five-floor lighthouse dungeon, companion command wheel, trophy room,
 bestiary, stats play time.
 Sound routed: no new Sound calls added; skipped where no matching stream or call.
+
+## Piece 39
+Sunken Abbey district, low tide gate, Last Claim finale arc, three new
+endings, Tide Knight and Siren, Abbot of Tides, companion finale,
+run summary, NG+ bonus, Hard+ difficulty, level balance, district enemy
+caps, load time cuts, clean audio shutdown.
+Sound routed: no new Sound calls added; skipped where no matching stream or call.
