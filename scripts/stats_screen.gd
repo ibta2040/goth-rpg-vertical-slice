@@ -39,8 +39,30 @@ func record_siege_won() -> void:
 	save_stats()
 
 func add_play_time(seconds: float) -> void:
-	play_time += seconds
+	play_time += max(0.0, seconds)
 	save_stats()
+
+func tick_play_time(delta: float) -> void:
+	add_play_time(delta)
+
+func record_play_time(seconds: float) -> void:
+	add_play_time(seconds)
+
+func play_time_seconds() -> float:
+	return play_time
+
+func play_time_minutes() -> int:
+	return int(play_time / 60.0)
+
+func format_play_time() -> String:
+	var total: int = int(play_time)
+	var h: int = total / 3600
+	var m: int = (total % 3600) / 60
+	var s: int = total % 60
+	return "%d:%02d:%02d" % [h, m, s]
+
+func play_time_text() -> String:
+	return "Play time: " + format_play_time()
 
 func get_stats() -> Dictionary:
 	return {
