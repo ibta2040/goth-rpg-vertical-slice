@@ -43,7 +43,13 @@ func price(item: String, district: String = "city", faction_standing: int = 0) -
 	var base: int = int(BASE_PRICES.get(item, 10))
 	if item.begins_with("rare_"):
 		base = 80
-	var district_factor: float = 1.0 + (float(abs(district.hash()) % 11) / 100.0)
+	var district_factor: float = 1.0
+	if district == "docks":
+		district_factor = 1.2
+	elif district == "market":
+		district_factor = 0.9
+	elif district == "palace":
+		district_factor = 1.5
 	var standing_factor: float = 1.0 - (float(faction_standing) / 100.0)
 	var result: float = float(base) * district_factor * standing_factor
 	return max(1, int(round(result)))
