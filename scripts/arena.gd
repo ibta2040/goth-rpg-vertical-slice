@@ -19,6 +19,7 @@ func start_arena() -> void:
 func next_wave() -> void:
 	if current_wave >= max_waves:
 		wave_active = false
+		enemies_alive = 0
 		crowd_shout = "Victory!"
 		return
 	current_wave += 1
