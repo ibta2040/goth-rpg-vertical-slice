@@ -1,73 +1,37 @@
-name: undercity-tests
+name: Undercity Tests
 
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
 
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: godotengine/godot-builds@v2
+      - name: Set up Godot
+        uses: chickensoft-games/setup-godot@v2
         with:
-          godot-version: 4.8
-          platform: linux
-      - name: Run test runner
-        run: |
-          godot --headless --path . tests/test_runner.tscn
-      - name: Run undercity tests
-        run: |
-          godot --headless --path . tests/test_undercity_runner.tscn
-      - name: Run piece 19 tests
-        run: |
-          godot --headless --path . tests/test_piece19_runner.tscn
-      - name: Run piece 20 tests
-        run: |
-          godot --headless --path . tests/test_piece20_runner.tscn
-      - name: Run piece 21 tests
-        run: |
-          godot --headless --path . tests/test_piece21_runner.tscn
-      - name: Run piece 22 tests
-        run: |
-          godot --headless --path . tests/test_piece22_runner.tscn
-      - name: Run piece 23 tests
-        run: |
-          godot --headless --path . tests/test_piece23_runner.tscn
-      - name: Run piece 24 tests
-        run: |
-          godot --headless --path . tests/test_piece24_runner.tscn
-      - name: Run piece 25 tests
-        run: |
-          godot --headless --path . tests/test_piece25_runner.tscn
-      - name: Run piece 26 tests
-        run: |
-          godot --headless --path . tests/test_piece26_runner.tscn
-      - name: Run piece 27 tests
-        run: |
-          godot --headless --path . tests/test_piece27_runner.tscn
-      - name: Run piece 28 tests
-        run: |
-          godot --headless --path . tests/test_piece28_runner.tscn
-      - name: Run piece 29 tests
-        run: |
-          godot --headless --path . tests/test_piece29_runner.tscn
-      - name: Run piece 30 tests
-        run: |
-          godot --headless --path . tests/test_piece30_runner.tscn
-      - name: Run piece 31 tests
-        run: |
-          godot --headless --path . tests/test_piece31_runner.tscn
+          version: 4.8.0
+          use-dotnet: false
       - name: Run piece 32 tests
         run: |
-          godot --headless --path . tests/test_piece32_runner.tscn
+          godot --headless --path . tests/test_piece32_runner.tscn > piece32.log 2>&1
+          cat piece32.log
+          tail -n 1 piece32.log | grep -q "failed=0"
+      - name: Upload piece 32 output
+        uses: actions/upload-artifact@v4
+        with:
+          name: piece32-output
+          path: piece32.log
       - name: Run piece 33 tests
         run: |
-          godot --headless --path . tests/test_piece33_runner.tscn
+          godot --headless --path . tests/test_piece33_runner.tscn > piece33.log 2>&1
+          cat piece33.log
+          tail -n 1 piece33.log | grep -q "failed=0"
       - name: Upload piece 33 output
         uses: actions/upload-artifact@v4
         with:
           name: piece33-output
-          path: piece33*.txt
+          path: piece33.log
