@@ -40,6 +40,9 @@ Reputation="*res://scripts/reputation.gd"
 Arena="*res://scripts/arena.gd"
 GameSettings="*res://scripts/game_settings.gd"
 EnemyManager="*res://scripts/enemy_manager.gd"
+Crime="*res://scripts/crime.gd"
+RecentEvents="*res://scripts/recent_events.gd"
+HarbourQuests="*res://scripts/harbour_quests.gd"
 
 [display]
 
