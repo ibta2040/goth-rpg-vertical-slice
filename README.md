@@ -46,7 +46,11 @@ and gear, a pickpocket enemy, a companion follower, and sound routing.
 Harbour quarter, crime system, companion growth, recent events.
 
 ## Piece 22
-Harbour world, travel, quest wiring, enemy spawns, guard chase, companion gear, sound hooks.
+Harbour world, travel, quest wiring, enemy spawns, guard chase, companion gear,
+sound hooks.
+
+## Piece 23
+Siege night, helpers, rewards, barricades, night look, arena tier 2, save load.
 
 ## Open it in Godot
 
@@ -58,4 +62,5 @@ Harbour world, travel, quest wiring, enemy spawns, guard chase, companion gear, 
 
 Headless tests: tests/test_runner.tscn, tests/test_undercity_runner.tscn,
 tests/test_piece19_runner.tscn, tests/test_piece20_runner.tscn,
-tests/test_piece21_runner.tscn, tests/test_piece22_runner.tscn.
+tests/test_piece21_runner.tscn, tests/test_piece22_runner.tscn,
+tests/test_piece23_runner.tscn.
