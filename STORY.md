@@ -83,3 +83,15 @@ and growth. Factions grant unique rewards at max standing with a meeting
 scene. The Pale Envoy arrives as the final siege wave and drops a cloak
 that lowers heat gain. A horse speeds fast travel and adds a charge.
 Five new achievements arrive without breaking old saves.
+
+## Piece 36
+The Salt Steps mountain pass opens: switchback, rope bridge, shrine,
+watch post and summit gate, with snow weather. Formal duels with rules
+and rewards sit in the noble quarter and the Salt Steps. The Salt Steps
+arc has three main and three side quests, one with two outcomes. Frost
+Ram and Pass Raider enemies arrive with elite variants. The Summit
+Warden guards the top in three phases and drops a cold resistance charm.
+A three round tournament runs once a week in the arena with a trophy
+and a saved best round. The Chilled status slows movement and stamina,
+cleared by fire or a warm drink, shown on the HUD. Text size step and
+enemy wind-up slow options save in settings.
