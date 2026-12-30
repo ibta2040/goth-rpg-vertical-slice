@@ -117,14 +117,14 @@ func _ready() -> void:
 	UndercityState.reset_state()
 	UndercityState.save_state()
 
-	# wet speed value
+	# Piece 18: wet speed value
 	UndercityState.reset_state()
 	chk(UndercityState.speed_multiplier() == 1.0, "dry speed 1.0")
 	UndercityState.apply_wet(40.0)
 	chk(UndercityState.speed_multiplier() == 0.85, "wet speed 0.85")
 	chk(UndercityWetEffect != null, "wet effect autoload")
 
-	# fast travel positions
+	# Piece 18: fast travel positions
 	chk(UndercityWorld.door_node != null, "door node")
 	chk(UndercityWorld.ladder_node != null, "ladder node")
 	chk(UndercityWorld.door_node.name == "UndercityDoor", "door name")
@@ -133,7 +133,7 @@ func _ready() -> void:
 	chk(UndercityWorld.ladder_node.position == Vector3(-4, UndercityWorld.Y_OFFSET, 5), "ladder position")
 	chk(UndercityFastTravel != null, "fast travel autoload")
 
-	# loot table
+	# Piece 18: loot table
 	chk(UndercityLoot.drop_for(13) == "jailer_key", "loot jailer")
 	chk(UndercityLoot.drop_for(14) == "rat_tail", "loot rat")
 	chk(UndercityLoot.drop_for(15) == "brute_bone", "loot brute")
@@ -145,41 +145,47 @@ func _ready() -> void:
 	chk(UndercityLoot.RECIPES.has("pump_armor"), "recipe pump armor")
 	chk(UndercityLoot.can_craft("warden_blade", {"warden_trophy": 1, "jailer_key": 2}) == true, "can craft warden blade")
 	chk(UndercityLoot.can_craft("pump_armor", {"pump_beast_trophy": 1, "brute_bone": 2}) == true, "can craft pump armor")
+	chk(not UndercityLoot.can_craft("warden_blade", {"warden_trophy": 0, "jailer_key": 2}), "cannot craft without materials")
 	var inv := {"warden_trophy": 1, "jailer_key": 2}
 	chk(UndercityLoot.craft("warden_blade", inv) == true, "craft warden blade")
 	chk(UndercityLoot.drop_loot(20, Vector3.ZERO) == "warden_trophy", "drop loot returns item")
 
-	# new enemies
+	# Piece 18: new enemies
 	var cb = load("res://scripts/enemy_crossbow_jailer.gd").new()
 	chk(cb.is_crossbow_jailer() == true, "crossbow jailer class")
 	chk(cb.enemy_type == 16, "crossbow jailer type")
 	var ch = load("res://scripts/enemy_chain_brute.gd").new()
 	chk(ch.is_chain_brute() == true, "chain brute class")
 	chk(ch.enemy_type == 17, "chain brute type")
+	chk(ch.is_parryable() == false, "chain brute not parryable")
 	chk(UndercityCombatFeel != null, "combat feel autoload")
 	chk(UndercityMap != null, "map autoload")
 	chk(UndercityHUD != null, "hud autoload")
 
-	# difficulty scaling
+	# Piece 18: difficulty scaling
+	var saved_diff := GameManager.difficulty
 	GameManager.set_difficulty("Story")
 	var cb_story = load("res://scripts/enemy_crossbow_jailer.gd").new()
 	cb_story._ready()
 	chk(abs(cb_story.damage - 8.0 * 0.7) < 0.01, "story damage scaling")
 	chk(abs(cb_story.health - 50.0 * 0.7) < 0.01, "story health scaling")
+	UndercityState.reset_state()
+	UndercityState.apply_wet(10.0)
+	chk(UndercityState.wet_status <= 7.1, "story wet gain")
 	GameManager.set_difficulty("Hard")
 	var cb_hard = load("res://scripts/enemy_crossbow_jailer.gd").new()
 	cb_hard._ready()
 	chk(abs(cb_hard.damage - 8.0 * 1.3) < 0.01, "hard damage scaling")
 	chk(abs(cb_hard.health - 50.0 * 1.3) < 0.01, "hard health scaling")
 	UndercityState.reset_state()
-	GameManager.set_difficulty("Story")
-	UndercityState.apply_wet(10.0)
-	chk(UndercityState.wet_status <= 7.1, "story wet gain")
-	UndercityState.reset_state()
-	GameManager.set_difficulty("Hard")
 	UndercityState.apply_wet(10.0)
 	chk(UndercityState.wet_status >= 12.9, "hard wet gain")
 	GameManager.set_difficulty("Normal")
+	var e_norm = load("res://scripts/enemy_crossbow_jailer.gd").new()
+	e_norm._ready()
+	chk(abs(e_norm.damage - 8.0) < 0.01, "normal damage scaling")
+	chk(abs(e_norm.health - 50.0) < 0.01, "normal health scaling")
+	GameManager.set_difficulty(saved_diff)
 
 	print("passed=%d failed=%d" % [passed, failed])
 	if failed > 0:
