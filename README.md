@@ -66,6 +66,9 @@ Dialogue choices, achievements, save slots, difficulty, minimap, HUD pass.
 ## Piece 27
 Rivercamp district, quest arc, enemies, boss, gear, companion (v2.0).
 
+## Piece 28
+House war, act 3 quests, plaza siege, Gate Warden, save migration, audio mixer (v2.1).
+
 ## Open it in Godot
 
 1. Install Godot 4.8 (stable).
@@ -80,4 +83,5 @@ tests/test_piece21_runner.tscn, tests/test_piece22_runner.tscn,
 tests/test_piece23_runner.tscn, tests/test_piece24_runner.tscn,
 tests/test_piece25_runner.tscn,
 tests/test_piece26_runner.tscn,
-tests/test_piece27_runner.tscn.
+tests/test_piece27_runner.tscn,
+tests/test_piece28_runner.tscn.
