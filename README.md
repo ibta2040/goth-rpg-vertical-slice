@@ -1,27 +1,109 @@
-# GoTStyle RPG Vertical Slice
+# A Song of Iron and Ash (Godot 4.8 vertical slice)
 
-Version 2.6.0
+A small, original, Game of Thrones-style political fantasy RPG vertical slice.
 
-A Godot 4.8 political fantasy RPG vertical slice with multiple districts: Undercity, Market Day, Harbour, Siege Night, Tavern, Missing Ledger, Rivercamp, House War, Palace, Old Mine, Prison/Sewers, and Kiln.
+## Fetch assets (optional)
 
-## Features
-- Undercity: wet status, fast travel, loot, combat feel, map markers.
-- Market Day festival with stalls, quests, pickpockets, companion.
-- Harbour: crime, guards, companion growth, recent events.
-- Siege Night: waves, barricades, helpers, rewards.
-- Tavern: card game, fishing, cooking, courier board, crafting tier 2.
-- Missing Ledger: main quest chain, Collector boss, weather, stealth.
-- Rivercamp: district, quests, enemies, boss, gear, companion.
-- House War: act 3 quests, plaza siege, Gate Warden, save migration, audio mixer.
-- Palace: district, main quests, Regent boss, endgame, new game plus, accessibility.
-- Old Mine: dungeon, traps, Mine Foreman, loot tables, controller support.
-- Prison/Sewers: rooms, tunnels, grates, lever, quests, enemies, Turnkey boss, escape heat.
-- Kiln: five rooms, travel door, quests, Ash Hound/Kiln Smith, Kilnmaster Vul, crafting tier 3, Burn status.
+The game runs with primitive meshes if models are missing. To use the CC0 models:
 
-## Controls
-- WASD move, Space jump, Shift sprint, Ctrl dodge, Mouse attack, Q block, T lock-on, E interact, Esc pause.
+```
+bash scripts/download_assets.sh
+```
+
+## Download
+
+Builds come from GitHub Actions and are published on the release page.
+
+How to run:
+- Linux: download goth-rpg-linux.zip, unzip, chmod +x game.x86_64, ./game.x86_64
+- Windows: download goth-rpg-windows.zip, unzip, run game.exe
+
+## How to play
+
+Goal: solve the main quest chain, choose a side, and claim the Iron Seat.
+Start a new game from the main menu. Move with WASD, talk to
+Lord Vane at the castle gate to begin. Use E to interact, Esc to pause.
+
+## Undercity (v0.9)
+
+Prison and sewers district below the city. It adds 4 main and 4 side
+quests, 3 jailers, 2 rat swarms, 2 sewer brutes, the Prison Warden and
+Pump Beast bosses, gear (chain weapon, lantern, key ring, sewer charm),
+traps, wet status, and 3 endings for the prison choice.
+
+## Undercity (v1.0)
+
+Piece 18 adds wet slow wiring, fast travel between the city door and
+sewer ladder, map markers, loot and crafting recipes, combat feel
+(hit flash, freeze, damage numbers), two new enemies (crossbow jailer,
+chain brute), difficulty scaling, and an undercity HUD.
+
+Piece 19 turns Market Day into a real event: shared map data, fast travel
+enemy lock, 10+ market stalls, festival timer and crowd, festival quests
+and gear, a pickpocket enemy, a companion follower, and sound routing.
+
+## Piece 21
+Harbour quarter, crime system, companion growth, recent events.
+
+## Piece 22
+Harbour world, travel, quest wiring, enemy spawns, guard chase, companion gear,
+sound hooks.
+
+## Piece 23
+Siege night, helpers, rewards, barricades, night look, arena tier 2, save load.
+
+## Piece 24
+Tavern card game, fishing, fish cooking, courier board, crafting tier 2,
+stats screen.
+
+## Piece 25
+Main quest chain The Missing Ledger, Collector boss, weather, stealth,
+quest log, end of act summary.
+
+## Piece 26
+Dialogue choices, achievements, save slots, difficulty, minimap, HUD pass.
+
+## Piece 27
+Rivercamp district, quest arc, enemies, boss, gear, companion (v2.0).
+
+## Piece 28
+House war, act 3 quests, plaza siege, Gate Warden, save migration, audio mixer (v2.1).
+
+## Piece 29
+Palace district, main quests, Regent boss, endgame, new game plus, accessibility (v2.2).
+
+## Piece 30
+Open world events, elite enemies, companions, shop restock, journey page, photo mode, balance (v2.3).
+
+## Piece 33
+Old Mine dungeon, traps, Mine Foreman, loot tables, controller support, strings, performance (v2.4).
+
+## Piece 32
+Prison and sewers district, visiting day and escape quests, side quests,
+prison trustee and sewer crawler enemies, Turnkey boss, escape heat (v2.5).
+
+## Piece 33
+Kiln quarter below the city plaza, five rooms, four main and three side quests,
+Ash Hound and Kiln Smith enemies with elites, Kilnmaster Vul boss, crafting
+tier 3 with coal recipes and a kiln vendor, Burn status (v2.6).
+
+## Open it in Godot
+
+1. Install Godot 4.8 (stable).
+2. Import this folder's project.godot.
+3. Press F5 to run scenes/main_menu.tscn.
 
 ## Tests
-- tests/test_piece32_runner.tscn: 149 checks.
-- tests/test_piece33_runner.tscn: 143 checks.
-- GitHub Actions runs both in undercity-tests.yml.
+
+Headless tests: tests/test_runner.tscn, tests/test_undercity_runner.tscn,
+tests/test_piece19_runner.tscn, tests/test_piece20_runner.tscn,
+tests/test_piece21_runner.tscn, tests/test_piece22_runner.tscn,
+tests/test_piece23_runner.tscn, tests/test_piece24_runner.tscn, tests/test_piece25_runner.tscn,
+tests/test_piece26_runner.tscn,
+tests/test_piece27_runner.tscn,
+tests/test_piece28_runner.tscn,
+tests/test_piece29_runner.tscn,
+tests/test_piece30_runner.tscn,
+tests/test_piece31_runner.tscn,
+tests/test_piece32_runner.tscn,
+tests/test_piece33_runner.tscn.
