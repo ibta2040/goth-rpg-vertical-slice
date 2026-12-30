@@ -17,4 +17,9 @@ The world reacts to the player through reputation and arena fights.
 The harbour opens and crime has consequences.
 
 ## Piece 22
-The harbour becomes a real place with travel, quests, enemies, guards, companion gear and sound.
+The harbour becomes a real place with travel, quests, enemies, guards,
+companion gear and sound hooks.
+
+## Piece 23
+The city faces a siege night with waves, helpers, rewards, barricades,
+arena tier 2 and save load.
