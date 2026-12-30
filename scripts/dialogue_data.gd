@@ -20,8 +20,8 @@ const CONVERSATIONS: Dictionary = {
 	"market": {
 		"text": "The merchant offers a deal.",
 		"choices": [
-			{"text": "Buy", "reputation": {"market": 2}, "item": "spice"},
-			{"text": "Decline", "reputation": {"market": 0}, "item": ""},
+			{"text": "Buy", "reputation": {"market_temple": 2}, "item": "spice"},
+			{"text": "Decline", "reputation": {"market_temple": 0}, "item": ""},
 		],
 	},
 	"noble": {
@@ -34,8 +34,8 @@ const CONVERSATIONS: Dictionary = {
 	"canteen": {
 		"text": "The keeper tells a tale.",
 		"choices": [
-			{"text": "Listen", "reputation": {"canteen": 3}, "item": ""},
-			{"text": "Leave", "reputation": {"canteen": 0}, "item": ""},
+			{"text": "Listen", "reputation": {"Vane": 3}, "item": ""},
+			{"text": "Leave", "reputation": {"Vane": 0}, "item": ""},
 		],
 	},
 	"undercity": {
