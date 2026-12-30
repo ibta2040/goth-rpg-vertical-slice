@@ -72,3 +72,13 @@ Sound routed: no new Sound calls added; skipped where no matching stream or call
 ## Piece 29
 Palace district, main quests, Regent boss, endgame, new game plus, accessibility.
 Sound routed: no new Sound calls added; skipped where no matching stream or call.
+
+## Piece 30
+Open world events, elite enemies, companions, shop restock, journey page, photo mode, balance.
+Sound routed: no new Sound calls added; skipped where no matching stream or call.
+
+Balance table:
+- easy: player health 150, enemy damage 4, gold reward 15
+- normal: player health 100, enemy damage 8, gold reward 25
+- hard: player health 70, enemy damage 14, gold reward 40
+Max fight time: 180 seconds. Minimum hits to kill: 2.
