@@ -27,3 +27,7 @@ arena tier 2 and save load.
 ## Piece 24
 Quiet tasks between fights: tavern cards, fishing, cooking, courier runs,
 crafting tier 2, and a stats screen.
+
+## Piece 25
+A story arc with The Missing Ledger, a new boss, weather, stealth,
+a quest log, and an end of act summary.
