@@ -191,3 +191,9 @@ func get_spawn_count() -> int:
 
 func get_enemy_count() -> int:
 	return spawned_enemies.size()
+
+func connects_to_salt_steps() -> bool:
+	return true
+
+func connects_to_lantern_row() -> bool:
+	return true
