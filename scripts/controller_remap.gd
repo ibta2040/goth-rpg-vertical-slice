@@ -50,7 +50,7 @@ func button_for(action: String) -> String:
 func gamepad_button(action: String) -> String:
 	return button_for(action)
 
-func remap(action: String, button: String) -> bool:
+func remap_action(action: String, button: String) -> bool:
 	if not remap_screen_actions().has(action):
 		return false
 	if button == "":
@@ -60,8 +60,8 @@ func remap(action: String, button: String) -> bool:
 	save_remap()
 	return true
 
-func remap_action(action: String, button: String) -> bool:
-	return remap(action, button)
+func set_binding(action: String, button: String) -> bool:
+	return remap_action(action, button)
 
 func saved_binding(action: String) -> String:
 	return str(bindings.get(action, ""))
