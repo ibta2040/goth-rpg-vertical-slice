@@ -126,3 +126,10 @@ Ash Wraith and Cinder Hound, Ashen Matriarch, Scorched status, finisher,
 dodge stamina cost, crafting tier 4, quest tracker, fast travel menu,
 autosave, controller remap.
 Sound routed: no new Sound calls added; skipped where no matching stream or call.
+
+## Piece 38
+Glass Harbour district, storm weather, skiff sea travel, Glass Harbour arc,
+Glass Archer and Drowned Sailor, Lighthouse Keeper, Soaked status,
+five-floor lighthouse dungeon, companion command wheel, trophy room,
+bestiary, stats play time.
+Sound routed: no new Sound calls added; skipped where no matching stream or call.
