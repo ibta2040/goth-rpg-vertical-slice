@@ -96,7 +96,7 @@ func fire_resistance_value() -> float:
 func on_defeat() -> Dictionary:
 	defeated = true
 	fire_resistance = FIRE_RESISTANCE
-	return {"item": UNIQUE_DROP, "fire_resistance": fire_resistance}
+	return {UNIQUE_DROP: true, "item": UNIQUE_DROP, "fire_resistance": fire_resistance}
 
 func save_state() -> void:
 	var data: Dictionary = {"save_version": SAVE_VERSION, "health": health, "phase": phase, "defeated": defeated, "fire_resistance": fire_resistance}
