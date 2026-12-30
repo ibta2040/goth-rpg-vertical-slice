@@ -39,3 +39,7 @@
 
 ## Piece 21
 Harbour quarter, crime system, companion growth, recent events.
+
+## Piece 22
+Harbour world, travel, quest wiring, enemy spawns, guard chase, companion gear, sound hooks.
+Sound routed: door_open via auto-hook for Door_Docks and Door_Harbour gates; city_ambient via play_ambience. Skipped: no harbour-specific ambience, crane, warehouse or NPC sounds.
