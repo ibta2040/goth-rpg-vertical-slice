@@ -109,3 +109,17 @@ health and dodge roll stamina cost and cooldown. Crafting tier 4 adds four
 smith recipes. Quality of life adds a HUD quest tracker with distance, a
 named fast travel menu, an autosave every five minutes, and a saved
 controller remap screen.
+
+## Piece 38
+The Glass Harbour opens beyond the harbour quarter and the rivercamp:
+fish market, glassworks, pier, lighthouse base, warehouse and sea gate,
+with storm weather. A purchasable skiff docks at three named points and
+crosses with calm, squall or wreck events. The Glass Harbour arc has four
+main and four side quests, one with two outcomes. Glass Archers shoot from
+range and hide behind crates; Drowned Sailors move slowly and revive once.
+The Lighthouse Keeper guards the tower in three phases and drops a lantern
+that lights the dark, plus the key to the lamp room. The Soaked status
+slows climbing and warm fire clears it. The lighthouse dungeon climbs five
+floors in order to a locked lamp room and reward chest. A companion command
+wheel offers wait, follow, attack and heal; a trophy room lists beaten
+bosses; a bestiary fills in with kills; the stats screen shows play time.
