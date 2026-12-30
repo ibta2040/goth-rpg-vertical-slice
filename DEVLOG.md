@@ -9,6 +9,7 @@
 - Wet status ticks in sewers, slows, warns, resets in city.
 - Quests use GameManager start/finish, journal hints, 3 endings.
 - UndercityState saves to user://undercity.json with version field.
+
 ## Piece 18 - Undercity playable place
 
 - Wet slow wired via UndercityWetEffect autoload.
@@ -24,7 +25,7 @@
 
 - Shared map data in scripts/map_data.gd; map drawing reads it.
 - Fast travel lock via enemies_near(point, radius).
-- Market Day: 12 stalls, timer, crowd, festival gear, quests.
+- Market Day: 12 stalls, timer, crowd, festival quests and gear.
 - Pickpocket enemy steals gold; companion follower state machine.
 - Sound routing through Sound autoload.
 
@@ -43,3 +44,7 @@ Harbour quarter, crime system, companion growth, recent events.
 ## Piece 22
 Harbour world, travel, quest wiring, enemy spawns, guard chase, companion gear, sound hooks.
 Sound routed: door_open via auto-hook for Door_Docks and Door_Harbour gates; city_ambient via play_ambience. Skipped: no harbour-specific ambience, crane, warehouse or NPC sounds.
+
+## Piece 23
+Siege night, helpers, rewards, barricades, night look, arena tier 2, save load.
+Sound routed: battle music skipped because Sound has no matching battle_music stream or play call. Skipped: light, glow and barricade sounds where no matching Sound call.
