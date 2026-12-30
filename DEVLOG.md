@@ -140,3 +140,15 @@ endings, Tide Knight and Siren, Abbot of Tides, companion finale,
 run summary, NG+ bonus, Hard+ difficulty, level balance, district enemy
 caps, load time cuts, clean audio shutdown.
 Sound routed: no new Sound calls added; skipped where no matching stream or call.
+
+## Piece 40
+Performance modes low, medium and high, saved and applied on load, changing
+enemy caps, shadow quality, draw distance and particle count. Pause and save
+menu flow with slot loading and overwrite confirm. First-time tutorial with
+seven steps that runs once per save. Compass strip with tracked quest marker
+and north. Trade and barter with 60 percent sell back, smith and tavern keeper
+barter checks and a saved daily restock timer. Weather and time effect pass:
+rain darkens the sky and slows enemies, fog shortens sight, snow slows movement,
+storm adds lightning flashes. Reverse district travel links added, headless
+audio playback skipped, quest and travel sweep tests added.
+Sound routed: playback is skipped in headless runs to avoid leaked streams.
