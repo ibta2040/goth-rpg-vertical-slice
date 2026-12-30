@@ -72,6 +72,9 @@ House war, act 3 quests, plaza siege, Gate Warden, save migration, audio mixer (
 ## Piece 29
 Palace district, main quests, Regent boss, endgame, new game plus, accessibility (v2.2).
 
+## Piece 30
+Open world events, elite enemies, companions, shop restock, journey page, photo mode, balance (v2.3).
+
 ## Open it in Godot
 
 1. Install Godot 4.8 (stable).
@@ -88,4 +91,5 @@ tests/test_piece25_runner.tscn,
 tests/test_piece26_runner.tscn,
 tests/test_piece27_runner.tscn,
 tests/test_piece28_runner.tscn,
-tests/test_piece29_runner.tscn.
+tests/test_piece29_runner.tscn,
+tests/test_piece30_runner.tscn.
