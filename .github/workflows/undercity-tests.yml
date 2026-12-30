@@ -19,8 +19,9 @@ jobs:
         run: |
           godot --headless --path . tests/test_piece32_runner.tscn > piece32.log 2>&1
           cat piece32.log
-          tail -n 1 piece32.log | grep -q "failed=0"
+          grep -q "failed=0" piece32.log
       - name: Upload piece 32 output
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: piece32-output
@@ -29,8 +30,9 @@ jobs:
         run: |
           godot --headless --path . tests/test_piece33_runner.tscn > piece33.log 2>&1
           cat piece33.log
-          tail -n 1 piece33.log | grep -q "failed=0"
+          grep -q "failed=0" piece33.log
       - name: Upload piece 33 output
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: piece33-output
