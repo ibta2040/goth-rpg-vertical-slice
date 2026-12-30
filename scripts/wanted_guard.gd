@@ -29,5 +29,13 @@ func move_guard_toward(player: Node3D) -> void:
 		return
 	if player == null or not (player is Node3D):
 		return
-	var dir := (player.global_position - guard_node.global_position).normalized()
-	guard_node.global_position += dir * 2.0
+	var guard_pos: Vector3 = guard_node.global_position if guard_node.is_inside_tree() else guard_node.position
+	var player_pos: Vector3 = player.global_position if player.is_inside_tree() else player.position
+	var delta: Vector3 = player_pos - guard_pos
+	if delta.length() < 0.001:
+		return
+	var dir: Vector3 = delta.normalized()
+	if guard_node.is_inside_tree():
+		guard_node.global_position += dir * 2.0
+	else:
+		guard_node.position += dir * 2.0
