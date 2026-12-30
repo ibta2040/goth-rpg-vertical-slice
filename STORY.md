@@ -74,3 +74,12 @@ once a week with stalls, prices down by a fifth, three rare vendors and
 a festival quest. Four main and four side quests, Lamp Thief and Row
 Enforcer enemies with elites, Lantern Broker boss with three phases and a
 hidden-chest lamp drop, guild contracts board, and the Blinded status.
+
+## Piece 35
+The noble estate gains three upgrade tracks. The night siege returns once
+a week with waves, a breather, a reward, and resume on load. Espionage
+offers three sabotage contracts. Two companions join with recruit quests
+and growth. Factions grant unique rewards at max standing with a meeting
+scene. The Pale Envoy arrives as the final siege wave and drops a cloak
+that lowers heat gain. A horse speeds fast travel and adds a charge.
+Five new achievements arrive without breaking old saves.
