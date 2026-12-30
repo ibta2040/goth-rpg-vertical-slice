@@ -196,11 +196,11 @@ func _ready() -> void:
 	# Piece 19: enemies near
 	var enemy_node = Node3D.new()
 	enemy_node.position = Vector3(0, 0, 0)
-	get_tree().root.add_child(enemy_node)
+	add_child(enemy_node)
 	enemy_node.add_to_group("enemy")
 	chk(UndercityFastTravel.enemies_near(Vector3.ZERO, 2.0) == true, "enemies near true")
 	chk(UndercityFastTravel.enemies_near(Vector3(100, 0, 100), 2.0) == false, "enemies near false")
-	get_tree().root.remove_child(enemy_node)
+	remove_child(enemy_node)
 	enemy_node.queue_free()
 	print("passed=%d failed=%d" % [passed, failed])
 	if failed > 0:
