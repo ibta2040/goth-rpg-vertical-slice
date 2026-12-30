@@ -70,6 +70,7 @@ func _ready() -> void:
 	MissingLedger.start_quest()
 	for p in ["market", "docks", "alley"]:
 		MissingLedger.find_page(p)
+	MissingLedger.advance_to_part2()
 	MissingLedger.name_thief("clerk")
 	MissingLedger.resolve_boss("win")
 	Achievements.check()
