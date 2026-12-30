@@ -115,6 +115,7 @@ func _ready() -> void:
 	chk(Sabotage != null, "sabotage alias")
 	chk(PaleEnvoyBoss != null, "pale envoy alias")
 	chk(Stable != null, "stable alias")
+	Sound.shutdown()
 	print("passed=%d failed=%d" % [passed, failed])
 	if failed > 0:
 		get_tree().quit(1)
