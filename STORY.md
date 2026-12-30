@@ -9,3 +9,6 @@ two new enemies, difficulty scaling, and an undercity HUD.
 Piece 19 turns Market Day into a festival: shared map data, fast travel
 enemy lock, stalls and crowd, festival quests and gear, a pickpocket,
 a companion follower, and sound routing.
+
+## Piece 20
+The world reacts to the player through reputation and arena fights.

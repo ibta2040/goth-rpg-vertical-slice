@@ -50,4 +50,4 @@ and gear, a pickpocket enemy, a companion follower, and sound routing.
 
 ## Tests
 
-Headless tests: tests/test_runner.tscn and tests/test_undercity_runner.tscn.
+Headless tests: tests/test_runner.tscn and tests/test_undercity_runner.tscn.Piece 20: reputation, arena, quick save, settings, balance pass.
