@@ -77,6 +77,7 @@ func _ready() -> void:
 	chk(GameManager.load_game(), "old save loads")
 	chk(GameManager.coin == 11, "old save coin")
 	chk(GameManager.main_quest_step == 2, "old save step")
+	Sound.shutdown()
 	print("passed=%d failed=%d" % [passed, failed])
 	if failed > 0:
 		get_tree().quit(1)
