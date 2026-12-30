@@ -144,7 +144,7 @@ func _ready() -> void:
 	chk(Autosave.five_minutes(), "minute flag")
 	chk(not Autosave.tick(299.0), "not yet")
 	chk(Autosave.tick(1.0), "fires")
-	chk(Autosave.total_autosaves == 1, "autosave count")
+	chk(Autosave.total_autosaves == 1, "save count")
 	chk(FileAccess.file_exists("user://save.json"), "autosave save")
 	chk(ControllerRemap != null, "remap auto")
 	ControllerRemap.reset()
