@@ -69,4 +69,4 @@ jobs:
           git add debug/undercity_output.txt debug/piece19_output.txt 2>/dev/null || true
           FAILMSG=$(grep "FAIL:" undercity_output.txt | head -1)
           git commit -m "debug: $FAILMSG" || true
-          git push || true
+          git push origin HEAD:main || true
