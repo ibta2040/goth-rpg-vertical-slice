@@ -13,6 +13,8 @@ var fast_travel_unlocked: Array = []
 var wet_status: float = 0.0
 var cold_status: float = 0.0
 var gear: Array = []
+var arena_tier: int = 1
+var arena_tier2_unlocked: bool = false
 var save_version: int = SAVE_VERSION
 var last_load_message: String = ""
 
@@ -68,6 +70,8 @@ func _apply_dict(d: Dictionary) -> void:
 	fast_travel_unlocked = d.get("fast_travel_unlocked", [])
 	wet_status = float(d.get("wet_status", 0.0))
 	cold_status = float(d.get("cold_status", 0.0))
+	arena_tier = int(d.get("arena_tier", 1))
+	arena_tier2_unlocked = bool(d.get("arena_tier2_unlocked", false))
 	var raw_gear = d.get("gear", [])
 	gear = []
 	for g in raw_gear:
@@ -90,6 +94,10 @@ func _migrate(d: Dictionary) -> void:
 		cold_status = 0.0
 	if not d.has("gear"):
 		gear = []
+	if not d.has("arena_tier"):
+		arena_tier = 1
+	if not d.has("arena_tier2_unlocked"):
+		arena_tier2_unlocked = false
 
 func _bad_save() -> bool:
 	last_load_message = "Undercity save could not be read. A new undercity game was started."
@@ -106,6 +114,8 @@ func reset_state() -> void:
 	wet_status = 0.0
 	cold_status = 0.0
 	gear = []
+	arena_tier = 1
+	arena_tier2_unlocked = false
 	save_version = SAVE_VERSION
 
 func save_state() -> void:
@@ -118,6 +128,8 @@ func save_state() -> void:
 		"wet_status": wet_status,
 		"cold_status": cold_status,
 		"gear": gear,
+		"arena_tier": arena_tier,
+		"arena_tier2_unlocked": arena_tier2_unlocked,
 		"save_version": save_version,
 	}
 	var f = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
