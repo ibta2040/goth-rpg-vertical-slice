@@ -31,3 +31,7 @@ crafting tier 2, and a stats screen.
 ## Piece 25
 A story arc with The Missing Ledger, a new boss, weather, stealth,
 a quest log, and an end of act summary.
+
+## Piece 26
+Player control and small rewards: dialogue choices, achievements,
+save slots, difficulty, minimap, and HUD pass.
