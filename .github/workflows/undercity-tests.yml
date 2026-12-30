@@ -55,7 +55,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: undercity-test-output
-          path: undercity_output.txt
+          path: *_output.txt
           if-no-files-found: ignore
 
       - name: Commit debug output
