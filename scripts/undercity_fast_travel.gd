@@ -31,8 +31,9 @@ func enemies_near(point: Vector3, radius: float) -> bool:
 			if not is_instance_valid(e) or not (e is Node3D):
 				continue
 			var dead := false
-			if "is_dead" in e:
-				dead = bool(e.is_dead)
+			var dead_val = e.get("is_dead")
+			if dead_val != null:
+				dead = bool(dead_val)
 			if dead:
 				continue
 			if e.global_position.distance_to(point) <= radius:
