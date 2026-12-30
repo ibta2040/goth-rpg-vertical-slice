@@ -7,7 +7,7 @@ var fast_travel_link: String = "noble_quarter_gate"
 var map_marker: String = "prison"
 var district_name: String = "prison"
 var room_positions: Dictionary = {
-	"yard": Vector3(0, 0, 0),
+	"yard": Vector3(0, 0, 10),
 	"cell_block": Vector3(10, 0, 0),
 	"guard_room": Vector3(20, 0, 0),
 	"wardens_office": Vector3(30, 0, 0),
