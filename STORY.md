@@ -46,3 +46,7 @@ Gate Warden, save migration and audio mixer.
 ## Piece 29
 The palace and the end: district, quests, Regent, endgame,
 new game plus and accessibility.
+
+## Piece 30
+The open world after the end: events, elites, companions,
+shop restock, journey page, photo mode and balance.
