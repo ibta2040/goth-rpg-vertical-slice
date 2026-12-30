@@ -109,3 +109,8 @@ Lantern Row, six streets, travel doors, market day festival, four main
 and four side quests, Lamp Thief and Row Enforcer enemies with elites,
 Lantern Broker three-phase boss, guild contracts, Blinded status.
 Sound routed: no new Sound calls added; skipped where no matching stream or call.
+
+## Piece 35
+Estate upgrades, night siege, espionage, two companions, faction endgame,
+Pale Envoy boss, horse travel, five achievements.
+Sound routed: no new Sound calls added; skipped where no matching stream or call.
