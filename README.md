@@ -52,6 +52,10 @@ sound hooks.
 ## Piece 23
 Siege night, helpers, rewards, barricades, night look, arena tier 2, save load.
 
+## Piece 24
+Tavern card game, fishing, fish cooking, courier board, crafting tier 2,
+stats screen.
+
 ## Open it in Godot
 
 1. Install Godot 4.8 (stable).
@@ -63,4 +67,4 @@ Siege night, helpers, rewards, barricades, night look, arena tier 2, save load.
 Headless tests: tests/test_runner.tscn, tests/test_undercity_runner.tscn,
 tests/test_piece19_runner.tscn, tests/test_piece20_runner.tscn,
 tests/test_piece21_runner.tscn, tests/test_piece22_runner.tscn,
-tests/test_piece23_runner.tscn.
+tests/test_piece23_runner.tscn, tests/test_piece24_runner.tscn.
