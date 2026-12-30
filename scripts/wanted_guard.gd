@@ -10,7 +10,7 @@ func spawn_guard(district: String) -> bool:
 		return true
 	guard_node = Node3D.new()
 	guard_node.name = "WantedGuard"
-	get_tree().root.add_child(guard_node)
+	add_child(guard_node)
 	return true
 
 func remove_guard() -> void:
