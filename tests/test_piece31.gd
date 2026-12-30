@@ -82,7 +82,7 @@ func _ready() -> void:
 	# Mine strings
 	chk(MineStrings.string_count() >= 10, "mine strings count")
 	chk(MineStrings.has("room_entrance"), "mine string key")
-	chk(MineStrings.get("room_entrance") != "room_entrance", "mine string value")
+	chk(MineStrings.value("room_entrance") != "room_entrance", "mine string value")
 
 	# Projectile pool
 	var projectile: Dictionary = ProjectilePool.acquire()
