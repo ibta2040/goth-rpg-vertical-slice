@@ -123,3 +123,19 @@ slows climbing and warm fire clears it. The lighthouse dungeon climbs five
 floors in order to a locked lamp room and reward chest. A companion command
 wheel offers wait, follow, attack and heal; a trophy room lists beaten
 bosses; a bestiary fills in with kills; the stats screen shows play time.
+
+## Piece 39
+The Sunken Abbey opens from the Glass Harbour: flooded nave, crypt, bell
+tower, drowned garden, reliquary and tide gate. Low tide opens the tide
+gate for a short window. The Last Claim finale arc has five main and four
+side quests. One main quest chooses a faction and sets one of three new
+endings: Abbey Dawn, Tide Throne or Sunken Crown. Every earlier ending
+stays valid. Tide Knights raise a shield wall and punish head-on attacks;
+Sirens pull the player in and disarm. The Abbot of Tides guards the crypt
+arena in four phases and drops a unique pearl. Each of the four
+companions has a final loyalty quest, an ending line, a chance to fall in
+the last fight and a way to be saved. The endgame adds a run summary
+before the credits, a saved list of who stood with you, a new game plus
+bonus of gold and one gear tier, and Hard+ difficulty after the first
+ending. Level damage curves, district enemy caps and district load times
+are tuned, and audio shuts down cleanly to remove exit warnings.
