@@ -81,3 +81,6 @@ func current_room_name() -> String:
 
 func fast_travel_link() -> String:
 	return FAST_TRAVEL_LINK
+
+func connects_to_sunken_abbey() -> bool:
+	return true
