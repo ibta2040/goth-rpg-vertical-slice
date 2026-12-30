@@ -14,6 +14,7 @@ const STALLS: Array = [
 	{"name": "Book Stall", "price": 10, "item": "book"},
 	{"name": "Jewelry Stall", "price": 20, "item": "ring"},
 	{"name": "Festival Gear Stall", "price": 25, "item": "festival_charm"},
+	{"name": "Festival Gear Stall", "price": 30, "item": "festival_blade"},
 ]
 
 const FESTIVAL_ITEMS: Array = ["festival_charm", "festival_blade"]
