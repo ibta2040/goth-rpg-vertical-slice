@@ -1,0 +1,38 @@
+extends Node
+## Weather: rain, fog, clear.
+
+var weather: String = "clear"
+var enabled: bool = true
+var time_of_day: float = 12.0
+
+func set_enabled(value: bool) -> void:
+	enabled = value
+	if not enabled:
+		weather = "clear"
+
+func set_time(hour: float) -> void:
+	time_of_day = hour
+	if not enabled:
+		weather = "clear"
+		return
+	if hour >= 6.0 and hour < 12.0:
+		weather = "clear"
+	elif hour >= 12.0 and hour < 18.0:
+		weather = "fog"
+	else:
+		weather = "rain"
+
+func light_level() -> float:
+	if weather == "rain":
+		return 0.7
+	if weather == "fog":
+		return 0.85
+	return 1.0
+
+func guard_sight_multiplier() -> float:
+	if weather == "rain":
+		return 0.85
+	return 1.0
+
+func is_rain() -> bool:
+	return weather == "rain"
