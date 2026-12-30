@@ -58,6 +58,13 @@ Weather="*res://scripts/weather.gd"
 Stealth="*res://scripts/stealth.gd"
 QuestLog="*res://scripts/quest_log.gd"
 ActSummary="*res://scripts/act_summary.gd"
+DialogueData="*res://scripts/dialogue_data.gd"
+DialogueRunner="*res://scripts/dialogue_runner.gd"
+Achievements="*res://scripts/achievements.gd"
+SaveSlots="*res://scripts/save_slot_manager.gd"
+Difficulty="*res://scripts/difficulty.gd"
+Minimap="*res://scripts/minimap.gd"
+HudPass="*res://scripts/hud_pass.gd"
 
 [display]
 
