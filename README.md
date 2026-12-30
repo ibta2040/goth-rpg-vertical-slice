@@ -38,6 +38,10 @@ sewer ladder, map markers, loot and crafting recipes, combat feel
 (hit flash, freeze, damage numbers), two new enemies (crossbow jailer,
 chain brute), difficulty scaling, and an undercity HUD.
 
+Piece 19 turns Market Day into a real event: shared map data, fast travel
+enemy lock, 10+ market stalls, festival timer and crowd, festival quests
+and gear, a pickpocket enemy, a companion follower, and sound routing.
+
 ## Open it in Godot
 
 1. Install Godot 4.8 (stable).
