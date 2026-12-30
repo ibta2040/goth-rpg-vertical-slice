@@ -131,9 +131,9 @@ func spawn_enemies() -> void:
 			if script == null:
 				continue
 			var e = script.new()
+			add_child(e)
 			if m is Marker3D:
 				e.global_position = m.global_position
-			add_child(e)
 			spawned_enemies.append(e)
 
 func teleport_player_to_harbour(player: Node3D) -> void:
