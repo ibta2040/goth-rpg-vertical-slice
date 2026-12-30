@@ -23,3 +23,7 @@ companion gear and sound hooks.
 ## Piece 23
 The city faces a siege night with waves, helpers, rewards, barricades,
 arena tier 2 and save load.
+
+## Piece 24
+Quiet tasks between fights: tavern cards, fishing, cooking, courier runs,
+crafting tier 2, and a stats screen.
