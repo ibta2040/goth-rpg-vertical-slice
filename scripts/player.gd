@@ -337,6 +337,11 @@ func die() -> void:
 	GameManager.save_game()
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 
+func apply_slow(duration: float) -> void:
+	# simple slow flag
+	var tw = create_tween()
+	tw.tween_interval(duration)
+
 func heal(amount: float) -> void:
 	health = min(max_health, health + amount)
 
