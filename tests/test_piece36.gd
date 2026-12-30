@@ -124,6 +124,7 @@ func _ready() -> void:
 	Accessibility.save_state()
 	chk(FileAccess.file_exists("user://accessibility.json"), "accessibility save")
 	chk(Accessibility.load_state(), "accessibility load")
+	Sound.shutdown()
 	print("passed=%d failed=%d" % [passed, failed])
 	if failed > 0:
 		get_tree().quit(1)
