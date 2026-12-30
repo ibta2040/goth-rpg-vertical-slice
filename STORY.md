@@ -1,4 +1,0 @@
-# Story
-
-## Kiln quarter
-Below the city plaza sits the Kiln, a working-class fire district of ash yards, mould rooms, firing floors, coal stores and an overseer office. The player enters through a travel door from the plaza and returns the same way. Quests follow the story cast already in the repo: fire in the kiln, mould and metal, the coal run, and the Kilnmaster's choice, where the player may spare or slay. Side work includes hunting ash hounds, delivering coal, and recovering the overseer's ledger. Enemies are Ash Hounds, fast lungers, and Kiln Smiths, slow hammer brutes, each with an elite variant. The boss Kilnmaster Vul fights in three phases: hammer sweep, coal burst that leaves a burning patch, and a final phase that calls two Ash Hounds, dropping his unique hammer. Crafting tier 3 adds three coal recipes plus the kiln vendor's stock. Burn is a damage-over-time status cleared by water or rolling in the ash yard and shown on the HUD.
