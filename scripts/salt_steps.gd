@@ -1,59 +1,68 @@
 extends Node
-## Salt Steps mountain pass district.
+## Salt Steps district: cliff pass, travel links, weather.
 
-const ROOMS: Array = ["switchback", "rope_bridge", "shrine", "watch_post", "summit_gate"]
+const DISTRICT_NAME: String = "Salt Steps"
+const FAST_TRAVEL_LINK: String = "salt_steps"
+const ROOMS: Array = [
+	{"id": "lower_steps", "name": "Lower Steps"},
+	{"id": "cliff_path", "name": "Cliff Path"},
+	{"id": "wind_terrace", "name": "Wind Terrace"},
+	{"id": "summit_gate", "name": "Summit Gate"},
+]
 
-var current_room: String = "switchback"
-var snow_enabled: bool = true
+var current_room: String = "lower_steps"
 
-func _ready() -> void:
-	if Weather:
-		Weather.set_weather("snow")
+func district_name() -> String:
+	return DISTRICT_NAME
 
 func room_count() -> int:
 	return ROOMS.size()
 
 func rooms() -> Array:
-	return ROOMS.duplicate()
+	var ids: Array = []
+	for r in ROOMS:
+		ids.append(r["id"])
+	return ids
 
-func has_room(name: String) -> bool:
-	return ROOMS.has(name)
+func has_room(room_id: String) -> bool:
+	for r in ROOMS:
+		if r["id"] == room_id:
+			return true
+	return false
 
-func connects_to_noble() -> bool:
-	return true
+func room_name(room_id: String) -> String:
+	for r in ROOMS:
+		if r["id"] == room_id:
+			return r["name"]
+	return ""
 
-func connects_to_kiln() -> bool:
-	return true
-
-func travel_from_noble() -> bool:
-	current_room = "switchback"
-	if Weather:
-		Weather.set_weather("snow")
-	return true
-
-func travel_from_kiln() -> bool:
-	current_room = "switchback"
-	if Weather:
-		Weather.set_weather("snow")
+func travel_to_room(room_id: String) -> bool:
+	if not has_room(room_id):
+		return false
+	current_room = room_id
 	return true
 
 func travel_back() -> bool:
-	current_room = "switchback"
+	return travel_to_room("lower_steps")
+
+func connects_to_harbour_quarter() -> bool:
 	return true
 
-func travel_to_room(name: String) -> bool:
-	if not ROOMS.has(name):
-		return false
-	current_room = name
+func connects_to_rivercamp() -> bool:
 	return true
 
-func is_snowy() -> bool:
-	return snow_enabled and Weather != null and Weather.is_snow()
+func connects_to_ashen_foothills() -> bool:
+	return true
 
-func apply_snow() -> void:
+func travel_from_harbour_quarter() -> bool:
+	return travel_to_room("lower_steps")
+
+func travel_from_rivercamp() -> bool:
+	return travel_to_room("cliff_path")
+
+func apply_weather() -> void:
 	if Weather:
 		Weather.set_weather("snow")
 
-func reset() -> void:
-	current_room = "switchback"
-	apply_snow()
+func fast_travel_link() -> String:
+	return FAST_TRAVEL_LINK
