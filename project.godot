@@ -65,6 +65,12 @@ SaveSlots="*res://scripts/save_slot_manager.gd"
 Difficulty="*res://scripts/difficulty.gd"
 Minimap="*res://scripts/minimap.gd"
 HudPass="*res://scripts/hud_pass.gd"
+Rivercamp="*res://scripts/rivercamp.gd"
+RivercampQuests="*res://scripts/rivercamp_quests.gd"
+RivercampEnemies="*res://scripts/rivercamp_enemies.gd"
+RivercampBoss="*res://scripts/rivercamp_boss.gd"
+RivercampGear="*res://scripts/rivercamp_gear.gd"
+RivercampCompanion="*res://scripts/rivercamp_companion.gd"
 
 [display]
 
