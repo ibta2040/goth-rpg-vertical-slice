@@ -36,6 +36,10 @@ UndercityHUD="*res://scripts/undercity_hud.gd"
 MapData="*res://scripts/map_data.gd"
 MarketStalls="*res://scripts/market_stalls.gd"
 MarketDay="*res://scripts/market_day.gd"
+Reputation="*res://scripts/reputation.gd"
+Arena="*res://scripts/arena.gd"
+GameSettings="*res://scripts/game_settings.gd"
+EnemyManager="*res://scripts/enemy_manager.gd"
 
 [display]
 
