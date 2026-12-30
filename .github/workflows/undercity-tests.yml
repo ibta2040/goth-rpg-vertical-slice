@@ -141,3 +141,22 @@ jobs:
           name: piece23-test-output
           path: piece23_output.txt
           if-no-files-found: ignore
+
+      - name: Run piece 24 tests
+        shell: bash
+        run: |
+          set -o pipefail
+          timeout 200 godot --headless res://tests/test_piece24_runner.tscn 2>&1 | tee piece24_output.txt
+          rc=${PIPESTATUS[0]}
+          echo "GODOT_EXIT=$rc"
+          tail -40 piece24_output.txt
+          test "$rc" = "0"
+          grep -q "failed=0" piece24_output.txt
+
+      - name: Upload piece24 output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: piece24-test-output
+          path: piece24_output.txt
+          if-no-files-found: ignore
