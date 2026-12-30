@@ -83,6 +83,10 @@ func add_kill() -> void:
 func equip_gear(item: String) -> void:
 	gear_item = item
 
+func apply_gear(item: String) -> void:
+	gear_item = item
+	attack_damage += 5.0
+
 func get_level_up_line() -> String:
 	return level_up_line
 
