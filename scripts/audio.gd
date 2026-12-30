@@ -148,6 +148,22 @@ func stop_all_one_shots() -> void:
 		p.stop()
 	_play_order.clear()
 
+func stop_all_audio() -> void:
+	stop_all_one_shots()
+	if ambience_player != null:
+		ambience_player.stop()
+
+func shutdown() -> void:
+	stop_all_audio()
+	if ambience_player != null:
+		ambience_player.stream = null
+	for p in one_shot_players:
+		p.stream = null
+	streams.clear()
+
+func _exit_tree() -> void:
+	shutdown()
+
 func _apply_ambience() -> void:
 	if ambience_player == null:
 		return
