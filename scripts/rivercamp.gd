@@ -45,3 +45,9 @@ func has_path() -> bool:
 
 func has_water() -> bool:
 	return true
+
+func connects_to_glass_harbour() -> bool:
+	return true
+
+func connects_to_salt_steps() -> bool:
+	return true
