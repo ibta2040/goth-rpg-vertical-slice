@@ -156,3 +156,6 @@ func play_ambience() -> void:
 
 func get_spawn_count() -> int:
 	return spawned_enemies.size()
+
+func connects_to_glass_harbour() -> bool:
+	return true
