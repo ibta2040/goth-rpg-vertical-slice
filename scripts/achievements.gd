@@ -14,6 +14,11 @@ const ACHIEVEMENTS: Array = [
 	{"id": "stealthy", "title": "No guard sent"},
 	{"id": "level_up", "title": "Reached level 2"},
 	{"id": "gold_hoard", "title": "Hoard 200 gold"},
+	{"id": "estate_upgraded", "title": "Estate upgraded"},
+	{"id": "night_siege_survivor", "title": "Night siege survived"},
+	{"id": "espionage_success", "title": "Espionage success"},
+	{"id": "faction_reward", "title": "Faction reward claimed"},
+	{"id": "horse_owner", "title": "Horse owner"},
 ]
 
 var unlocked: Array = []
@@ -59,6 +64,16 @@ func check() -> void:
 		unlock("level_up")
 	if GameManager.coin >= 200:
 		unlock("gold_hoard")
+	if Estate and Estate.total_bonus() > 0:
+		unlock("estate_upgraded")
+	if SiegeNight and SiegeNight.siege_result == "win":
+		unlock("night_siege_survivor")
+	if Espionage and Espionage.completed_count() >= 1:
+		unlock("espionage_success")
+	if HouseWar and (HouseWar.has_claimed("counting_house") or HouseWar.has_claimed("docks_union") or HouseWar.has_claimed("old_guard")):
+		unlock("faction_reward")
+	if Horse and Horse.is_owned():
+		unlock("horse_owner")
 	if GameManager.completed_quests.size() >= 1 and GameManager.coin >= 150:
 		unlock("first_boss")
 
