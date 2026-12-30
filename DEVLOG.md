@@ -27,3 +27,12 @@
 - Market Day: 12 stalls, timer, crowd, festival gear, quests.
 - Pickpocket enemy steals gold; companion follower state machine.
 - Sound routing through Sound autoload.
+
+## Piece 20
+- Sound routing: combat hit (sword_hit), door open (door_open via auto-hook), pickup (coin_pickup), quest finish (quest_completed) routed. Skipped where no matching Sound call.
+- Reputation: scripts/reputation.gd autoload with district scores, save/load, price multiplier, greeting, market quest gate.
+- Arena: scripts/arena.gd with 3 waves, rewards, crowd shouts, rest point.
+- Quick save: F5 saves, F9 loads current slot with on-screen note, guarded in menus.
+- Settings: pause menu music/sound volume and screen-flash toggle, saved and applied.
+- Balance: cap 12 live enemies per district (undercity 12, others 8-10), clear enemies beyond 40 units.
+- Enemy manager: scripts/enemy_manager.gd.
