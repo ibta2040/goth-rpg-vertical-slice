@@ -10,11 +10,22 @@ const ROOMS: Array = [
 	{"name": "MarketTemple", "district": "city", "position": Vector3(0, 0, 55), "size": Vector2(60, 44)},
 	{"name": "NobleQuarter", "district": "city", "position": Vector3(0, 0, 0), "size": Vector2(80, 80)},
 	{"name": "Castle", "district": "city", "position": Vector3(0, 0, -20), "size": Vector2(30, 30)},
+	{"name": "HarbourPier", "district": "harbour", "position": Vector3(0, 0, 120), "size": Vector2(20, 60)},
+	{"name": "HarbourWarehouse", "district": "harbour", "position": Vector3(20, 0, 120), "size": Vector2(30, 30)},
+	{"name": "HarbourCranes", "district": "harbour", "position": Vector3(-20, 0, 120), "size": Vector2(20, 20)},
+	{"name": "HarbourTavern", "district": "harbour", "position": Vector3(0, 0, 150), "size": Vector2(16, 12)},
+	{"name": "HarbourShop", "district": "harbour", "position": Vector3(20, 0, 150), "size": Vector2(16, 12)},
+	{"name": "HarbourOffice", "district": "harbour", "position": Vector3(-20, 0, 150), "size": Vector2(16, 12)},
+	{"name": "HarbourHouse1", "district": "harbour", "position": Vector3(0, 0, 170), "size": Vector2(12, 12)},
+	{"name": "HarbourHouse2", "district": "harbour", "position": Vector3(20, 0, 170), "size": Vector2(12, 12)},
+	{"name": "HarbourHouse3", "district": "harbour", "position": Vector3(-20, 0, 170), "size": Vector2(12, 12)},
+	{"name": "HarbourGate", "district": "harbour", "position": Vector3(0, 0, 100), "size": Vector2(10, 10)},
 ]
 
 const FAST_TRAVEL_POINTS: Array = [
 	{"name": "CityDoor", "district": "undercity", "position": Vector3(5, 0, 0)},
 	{"name": "SewerLadder", "district": "undercity", "position": Vector3(30, -6, 0)},
+	{"name": "HarbourGate", "district": "harbour", "position": Vector3(0, 0, 100)},
 ]
 
 func room_count() -> int:
