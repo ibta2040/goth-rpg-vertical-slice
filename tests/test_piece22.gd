@@ -34,7 +34,6 @@ func _ready() -> void:
 
 	# Travel both ways
 	var p := Node3D.new()
-	add_child(p)
 	HarbourWorld.teleport_player_to_harbour(p)
 	chk(p.position == HarbourWorld.HARBOUR_CENTER, "travel to harbour")
 	HarbourWorld.teleport_player_to_docks(p)
