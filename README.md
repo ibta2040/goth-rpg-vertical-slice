@@ -87,6 +87,11 @@ Kiln quarter below the city plaza, five rooms, four main and three side quests,
 Ash Hound and Kiln Smith enemies with elites, Kilnmaster Vul boss, crafting
 tier 3 with coal recipes and a kiln vendor, Burn status (v2.6).
 
+## Piece 34
+Lantern Row, merchant and festival quarter, six streets, four main and four side
+quests, Lamp Thief and Row Enforcer enemies with elites, Lantern Broker boss,
+market day festival, guild contracts, Blinded status (v2.7).
+
 ## Open it in Godot
 
 1. Install Godot 4.8 (stable).
@@ -106,4 +111,5 @@ tests/test_piece29_runner.tscn,
 tests/test_piece30_runner.tscn,
 tests/test_piece31_runner.tscn,
 tests/test_piece32_runner.tscn,
-tests/test_piece33_runner.tscn.
+tests/test_piece33_runner.tscn,
+tests/test_piece34_runner.tscn.
