@@ -33,6 +33,9 @@ UndercityLoot="*res://scripts/undercity_loot.gd"
 UndercityCombatFeel="*res://scripts/undercity_combat_feel.gd"
 UndercityMap="*res://scripts/undercity_map.gd"
 UndercityHUD="*res://scripts/undercity_hud.gd"
+MapData="*res://scripts/map_data.gd"
+MarketStalls="*res://scripts/market_stalls.gd"
+MarketDay="*res://scripts/market_day.gd"
 
 [display]
 
