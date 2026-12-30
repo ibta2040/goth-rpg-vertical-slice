@@ -48,3 +48,7 @@ Sound routed: door_open via auto-hook for Door_Docks and Door_Harbour gates; cit
 ## Piece 23
 Siege night, helpers, rewards, barricades, night look, arena tier 2, save load.
 Sound routed: battle music skipped because Sound has no matching battle_music stream or play call. Skipped: light, glow and barricade sounds where no matching Sound call.
+
+## Piece 24
+Tavern card game, fishing, fish cooking, courier board, crafting tier 2, stats screen.
+Sound routed: no new Sound calls added; skipped where no matching stream or call.
