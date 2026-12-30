@@ -16,6 +16,10 @@ var ability_unlocked: bool = false
 var ability_cooldown: float = 0.0
 var ability_active: float = 0.0
 var ability_draw_attention: bool = false
+var level: int = 1
+var kills: int = 0
+var gear_item: String = ""
+var level_up_line: String = "I grow stronger."
 
 func _ready() -> void:
 	add_to_group("companions")
@@ -69,6 +73,18 @@ func _process(delta: float) -> void:
 		ability_active -= delta
 		if ability_active <= 0.0:
 			ability_draw_attention = false
+
+func add_kill() -> void:
+	kills += 1
+	if kills >= level * 10 and level < 3:
+		level += 1
+		kills = 0
+
+func equip_gear(item: String) -> void:
+	gear_item = item
+
+func get_level_up_line() -> String:
+	return level_up_line
 
 func take_damage(amount: float, attacker: Node) -> void:
 	if is_dead:
