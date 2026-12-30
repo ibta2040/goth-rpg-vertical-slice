@@ -119,3 +119,10 @@ Sound routed: no new Sound calls added; skipped where no matching stream or call
 Salt Steps pass, snow weather, duels, quests, Frost Ram and Pass Raider,
 Summit Warden, tournament, Chilled status, accessibility options.
 Sound routed: no new Sound calls added; skipped where no matching stream or call.
+
+## Piece 37
+Ashen Foothills district, ash weather, bounty board tier 2, Ashen arc,
+Ash Wraith and Cinder Hound, Ashen Matriarch, Scorched status, finisher,
+dodge stamina cost, crafting tier 4, quest tracker, fast travel menu,
+autosave, controller remap.
+Sound routed: no new Sound calls added; skipped where no matching stream or call.
