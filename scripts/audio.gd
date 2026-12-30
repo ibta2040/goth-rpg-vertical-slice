@@ -164,6 +164,10 @@ func shutdown() -> void:
 func _exit_tree() -> void:
 	shutdown()
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE or what == NOTIFICATION_EXIT_TREE:
+		shutdown()
+
 func _apply_ambience() -> void:
 	if ambience_player == null:
 		return
