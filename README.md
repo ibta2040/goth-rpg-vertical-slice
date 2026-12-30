@@ -78,6 +78,10 @@ Open world events, elite enemies, companions, shop restock, journey page, photo 
 ## Piece 31
 Old Mine dungeon, traps, Mine Foreman, loot tables, controller support, strings, performance (v2.4).
 
+## Piece 32
+Prison and sewers district, visiting day and escape quests, side quests,
+prison trustee and sewer crawler enemies, Turnkey boss, escape heat (v2.5).
+
 ## Open it in Godot
 
 1. Install Godot 4.8 (stable).
@@ -95,4 +99,5 @@ tests/test_piece27_runner.tscn,
 tests/test_piece28_runner.tscn,
 tests/test_piece29_runner.tscn,
 tests/test_piece30_runner.tscn,
-tests/test_piece31_runner.tscn.
+tests/test_piece31_runner.tscn,
+tests/test_piece32_runner.tscn.
