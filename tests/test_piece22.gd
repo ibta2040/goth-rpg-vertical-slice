@@ -76,7 +76,7 @@ func _ready() -> void:
 
 	# Companion gear
 	var comp = load("res://scripts/companion.gd").new()
-	var dmg_before := comp.attack_damage
+	var dmg_before: float = comp.attack_damage
 	comp.apply_gear("hook")
 	chk(comp.gear_item == "hook", "companion gear set")
 	chk(comp.attack_damage > dmg_before, "companion gear stat applied")
