@@ -12,3 +12,6 @@ a companion follower, and sound routing.
 
 ## Piece 20
 The world reacts to the player through reputation and arena fights.
+
+## Piece 21
+The harbour opens and crime has consequences.
