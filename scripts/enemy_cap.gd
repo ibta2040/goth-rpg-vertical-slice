@@ -42,10 +42,16 @@ func max_active() -> int:
 func max_cap() -> int:
 	return MAX_ACTIVE
 
-func cap_for(district: String) -> int:
+func base_cap_for(district: String) -> int:
 	if caps_by_district.has(district):
 		return int(caps_by_district[district])
 	return MAX_ACTIVE
+
+func cap_for(district: String) -> int:
+	var base: int = base_cap_for(district)
+	if PerformanceMode != null:
+		return PerformanceMode.scale_enemy_cap(base)
+	return base
 
 func can_spawn(district: String, current_count: int) -> bool:
 	return current_count < cap_for(district)
