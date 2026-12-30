@@ -52,6 +52,12 @@ Cooking="*res://scripts/cooking.gd"
 CourierBoard="*res://scripts/courier_board.gd"
 CraftingTier2="*res://scripts/crafting_tier2.gd"
 StatsScreen="*res://scripts/stats_screen.gd"
+MissingLedger="*res://scripts/missing_ledger.gd"
+BossCollector="*res://scripts/boss_collector.gd"
+Weather="*res://scripts/weather.gd"
+Stealth="*res://scripts/stealth.gd"
+QuestLog="*res://scripts/quest_log.gd"
+ActSummary="*res://scripts/act_summary.gd"
 
 [display]
 
