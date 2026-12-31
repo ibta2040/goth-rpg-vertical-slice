@@ -1,8 +1,7 @@
-extends Node
+extends "res://scripts/audio_synth.gd"
 ## Sound autoload. Builds every sound in code at runtime as 16-bit mono
 ## AudioStreamWAV at 22050 Hz. No audio files are loaded from disk.
 
-const SAMPLE_RATE: int = 22050
 const POOL_SIZE: int = 3
 const SOUND_NAMES: Array[String] = [
 	"city_ambient",
@@ -138,4 +137,83 @@ func play(sound_name: String) -> void:
 	while _play_order.size() > POOL_SIZE:
 		_play_order.pop_front()
 
-## Switch the ambience between day (city_ambient) and night (night_
+## Switch the ambience between day (city_ambient) and night (night_wind).
+func set_night(is_night_now: bool) -> void:
+	ensure_built()
+	_night = is_night_now
+	_apply_ambience()
+
+func stop_all_one_shots() -> void:
+	for p in one_shot_players:
+		if p != null and is_instance_valid(p):
+			p.stop()
+	_play_order.clear()
+
+func stop_all_audio() -> void:
+	stop_all_one_shots()
+	if ambience_player != null and is_instance_valid(ambience_player):
+		ambience_player.stop()
+
+func shutdown() -> void:
+	stop_all_audio()
+	if ambience_player != null and is_instance_valid(ambience_player):
+		ambience_player.stream = null
+		if not ambience_player.is_queued_for_deletion():
+			ambience_player.free()
+	ambience_player = null
+	for p in one_shot_players:
+		if p != null and is_instance_valid(p):
+			p.stream = null
+			if not p.is_queued_for_deletion():
+				p.free()
+	one_shot_players.clear()
+	_play_order.clear()
+	streams.clear()
+	_built = false
+
+func _exit_tree() -> void:
+	shutdown()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE or what == NOTIFICATION_EXIT_TREE:
+		shutdown()
+
+func _apply_ambience() -> void:
+	if ambience_player == null:
+		return
+	var key: String = "night_wind" if _night else "city_ambient"
+	if not streams.has(key):
+		return
+	var headless: bool = DisplayServer.get_name() == "headless"
+	if ambience_player.stream == streams[key] and (ambience_player.playing or headless):
+		return
+	ambience_player.stream = streams[key]
+	if not headless:
+		ambience_player.play()
+
+func _build_players() -> void:
+	ambience_player = AudioStreamPlayer.new()
+	ambience_player.name = "Ambience"
+	ambience_player.bus = "Music"
+	add_child(ambience_player)
+	for i in POOL_SIZE:
+		var p := AudioStreamPlayer.new()
+		p.name = "OneShot%d" % i
+		p.bus = "SFX"
+		add_child(p)
+		one_shot_players.append(p)
+	_apply_ambience()
+
+func _build_streams() -> void:
+	streams.clear()
+	streams["city_ambient"] = _make_wav(_gen_city_ambient(), true)
+	streams["night_wind"] = _make_wav(_gen_night_wind(), true)
+	streams["footstep"] = _make_wav(_gen_footstep(), false)
+	streams["sword_hit"] = _make_wav(_gen_sword_hit(), false)
+	streams["sword_block"] = _make_wav(_gen_sword_block(), false)
+	streams["ui_click"] = _make_wav(_gen_ui_click(), false)
+	streams["quest_accepted"] = _make_wav(_gen_quest_accepted(), false)
+	streams["quest_completed"] = _make_wav(_gen_quest_completed(), false)
+	streams["coin_pickup"] = _make_wav(_gen_coin_pickup(), false)
+	streams["door_open"] = _make_wav(_gen_door_open(), false)
+
