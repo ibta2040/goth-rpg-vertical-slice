@@ -15,6 +15,7 @@ const ICONS: Dictionary = {
 	"glass_harbour": "GLASS",
 	"sunken_abbey": "ABBEY",
 	"prison_sewers": "PRISON",
+	"white_keep": "KEEP",
 }
 
 var current_district: String = "city_plaza"
@@ -102,7 +103,7 @@ func _build(hud: Node, game: Node) -> void:
 	routes_row.name = "RoutesRow"
 	routes_row.position = Vector2(16, 320)
 	screen.add_child(routes_row)
-	for pair in [["glass_harbour", "noble_quarter"], ["sunken_abbey", "noble_quarter"], ["noble_quarter", "prison_sewers"], ["undercity", "prison_sewers"]]:
+	for pair in [["glass_harbour", "noble_quarter"], ["sunken_abbey", "noble_quarter"], ["noble_quarter", "prison_sewers"], ["undercity", "prison_sewers"], ["noble_quarter", "white_keep"], ["prison_sewers", "white_keep"]]:
 		var origin: String = str(pair[0])
 		var dest: String = str(pair[1])
 		var rbtn := Button.new()
@@ -199,15 +200,21 @@ func refresh_marker() -> void:
 func travel_to(id: String) -> bool:
 	if not FastTravelMenu.has_any_place(id):
 		return false
+	var prev: String = current_district
 	if not NobleTravel.travel_to(id):
 		return false
 	current_district = id
 	last_traveled = id
 	if id == "prison_sewers":
-		if current_district == "undercity":
+		if prev == "undercity":
 			PrisonSewerDistrict.travel_from_undercity()
 		else:
 			PrisonSewerDistrict.travel_from_noble_quarter()
+	elif id == "white_keep":
+		if prev == "prison_sewers":
+			WhiteKeep.travel_from_prison_gate()
+		else:
+			WhiteKeep.travel_from_noble_quarter()
 	close()
 	return true
 
