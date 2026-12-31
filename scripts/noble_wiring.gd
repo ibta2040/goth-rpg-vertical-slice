@@ -15,7 +15,7 @@ const SPAWN_POINTS: Dictionary = {
 const BOSS_ROTATION: Array = [
 	"Master of Coin", "Prison Warden", "Pump Beast", "Harbour Master",
 	"Collector", "Turnkey", "Kilnmaster Vul", "Lantern Broker", "Summit Warden",
-	"Ashen Matriarch", "Lighthouse Keeper", "Abbot of Tides",
+	"Ashen Matriarch", "Lighthouse Keeper", "Abbot of Tides", "Court Herald",
 ]
 var attached: Dictionary = {}
 var boss_index: int = 0
