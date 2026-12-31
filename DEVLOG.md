@@ -162,3 +162,18 @@ Master of Coin four-phase boss with unique drop, companion ability and
 three-tier gear slot upgrades, journal acts, map marker, district travel icons
 (v3.4).
 Sound routed: gate travel uses the existing door sound path; no new streams.
+
+## Piece 42
+Wired Piece 41 into the running game with autoloads and live scene hooks.
+Noble Quarter travel from Glass Harbour and Sunken Abbey, map travel buttons
+and map carriage. Duelist, Poisoner and Herald spawn table; Master of Coin in
+the boss rotation with the counting house arena reachable from the map.
+Pause menu companion screen (new ability, three relic tiers, gold purchase,
+saved), journal from pause menu and J, map from pause menu and M with district
+icons, festival banner in HUD on market days. New Prison and Sewers district:
+10 code-built rooms, two entrances, travel from Noble Quarter and Undercity,
+locked gate opened by sewer gate key. Gaoler and Sewer Swarm enemies with
+elite variants, and Tunnel Warden mini boss in the cistern arena. Audio and UI
+pass: district music hooks, menu click and open sounds, tooltips on every new
+button. Added tests/test_piece42.gd (113 checks), runner scene, workflow step
+and docs (v3.5).
