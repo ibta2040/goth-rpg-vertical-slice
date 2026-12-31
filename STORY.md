@@ -167,3 +167,24 @@ Ledger. Each of the four companions gains one new ability and one relic gear
 slot with bronze, silver and gold tiers, saved with the save file. The
 journal groups quests by act, the map shows a tracked quest marker, and
 every district icon has a working travel button.
+
+## Prison and the Sewers
+
+Below the Noble Quarter and the Undercity lies the Prison and the Sewers.
+Ten rooms are built in code: the cell block, the yard, the warden's office,
+the kitchens, the drain mouth, three sewer tunnels, the cistern and the sluice
+gate. A gate from the Noble Quarter and a gate from the Undercity give two ways
+in. The sluice gate stays locked until the player carries the sewer gate key.
+
+The Gaoler swings a heavy chain with a slow, strong hit, and the Sewer Swarm
+is a pack of weak rats that splits once when it falls. Both have elite
+variants. The Tunnel Warden holds its arena in the cistern, fights in two
+phases, and drops the sewer gate key and a warden token.
+
+The Noble Quarter is wired into the running game. Its new modules load as
+autoloads, the Glass Harbour and the Sunken Abbey can travel there through the
+travel menu, and the carriage works from the map. Duelist, Poisoner and Herald
+spawn in the quarter. The Master of Coin joins the boss rotation and waits in
+the counting house vault arena, which the map can reach in play. The pause menu
+opens the companion upgrade screen, the act-grouped journal and the district
+map. The HUD shows a festival banner on market days.
