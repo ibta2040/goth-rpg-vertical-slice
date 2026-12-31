@@ -115,7 +115,7 @@ func _ready() -> void:
 					db = root.get_node_or_null("DialogueBox")
 				if db and db.has_method("show_dialogue"):
 					db.show_dialogue(guard_line)
-		)
+	)
 	# optional CC0 model (fallback to primitive if missing)
 	var glb = null
 	var glb_path := "res://assets/models/character-orc.glb"
@@ -223,7 +223,8 @@ func _physics_process(delta: float) -> void:
 		var t = Time.get_ticks_msec() / 1000.0
 		velocity.x = sin(t * 0.7 + patrol_offset) * move_speed
 		velocity.z = cos(t * 0.5 + patrol_offset) * move_speed * 0.4
-		look_at(global_position + Vector3(velocity.x, 0, velocity.z), Vector3.UP)
+		if Vector3(velocity.x, 0, velocity.z).length() > 0.05:
+			look_at(global_position + Vector3(velocity.x, 0, velocity.z), Vector3.UP)
 		rotation.x = 0
 		rotation.z = 0
 		move_and_slide()
@@ -242,7 +243,9 @@ func _physics_process(delta: float) -> void:
 
 	if dist < 12.0:
 		# face player
-		look_at(player.global_position, Vector3.UP)
+		var flat_target := Vector3(player.global_position.x, global_position.y, player.global_position.z)
+		if flat_target.distance_to(global_position) > 0.05:
+			look_at(flat_target, Vector3.UP)
 		rotation.x = 0
 		rotation.z = 0
 		# ranged enemy attacks from distance
@@ -319,7 +322,7 @@ func take_damage(amount: float, attacker: Node) -> void:
 		amount *= 2.0
 	health -= amount
 	stagger_timer = 0.2
-	if not called_for_help and not is_dead and health <= 20.0 and enemy_type != EnemyType.BOSS:
+	if not called_for_help and not is_dead and health <= 20.0 and enemy_type != EnemyType.BOSS and not is_fleeing:
 		called_for_help = true
 		_call_for_help()
 	if (enemy_type == EnemyType.BOSS or is_temple_warden or is_manor_boss) and boss_phase == 1:
