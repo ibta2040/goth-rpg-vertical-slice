@@ -88,6 +88,20 @@ func links() -> Array:
 			"a_connects": Callable(OldMine, "connect_to_undercity"),
 			"b_connects": Callable(Undercity, "connects_to_old_mine"),
 		},
+		{
+			"name": "white_keep<->noble_quarter",
+			"a_connects": Callable(WhiteKeep, "connects_to_noble_quarter"),
+			"b_connects": Callable(FastTravelMenu, "route_allowed").bind("noble_quarter", "white_keep"),
+			"a_to_b": Callable(FastTravelMenu, "route_allowed").bind("white_keep", "noble_quarter"),
+			"b_to_a": Callable(FastTravelMenu, "route_allowed").bind("noble_quarter", "white_keep"),
+		},
+		{
+			"name": "white_keep<->prison_gate",
+			"a_connects": Callable(WhiteKeep, "connects_to_prison_gate"),
+			"b_connects": Callable(FastTravelMenu, "route_allowed").bind("prison_sewers", "white_keep"),
+			"a_to_b": Callable(FastTravelMenu, "route_allowed").bind("white_keep", "prison_sewers"),
+			"b_to_a": Callable(FastTravelMenu, "route_allowed").bind("prison_sewers", "white_keep"),
+		},
 	]
 
 func link_count() -> int:
