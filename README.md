@@ -42,6 +42,9 @@ Lord Vane at the castle gate to begin. Use E to interact, Esc to pause.
 | Pause and save menu | Esc |
 | Quick save | F5 |
 | Quick load | F9 |
+| Market Day festival games | G |
+| Noble Quarter carriage | C |
+| Map travel button and marker | M |
 
 ## Undercity (v0.9)
 
@@ -121,6 +124,15 @@ confirm, first-time tutorial, quest compass strip, shop trade and barter with
 daily restock timer, weather and time effect pass, travel link checks, quest
 sweep tests (v3.3).
 
+## Piece 41
+Noble Quarter district with 12 buildings, three entrances, Glass Harbour and
+Sunken Abbey travel and a paid carriage. Market Day festival with a day timer,
+20 stalls, four games and saved state. House War act with five main and five
+side quests, two rival houses, standing prices and a new ending line. Duelist,
+Poisoner and Herald enemies with elites. Master of Coin four-phase boss with a
+unique drop. Companion upgrades: new ability and three-tier gear slot each.
+Journal acts, map quest marker and district travel icons (v3.4).
+
 ## Open it in Godot
 
 1. Install Godot 4.8 (stable).
@@ -144,4 +156,4 @@ tests/test_piece33_runner.tscn,
 tests/test_piece34_runner.tscn, tests/test_piece35_runner.tscn,
 tests/test_piece36_runner.tscn, tests/test_piece37_runner.tscn,
 tests/test_piece38_runner.tscn, tests/test_piece39_runner.tscn,
-tests/test_piece40_runner.tscn.
+tests/test_piece40_runner.tscn, tests/test_piece41_runner.tscn.
