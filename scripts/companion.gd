@@ -49,7 +49,7 @@ func _physics_process(delta: float) -> void:
 			attack_timer -= delta
 		else:
 			for enemy in get_tree().get_nodes_in_group("enemies"):
-				if is_instance_valid(enemy) and not enemy.is_dead and global_position.distance_to(enemy.global_position) <= attack_range:
+				if is_instance_valid(enemy) and not bool(enemy.get("is_dead")) and global_position.distance_to(enemy.global_position) <= attack_range:
 					if enemy.has_method("take_damage"):
 						enemy.take_damage(attack_damage, self)
 						attack_timer = 1.0
