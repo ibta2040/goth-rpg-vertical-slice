@@ -14,6 +14,19 @@ const PLACES: Array = [
 	{"id": "ashen_foothills", "name": "Ashen Foothills"},
 ]
 
+const EXTRA_PLACES: Array = [
+	{"id": "glass_harbour", "name": "Glass Harbour"},
+	{"id": "sunken_abbey", "name": "Sunken Abbey"},
+	{"id": "prison_sewers", "name": "Prison and Sewers"},
+]
+const ROUTES: Dictionary = {
+	"glass_harbour": ["noble_quarter", "sunken_abbey", "prison_sewers"],
+	"sunken_abbey": ["noble_quarter", "glass_harbour", "prison_sewers"],
+	"noble_quarter": ["glass_harbour", "sunken_abbey", "prison_sewers", "city_plaza", "salt_steps"],
+	"undercity": ["prison_sewers", "noble_quarter"],
+	"prison_sewers": ["noble_quarter", "undercity"],
+}
+
 var is_open: bool = false
 var selected_id: String = ""
 
@@ -82,6 +95,42 @@ func display_list() -> Array:
 
 func menu_text() -> String:
 	return "\n".join(display_list())
+
+func all_places() -> Array:
+	var out: Array = PLACES.duplicate(true)
+	out.append_array(EXTRA_PLACES.duplicate(true))
+	return out
+
+func all_place_count() -> int:
+	return PLACES.size() + EXTRA_PLACES.size()
+
+func _find_extra(id: String) -> Dictionary:
+	for p in EXTRA_PLACES:
+		if str(p.get("id", "")) == id:
+			return p
+	return {}
+
+func has_any_place(id: String) -> bool:
+	return _find(id) != {} or _find_extra(id) != {}
+
+func name_for_any(id: String) -> String:
+	var p: Dictionary = _find(id)
+	if p == {}:
+		p = _find_extra(id)
+	return str(p.get("name", ""))
+
+func routes_from(origin: String) -> Array:
+	return ROUTES.get(origin, []).duplicate()
+
+func route_allowed(origin: String, destination: String) -> bool:
+	return routes_from(origin).has(destination)
+
+func travel_to_any(id: String) -> bool:
+	if not has_any_place(id):
+		return false
+	selected_id = id
+	close()
+	return true
 
 func travel_to(id: String) -> bool:
 	if not select(id):
