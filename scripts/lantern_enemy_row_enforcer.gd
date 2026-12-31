@@ -2,6 +2,7 @@ extends Node3D
 ## Row Enforcer: shield, calls help.
 
 var health: float = 90.0
+var is_dead: bool = false
 var speed: float = 1.5
 var shield_up: bool = true
 var called_help: bool = false
@@ -44,3 +45,5 @@ func take_damage(amount: float) -> void:
 	health -= amount
 	if health < 0.0:
 		health = 0.0
+	if health <= 0.0:
+		is_dead = true
