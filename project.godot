@@ -340,6 +340,22 @@ TravelLinks="*res://scripts/travel_links.gd"
 TravelAudit="*res://scripts/travel_links.gd"
 DistrictTravelLinks="*res://scripts/travel_links.gd"
 
+NobleQuarterDistrict="*res://scripts/noble_quarter_district.gd"
+NobleFestival="*res://scripts/noble_festival.gd"
+HouseWarAct="*res://scripts/house_war_act.gd"
+NobleEnemies="*res://scripts/noble_enemies.gd"
+MasterOfCoin="*res://scripts/master_of_coin.gd"
+CompanionUpgrades="*res://scripts/companion_upgrades.gd"
+JournalMapPass="*res://scripts/journal_map_pass.gd"
+NobleWiring="*res://scripts/noble_wiring.gd"
+NobleTravel="*res://scripts/noble_travel.gd"
+CompanionUpgradeScreen="*res://scripts/companion_upgrade_screen.gd"
+JournalMapUi="*res://scripts/journal_map_ui.gd"
+MapScreen="*res://scripts/map_screen.gd"
+PrisonSewerDistrict="*res://scripts/prison_sewer_district.gd"
+PrisonSewerEnemies="*res://scripts/prison_sewer_enemies.gd"
+NobleUiAudio="*res://scripts/noble_ui_audio.gd"
+
 [display]
 
 window/size/viewport_width=1280
