@@ -89,17 +89,21 @@ func _make_visual(parent: Node, bname: String, pos: Vector3, size: Vector3, ente
 		arena.set_meta("boss", "Master of Coin")
 		body.add_child(arena)
 
-func build(game: Node) -> bool:
-	if built or game == null:
+func build(game: Node, root_name: String = DISTRICT_NAME, origin: Vector3 = Vector3.ZERO) -> bool:
+	if game == null:
+		return false
+	if game.has_node(root_name):
 		return false
 	var district := Node3D.new()
-	district.name = DISTRICT_NAME
+	district.name = root_name
+	district.position = origin
 	district.add_to_group("noble_quarter")
 	game.add_child(district)
 	for i in BUILDINGS.size():
 		var spec: Dictionary = BUILDINGS[i]
 		var pos := Vector3(-60.0 + i * 10.0, 0.0, 0.0)
 		_make_visual(district, str(spec["name"]), pos, spec["size"], bool(spec["enterable"]))
+	entrances_built.clear()
 	for ename in ENTRANCES:
 		var area := Area3D.new()
 		area.name = ename
