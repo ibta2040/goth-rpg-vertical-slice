@@ -27,6 +27,8 @@ const ROUTES: Dictionary = {
 	"undercity": ["prison_sewers", "noble_quarter"],
 	"prison_sewers": ["noble_quarter", "undercity", "white_keep", "glass_harbour", "sunken_abbey"],
 	"white_keep": ["noble_quarter", "prison_sewers"],
+	"city_plaza": ["noble_quarter"],
+	"salt_steps": ["noble_quarter"],
 }
 
 var is_open: bool = false
