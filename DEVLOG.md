@@ -152,3 +152,13 @@ rain darkens the sky and slows enemies, fog shortens sight, snow slows movement,
 storm adds lightning flashes. Reverse district travel links added, headless
 audio playback skipped, quest and travel sweep tests added.
 Sound routed: playback is skipped in headless runs to avoid leaked streams.
+
+## Piece 41
+Noble Quarter district (12 buildings, three entrances, Glass Harbour and Sunken
+Abbey travel, paid carriage), Market Day festival (day timer, 20 stalls, four
+games, saved state), House War act (5 main and 5 side quests, two rival houses,
+standing prices, new ending line), Duelist, Poisoner and Herald with elites,
+Master of Coin four-phase boss with unique drop, companion ability and
+three-tier gear slot upgrades, journal acts, map marker, district travel icons
+(v3.4).
+Sound routed: gate travel uses the existing door sound path; no new streams.
