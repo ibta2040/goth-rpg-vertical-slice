@@ -118,6 +118,10 @@ func journal_text() -> String:
 	lines.append("")
 	var marker: String = JournalMapPass.marker_text()
 	lines.append(marker if marker != "" else "No tracked quest")
+	var decree = WhiteKeep.call_module("intrigue", "journal_line")
+	if typeof(decree) == TYPE_STRING and str(decree) != "":
+		lines.append("")
+		lines.append(str(decree))
 	return "\n".join(lines)
 
 func refresh_journal() -> void:
