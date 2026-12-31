@@ -44,7 +44,12 @@ Lord Vane at the castle gate to begin. Use E to interact, Esc to pause.
 | Quick load | F9 |
 | Market Day festival games | G |
 | Noble Quarter carriage | C |
-| Map travel button and marker | M |
+| Open companion upgrades | Pause menu > Companions |
+| Open journal | Pause menu > Journal or J |
+| Open map | Pause menu > Map or M |
+| Map travel and routes | Click a district icon or route button |
+| Carriage from the map | Click a carriage button (15 gold) |
+| Open the sewer gate | Use the sewer gate key at the locked gate |
 
 ## Undercity (v0.9)
 
@@ -156,4 +161,29 @@ tests/test_piece33_runner.tscn,
 tests/test_piece34_runner.tscn, tests/test_piece35_runner.tscn,
 tests/test_piece36_runner.tscn, tests/test_piece37_runner.tscn,
 tests/test_piece38_runner.tscn, tests/test_piece39_runner.tscn,
-tests/test_piece40_runner.tscn, tests/test_piece41_runner.tscn.
+tests/test_piece40_runner.tscn, tests/test_piece41_runner.tscn,
+tests/test_piece42_runner.tscn.
+
+## Piece 42
+
+Noble Quarter wiring into the running game: new modules registered as autoloads,
+travel to the Noble Quarter from the Glass Harbour and the Sunken Abbey, map
+travel buttons, and carriage travel from the map. Duelist, Poisoner and Herald
+spawn in the quarter, and the Master of Coin joins the boss rotation with the
+counting house arena reachable from the map.
+
+The pause menu now has Companion, Journal and Map buttons. The companion screen
+lists the new ability and three relic tiers, buys them with gold and saves them.
+The journal opens from the pause menu or J, the map opens from the pause menu
+or M with district icons and travel buttons, and a festival banner shows in the
+HUD on market days.
+
+Prison and Sewers district: 10 code-built rooms (cell block, yard, warden's
+office, kitchens, drain mouth, three sewer tunnels, cistern, sluice gate), two
+entrances, travel from the Noble Quarter and the Undercity, and a locked gate
+that opens with the sewer gate key. New enemies: Gaoler (slow, heavy chain
+swing) and Sewer Swarm (weak rats that split once), each with an elite variant.
+The Tunnel Warden mini boss guards its arena in the cistern and drops the key.
+
+Audio and UI pass: district music hooks, menu click and open sounds, and
+tooltips on every new button. Tests: tests/test_piece42.gd (113 checks).
