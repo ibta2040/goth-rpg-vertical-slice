@@ -139,3 +139,31 @@ before the credits, a saved list of who stood with you, a new game plus
 bonus of gold and one gear tier, and Hard+ difficulty after the first
 ending. Level damage curves, district enemy caps and district load times
 are tuned, and audio shuts down cleanly to remove exit warnings.
+
+## The Noble Quarter and the House War
+
+The Noble Quarter stands beside the Market Temple with twelve buildings in
+code: three townhouses, the counting house, the bath house, the garden square,
+the chapel, the stable, the watch post, the wine cellar, the tailor and the
+gatehouse. Three gates link it to the city, the Glass Harbour and the Sunken
+Abbey, and a carriage carries the player between districts for fifteen gold.
+
+On every second in-game day the Market Day festival opens in the quarter.
+Twenty stalls lower their prices, and four small games (Ring Toss, Dagger
+Throw, Guessing Cup and Strongman Bell) pay out charms, blades or coin. The
+festival state is saved and does not reopen until the next market day.
+
+The House War act sets House Vane against House Krell. Five main quests and
+five side quests let the player serve either house. Standing with a house
+changes shop prices, and finishing all five main quests unlocks one new
+ending line, the House War Accord. Every old ending still works.
+
+The quarter adds three enemies. The Duelist parries slow attacks and punishes
+them; the Poisoner leaves a damage cloud; the Herald buffs nearby enemies.
+Each has an elite variant through the existing modifier system. In the
+counting house vault arena the Master of Coin fights in four phases: coin
+toss, debt collectors, vault lock and last ledger. He drops the Master's
+Ledger. Each of the four companions gains one new ability and one relic gear
+slot with bronze, silver and gold tiers, saved with the save file. The
+journal groups quests by act, the map shows a tracked quest marker, and
+every district icon has a working travel button.
