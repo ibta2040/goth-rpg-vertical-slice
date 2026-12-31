@@ -18,13 +18,15 @@ const EXTRA_PLACES: Array = [
 	{"id": "glass_harbour", "name": "Glass Harbour"},
 	{"id": "sunken_abbey", "name": "Sunken Abbey"},
 	{"id": "prison_sewers", "name": "Prison and Sewers"},
+	{"id": "white_keep", "name": "The White Keep"},
 ]
 const ROUTES: Dictionary = {
 	"glass_harbour": ["noble_quarter", "sunken_abbey", "prison_sewers"],
 	"sunken_abbey": ["noble_quarter", "glass_harbour", "prison_sewers"],
-	"noble_quarter": ["glass_harbour", "sunken_abbey", "prison_sewers", "city_plaza", "salt_steps"],
+	"noble_quarter": ["glass_harbour", "sunken_abbey", "prison_sewers", "white_keep", "city_plaza", "salt_steps", "undercity"],
 	"undercity": ["prison_sewers", "noble_quarter"],
-	"prison_sewers": ["noble_quarter", "undercity"],
+	"prison_sewers": ["noble_quarter", "undercity", "white_keep", "glass_harbour", "sunken_abbey"],
+	"white_keep": ["noble_quarter", "prison_sewers"],
 }
 
 var is_open: bool = false
