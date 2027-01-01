@@ -102,6 +102,20 @@ func links() -> Array:
 			"a_to_b": Callable(FastTravelMenu, "route_allowed").bind("white_keep", "prison_sewers"),
 			"b_to_a": Callable(FastTravelMenu, "route_allowed").bind("prison_sewers", "white_keep"),
 		},
+		{
+			"name": "glass_harbour<->grey_fens",
+			"a_connects": Callable(GlassHarbour, "connects_to_grey_fens"),
+			"b_connects": Callable(GreyFens, "connects_to_glass_harbour"),
+			"a_to_b": Callable(GreyFens, "travel_door_to").bind("glass_harbour"),
+			"b_to_a": Callable(GlassHarbour, "travel_from_grey_fens"),
+		},
+		{
+			"name": "rivercamp<->grey_fens",
+			"a_connects": Callable(Rivercamp, "connects_to_grey_fens"),
+			"b_connects": Callable(GreyFens, "connects_to_rivercamp"),
+			"a_to_b": Callable(GreyFens, "travel_door_to").bind("rivercamp"),
+			"b_to_a": Callable(Rivercamp, "travel_from_grey_fens"),
+		},
 	]
 
 func link_count() -> int:

@@ -51,3 +51,9 @@ func connects_to_glass_harbour() -> bool:
 
 func connects_to_salt_steps() -> bool:
 	return true
+
+func connects_to_grey_fens() -> bool:
+	return true
+
+func travel_from_grey_fens() -> bool:
+	return true

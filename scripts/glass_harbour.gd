@@ -84,3 +84,10 @@ func fast_travel_link() -> String:
 
 func connects_to_sunken_abbey() -> bool:
 	return true
+
+func connects_to_grey_fens() -> bool:
+	return true
+
+func travel_from_grey_fens() -> bool:
+	current_room = "pier"
+	return true
