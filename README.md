@@ -50,6 +50,10 @@ Lord Vane at the castle gate to begin. Use E to interact, Esc to pause.
 | Map travel and routes | Click a district icon or route button |
 | Carriage from the map | Click a carriage button (15 gold) |
 | Open the sewer gate | Use the sewer gate key at the locked gate |
+| Open the court decree panel | Click the Court Decree button in the HUD |
+| Enter the White Keep | Use the White Keep gate from the Noble Quarter or the prison gate |
+| Open the White Keep gate | Use the keep pass at the locked keep door |
+| Recruit the Scribe | Talk to the Scribe in the White Keep |
 
 ## Undercity (v0.9)
 
@@ -162,7 +166,7 @@ tests/test_piece34_runner.tscn, tests/test_piece35_runner.tscn,
 tests/test_piece36_runner.tscn, tests/test_piece37_runner.tscn,
 tests/test_piece38_runner.tscn, tests/test_piece39_runner.tscn,
 tests/test_piece40_runner.tscn, tests/test_piece41_runner.tscn,
-tests/test_piece42_runner.tscn.
+tests/test_piece42_runner.tscn, tests/test_piece43_runner.tscn.
 
 ## Piece 42
 
@@ -187,3 +191,28 @@ The Tunnel Warden mini boss guards its arena in the cistern and drops the key.
 
 Audio and UI pass: district music hooks, menu click and open sounds, and
 tooltips on every new button. Tests: tests/test_piece42.gd (113 checks).
+
+## Piece 43
+
+White Keep district: 9 code-built rooms (Great Gate, Long Hall, Council
+Chamber, Kitchens, Courtyard, Royal Library, Solar, Servant Stair, Throne
+Room), two entrances from the Noble Quarter and the prison gate, a locked
+keep door that opens with the keep pass, and the White Keep court music
+hook with fog weather in the district.
+
+Court decrees: three weekly choices (Tax Cut, Grain Store, Road Levy) with
+visible numbers and effects on gold income, district prices and travel
+speed. The journal shows the current decree, and two later consequence
+lines appear in the world and the decree panel. Old saves default cleanly.
+
+White Keep quests: 4 main and 3 side quests, including one main quest
+(Weighing the Court) with two outcomes. New enemies are the Court Swordsman
+and the Whisperer, each with an elite variant. The Court Herald joins the
+boss rotation, and the Lord Protector waits in the Throne Room arena with
+three phases and the unique Protector's Crest drop.
+
+The Scribe companion joins through the quest "Ink and Ledger", grants
+the Ink Ward ability, gains two growth levels, and has low and high
+loyalty banter in all 9 rooms. Travel links now include White Keep from
+the Noble Quarter and the prison gate in both directions. Tests:
+tests/test_piece43.gd (110 checks). Version 3.6.
