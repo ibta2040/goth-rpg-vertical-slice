@@ -16,6 +16,7 @@ const ICONS: Dictionary = {
 	"sunken_abbey": "ABBEY",
 	"prison_sewers": "PRISON",
 	"white_keep": "KEEP",
+	"grey_fens": "FENS",
 }
 
 var current_district: String = "city_plaza"
@@ -103,7 +104,7 @@ func _build(hud: Node, game: Node) -> void:
 	routes_row.name = "RoutesRow"
 	routes_row.position = Vector2(16, 320)
 	screen.add_child(routes_row)
-	for pair in [["glass_harbour", "noble_quarter"], ["sunken_abbey", "noble_quarter"], ["noble_quarter", "prison_sewers"], ["undercity", "prison_sewers"], ["noble_quarter", "white_keep"], ["prison_sewers", "white_keep"]]:
+	for pair in [["glass_harbour", "noble_quarter"], ["sunken_abbey", "noble_quarter"], ["noble_quarter", "prison_sewers"], ["undercity", "prison_sewers"], ["noble_quarter", "white_keep"], ["prison_sewers", "white_keep"], ["glass_harbour", "grey_fens"], ["grey_fens", "glass_harbour"]]:
 		var origin: String = str(pair[0])
 		var dest: String = str(pair[1])
 		var rbtn := Button.new()
@@ -215,6 +216,8 @@ func travel_to(id: String) -> bool:
 			WhiteKeep.travel_from_prison_gate()
 		else:
 			WhiteKeep.travel_from_noble_quarter()
+	elif id == "grey_fens":
+		GreyFens.travel_from_glass_harbour()
 	close()
 	return true
 
