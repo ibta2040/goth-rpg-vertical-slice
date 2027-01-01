@@ -1,7 +1,7 @@
 extends Node
 ## Weather and time effects: rain, fog, snow, ash, storm, clear.
 
-const WEATHER_KINDS: Array = ["clear", "rain", "fog", "snow", "ash", "storm"]
+const WEATHER_KINDS: Array = ["clear", "rain", "fog", "snow", "ash", "storm", "mire_mist"]
 const FLASH_TIME: float = 0.2
 
 var weather: String = "clear"
@@ -35,6 +35,9 @@ func is_storm() -> bool:
 
 func is_fog() -> bool:
 	return weather == "fog"
+
+func is_mire_mist() -> bool:
+	return weather == "mire_mist"
 
 func is_rain() -> bool:
 	return weather == "rain"
@@ -79,6 +82,8 @@ func light_level() -> float:
 		return 0.75
 	if weather == "storm":
 		return 0.6
+	if weather == "mire_mist":
+		return 0.55
 	return 1.0
 
 func sky_darkness() -> float:
@@ -92,6 +97,8 @@ func sky_darkness() -> float:
 		return 0.25
 	if weather == "storm":
 		return 0.4
+	if weather == "mire_mist":
+		return 0.45
 	return 0.0
 
 func sky_is_darkened() -> bool:
@@ -111,6 +118,8 @@ func guard_sight_multiplier() -> float:
 		return 0.8
 	if weather == "storm":
 		return 0.7
+	if weather == "mire_mist":
+		return 0.4
 	return 1.0
 
 func sight_multiplier() -> float:
@@ -132,6 +141,8 @@ func movement_multiplier() -> float:
 		return 0.75
 	if weather == "rain":
 		return 0.95
+	if weather == "mire_mist":
+		return 0.7
 	return 1.0
 
 func player_speed_multiplier() -> float:
