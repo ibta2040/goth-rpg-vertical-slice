@@ -356,6 +356,7 @@ PrisonSewerDistrict="*res://scripts/prison_sewer_district.gd"
 PrisonSewerEnemies="*res://scripts/prison_sewer_enemies.gd"
 NobleUiAudio="*res://scripts/noble_ui_audio.gd"
 WhiteKeep="*res://scripts/white_keep.gd"
+GreyFens="*res://scripts/grey_fens.gd"
 
 [display]
 
