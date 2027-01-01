@@ -188,3 +188,30 @@ spawn in the quarter. The Master of Coin joins the boss rotation and waits in
 the counting house vault arena, which the map can reach in play. The pause menu
 opens the companion upgrade screen, the act-grouped journal and the district
 map. The HUD shows a festival banner on market days.
+
+## The White Keep
+
+Above the Noble Quarter and the prison gate stands the White Keep. Nine rooms
+are built in code: the Great Gate, Long Hall, Council Chamber, Kitchens,
+Courtyard, Royal Library, Solar, Servant Stair and Throne Room. One entrance
+comes from the Noble Quarter, one from the prison gate, and the great keep
+door stays locked until the player carries the keep pass. Inside, the court
+plays its own music and fog gathers in the yard.
+
+Three court decrees can be made each week: Tax Cut, Grain Store and Road
+Levy. Each choice shows its numbers and changes gold income, district prices
+or travel speed. The journal records the current decree, and two later
+consequences appear in the world and the decree panel. Old saves keep their
+progress and receive clean defaults for the new fields.
+
+The White Keep holds four main quests and three side quests. The main quest
+Weighing the Court has two outcomes: support Lady Vane or support the
+Steward. The Court Swordsman parries and the Whisperer drains the player.
+Both have elite variants. The Court Herald joins the boss rotation, and the
+Lord Protector waits in the Throne Room arena. He fights in three phases and
+drops the unique Protector's Crest.
+
+The Scribe joins through the side quest Ink and Ledger. The Scribe grants
+the Ink Ward ability, grows through two levels, and speaks different banter
+at low and high loyalty in all nine rooms. White Keep travel links connect
+to the Noble Quarter and the prison gate in both directions. Version 3.6.
