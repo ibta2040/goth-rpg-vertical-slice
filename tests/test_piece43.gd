@@ -86,7 +86,7 @@ func _ready()->void:
 	k(en.swordsman_parries(0.5) and not en.swordsman_parries(0.2))
 	var wd=en.make_whisper_debuff()
 	k(en.whisper_affects(3.0) and not en.whisper_affects(9.0) and en.tick_whisper(wd,1.0,true)==en.WHISPER_SLOW)
-	k(nw.boss_rotation().has("Court Herald") and nw.has_boss("Court Herald") and en.boss_has_herald() and nw.rotation_count()==13)
+	k(nw.boss_rotation().has("Court Herald") and nw.has_boss("Court Herald") and en.boss_has_herald() and nw.rotation_count()==14)
 	ah(en,["enemy_count","has_enemy","has_elite","elite_sign"])
 	k(bo.phase_count()==3 and bo.phases().size()==3 and bo.phases().has("shield_oath"))
 	var bnode=bo.boss_node(g)
