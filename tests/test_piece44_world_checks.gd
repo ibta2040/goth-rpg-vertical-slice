@@ -25,7 +25,7 @@ func item1(g: Node, rooms: Array) -> Array:
 	out.append(d.connects_to_glass_harbour() and GlassHarbour.connects_to_grey_fens() and d.connects_to_rivercamp() and Rivercamp.connects_to_grey_fens())
 	for pr in [["glass_harbour", "grey_fens"], ["grey_fens", "glass_harbour"], ["rivercamp", "grey_fens"], ["grey_fens", "rivercamp"]]:
 		out.append(FastTravelMenu.route_allowed(pr[0], pr[1]))
-	out.append(TravelLinks.all_ok() and TravelLinks.link_count() == 17 and TravelLinks.has_link("glass_harbour<->grey_fens") and TravelLinks.has_link("rivercamp<->grey_fens"))
+	out.append(TravelLinks.all_ok() and TravelLinks.link_count() == 19 and TravelLinks.has_link("glass_harbour<->grey_fens") and TravelLinks.has_link("rivercamp<->grey_fens"))
 	out.append(FastTravelMenu.has_any_place("grey_fens") and NobleTravel.ARRIVALS.has("grey_fens") and MapScreen.icon_for("grey_fens") == "FENS")
 	out.append(gf.travel_from_glass_harbour() and d.last_travel == "glass_harbour" and d.weather_applied == "mire_mist")
 	out.append(gf.travel_from_rivercamp() and d.last_travel == "rivercamp")

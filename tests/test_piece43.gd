@@ -108,7 +108,7 @@ func _ready()->void:
 	var cc="CouncilChamber"
 	sc.add_loyalty(5);k(sc.is_high_loyalty() and sc.enter_room(cc)==sc.banter_high(cc) and bl.visible)
 	ah(sc,["is_recruited","max_growth","growth_level"])
-	k(TravelLinks.all_ok() and TravelLinks.link_count()==17 and TravelLinks.has_link("white_keep<->noble_quarter") and TravelLinks.has_link("white_keep<->prison_gate"))
+	k(TravelLinks.all_ok() and TravelLinks.link_count()==19 and TravelLinks.has_link("white_keep<->noble_quarter") and TravelLinks.has_link("white_keep<->prison_gate"))
 	var sym=true
 	for o in ft.ROUTES:
 		for dst in ft.routes_from(o):sym=sym and ft.route_allowed(dst,o)
@@ -117,7 +117,7 @@ func _ready()->void:
 	for pl in ft.all_places():
 		var id=str(pl.get("id",""))
 		allok=allok and ft.has_any_place(id) and NobleTravel.ARRIVALS.has(id)
-	k(allok and ft.all_place_count()==15)
+	k(allok and ft.all_place_count()==16)
 	var lv="{\"save_version\":1}"
 	w("user://court_intrigue.json","{\"game_version\":\"v3.5\"}")
 	ci.reset_state();k(ci.load_state() and ci.week==1 and ci.current()=="" and not ci.consequence_visible())
