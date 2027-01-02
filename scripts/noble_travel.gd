@@ -17,6 +17,7 @@ const ARRIVALS: Dictionary = {
 	"prison_sewers": Vector3(148.0, 0.2, -22.0),
 	"white_keep": Vector3(200.0, 0.2, 30.0),
 	"grey_fens": Vector3(274.0, 0.2, 48.0),
+	"ironhold": Vector3(334.0, 0.2, 48.0),
 }
 
 var last_carriage_destination: String = ""
@@ -72,6 +73,13 @@ func travel_from(origin: String, destination: String) -> bool:
 			GreyFens.travel_from_glass_harbour()
 		elif origin == "rivercamp":
 			GreyFens.travel_from_rivercamp()
+		elif origin == "ironhold":
+			GreyFens.travel_from_ironhold()
+	elif destination == "ironhold":
+		if origin == "grey_fens":
+			Ironhold.travel_from_grey_fens()
+		elif origin == "old_mine":
+			Ironhold.travel_from_old_mine()
 	last_route = origin + "->" + destination
 	return travel_to(destination)
 

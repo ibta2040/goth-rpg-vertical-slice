@@ -116,6 +116,20 @@ func links() -> Array:
 			"a_to_b": Callable(GreyFens, "travel_door_to").bind("rivercamp"),
 			"b_to_a": Callable(Rivercamp, "travel_from_grey_fens"),
 		},
+		{
+			"name": "grey_fens<->ironhold",
+			"a_connects": Callable(GreyFens, "connects_to_ironhold"),
+			"b_connects": Callable(Ironhold, "connects_to_grey_fens"),
+			"a_to_b": Callable(Ironhold, "travel_door_to").bind("grey_fens"),
+			"b_to_a": Callable(GreyFens, "travel_from_ironhold"),
+		},
+		{
+			"name": "old_mine<->ironhold",
+			"a_connects": Callable(OldMine, "connects_to_ironhold"),
+			"b_connects": Callable(Ironhold, "connects_to_old_mine"),
+			"a_to_b": Callable(Ironhold, "travel_from_old_mine"),
+			"b_to_a": Callable(OldMine, "travel_from_ironhold"),
+		},
 	]
 
 func link_count() -> int:

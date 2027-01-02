@@ -113,6 +113,14 @@ func travel_from_rivercamp() -> bool:
 	apply_weather()
 	return true
 
+func connects_to_ironhold() -> bool:
+	return true
+
+func travel_from_ironhold() -> bool:
+	last_travel = "ironhold"
+	apply_weather()
+	return true
+
 func travel_back(destination: String = "glass_harbour") -> bool:
 	if destination == "rivercamp":
 		last_travel = "rivercamp"
