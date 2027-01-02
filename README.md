@@ -166,7 +166,8 @@ tests/test_piece34_runner.tscn, tests/test_piece35_runner.tscn,
 tests/test_piece36_runner.tscn, tests/test_piece37_runner.tscn,
 tests/test_piece38_runner.tscn, tests/test_piece39_runner.tscn,
 tests/test_piece40_runner.tscn, tests/test_piece41_runner.tscn,
-tests/test_piece42_runner.tscn, tests/test_piece43_runner.tscn.
+tests/test_piece42_runner.tscn, tests/test_piece43_runner.tscn,
+tests/test_piece44_runner.tscn.
 
 ## Piece 42
 
@@ -216,3 +217,24 @@ the Ink Ward ability, gains two growth levels, and has low and high
 loyalty banter in all 9 rooms. Travel links now include White Keep from
 the Noble Quarter and the prison gate in both directions. Tests:
 tests/test_piece43.gd (110 checks). Version 3.6.
+
+## Piece 44
+
+The Grey Fens open as a swamp district beside the Glass Harbour and the
+Rivercamp: 12 code-built rooms, travel links from both neighbours, a
+locked fen gate opened by the fen token, green water, mire mist weather
+and the fen mire music hook. Reed routes cross the marsh in the map and
+fast travel menus. Bog Skulker, Reed Stalker and Fen Witch enemies spawn
+across the rooms with elite variants. The Mire Sovereign waits in the
+Mire Throne arena with three phases, three telegraphs and the unique
+Sovereign's Reed drop, and joins the boss rotation.
+
+The Grey Fens arc adds four main and three side quests, including The
+Mire Pact with two outcomes (spare the fen witch or break the hex).
+The Fen Guide becomes the fifth companion route: recruit quest, the
+Reed Step short dash with a saved cooldown, two growth levels, and low
+and high loyalty banter in all 12 fen rooms. Crafting tier 5 adds three
+recipes that use fen drops, a fen vendor with restock and a purchasable
+fen token. A loot table covers all three enemies with a fen token drop
+chance. Save version 3 migrates old saves with safe defaults for every
+new field. Tests: tests/test_piece44.gd (246 checks). Version 3.7.

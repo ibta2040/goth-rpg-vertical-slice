@@ -215,3 +215,28 @@ The Scribe joins through the side quest Ink and Ledger. The Scribe grants
 the Ink Ward ability, grows through two levels, and speaks different banter
 at low and high loyalty in all nine rooms. White Keep travel links connect
 to the Noble Quarter and the prison gate in both directions. Version 3.6.
+
+## The Grey Fens
+
+Beyond the Glass Harbour ferry and the Rivercamp leech path lies the Grey
+Fens, a drowned marsh of reeds, bog paths and green water. Twelve rooms are
+built in code, crossed by reed routes and covered in mire mist. A locked fen
+gate opens only for a fen token, which can be bought from the fen vendor or
+found on fen enemies.
+
+Bog Skulkers and Reed Stalkers prowl the paths, and Fen Witches slow their
+prey with a hex. Each has an elite variant. The Mire Sovereign waits in the
+Mire Throne arena, fights in three phases with three telegraphs, and drops
+the unique Sovereign's Reed. The Mire Sovereign joins the boss rotation.
+
+The Grey Fens arc holds four main quests and three side quests. The main
+quest The Mire Pact has two outcomes: spare the fen witch or break the hex,
+and each choice leaves a different later line. The Fen Guide joins through
+the side quest The Fen Guide, grants Reed Step, a short dash with a saved
+cooldown, grows through two levels, and speaks different banter at low and
+high loyalty in all twelve fen rooms.
+
+Crafting tier 5 adds three recipes that use fen drops: Fen Blade, Mire Cloak
+and Sovereign Guard. The fen vendor sells fen drops and the fen token, and
+restocks each day. Save version 3 migrates old saves with safe defaults for
+every new field. Version 3.7.
