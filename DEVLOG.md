@@ -194,3 +194,22 @@ Added tests/test_piece43.gd (110 checks), runner scene, workflow Run and
 Upload steps, README, STORY and export version 3.6.
 Sound routed: White Keep court music hook uses the existing Sound routing; no
 new streams added.
+
+## Piece 44
+The Grey Fens swamp district wired into the game: 12 code-built rooms, travel
+links from the Glass Harbour and the Rivercamp in both directions, map and
+fast travel routes, a fen token gate, green water, mire mist weather and the
+fen mire music hook. Bog Skulker, Reed Stalker and Fen Witch enemies with
+elites and a 12-room spawn table. The Mire Sovereign boss with three phases,
+three telegraphs and the unique Sovereign's Reed drop joins the boss rotation.
+The Grey Fens arc has four main and three side quests, with two outcomes for
+The Mire Pact. Fen Guide is the fifth companion route: recruit quest, Reed
+Step dash with saved cooldown, two growth levels, and low and high loyalty
+banter in all 12 rooms. Crafting tier 5 adds three fen recipes, a restocking
+fen vendor and a purchasable fen token; a loot table covers all three enemies
+with token drop chances. Save version 3 migrates old saves with safe defaults
+for every new field. All headless suites 32 to 44 pass with zero warnings.
+Added tests/test_piece44.gd (246 checks), runner scene, workflow Run and
+Upload steps, README, STORY and export version 3.7.
+Sound routed: Grey Fens mire music hook uses the existing Sound routing; no
+new streams added.
