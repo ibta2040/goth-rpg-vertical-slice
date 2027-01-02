@@ -51,3 +51,9 @@ func connect_to_undercity() -> bool:
 
 func connects_to_ashen_foothills() -> bool:
 	return true
+
+func connects_to_ironhold() -> bool:
+	return true
+
+func travel_from_ironhold() -> bool:
+	return true

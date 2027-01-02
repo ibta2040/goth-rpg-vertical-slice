@@ -112,6 +112,12 @@ func travel_from_glass_harbour() -> bool:
 func travel_from_rivercamp() -> bool:
 	return bool(call_module("district", "travel_from_rivercamp"))
 
+func connects_to_ironhold() -> bool:
+	return bool(call_module("district", "connects_to_ironhold"))
+
+func travel_from_ironhold() -> bool:
+	return bool(call_module("district", "travel_from_ironhold"))
+
 func travel_back(destination: String = "glass_harbour") -> bool:
 	return bool(call_module("district", "travel_back", [destination]))
 
