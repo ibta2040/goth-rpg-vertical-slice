@@ -11,7 +11,7 @@ const ACTS: Array = [
 const ACT_KEYWORDS: Dictionary = {
 	"Act 1: The City": ["temple", "noble", "market day", "house war"],
 	"Act 2: The Undercity": ["prison", "sewer", "old mine", "mine", "kiln"],
-	"Act 3: The Wilds": ["rivercamp", "ashen", "salt", "lantern", "glass", "grey fens", "fen", "mire", "bog", "reed"],
+	"Act 3: The Wilds": ["rivercamp", "ashen", "salt", "lantern", "glass", "grey fens", "fen", "mire", "bog", "reed", "ironhold", "iron", "forge", "slag", "melt"],
 	"Act 4: The Last Claim": ["sunken", "last claim", "abbey", "tide", "finale"],
 }
 const ICONS: Dictionary = {
@@ -25,6 +25,7 @@ const ICONS: Dictionary = {
 	"salt_steps": "SALT",
 	"old_mine": "MINE",
 	"ashen_foothills": "ASHEN",
+	"ironhold": "IRON",
 }
 const MAP_SCALE: float = 0.25
 

@@ -17,6 +17,7 @@ const ICONS: Dictionary = {
 	"prison_sewers": "PRISON",
 	"white_keep": "KEEP",
 	"grey_fens": "FENS",
+	"ironhold": "IRON",
 }
 
 var current_district: String = "city_plaza"
@@ -218,6 +219,8 @@ func travel_to(id: String) -> bool:
 			WhiteKeep.travel_from_noble_quarter()
 	elif id == "grey_fens":
 		GreyFens.travel_from_glass_harbour()
+	elif id == "ironhold":
+		Ironhold.travel_from_grey_fens()
 	close()
 	return true
 

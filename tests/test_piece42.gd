@@ -56,7 +56,7 @@ func _ready()->void:
 	ah(psd,["room_count","has_room","entrance_count","open_gate"])
 	ah(pe,["has_enemy","has_elite","gaoler_swing_damage","swarm_on_death"])
 	ah(au,["music_for","play_click","on_district_entered"])
-	k(ft.place_count()==10 and ft.all_place_count()==15 and ft.has_any_place("glass_harbour") and ft.has_any_place("sunken_abbey") and ft.has_any_place("prison_sewers"))
+	k(ft.place_count()==10 and ft.all_place_count()==16 and ft.has_any_place("glass_harbour") and ft.has_any_place("sunken_abbey") and ft.has_any_place("prison_sewers"))
 	k(icons.get_child_count()==ft.all_place_count())
 	var iok=true
 	for x in icons.get_children():
